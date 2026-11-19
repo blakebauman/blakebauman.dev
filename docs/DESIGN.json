@@ -474,7 +474,7 @@
       "Do give body copy that is not itself a grid child `--measure-cols` (seven columns, 62ch at 20px) or `--measure-cols-s` (six, 65ch at 17px) instead of `--measure`, so the line stops on a column the overlay draws. Both are shares of the box, not pixel figures, so they track the columns at every width.",
       "Do use `--hair` (14%) for structure and `--hair-strong` (26%) for emphasis and resting interactive borders; those are the only two hairline weights.",
       "Do keep type on night, the well or ember only; ink on all three measures 11:1 or better. Basalt carries one 11px label (the copy chip) and is not a surface for prose.",
-      "Do re-measure contrast against the rendered DOM after any palette change, and re-measure the Archivo/Helvetica metrics if the font package or the weight moves.",
+      "Do re-measure contrast against the rendered DOM after any palette change, and re-measure the Archivo/Arial fallback metrics, at every width stop, if the font package, the weight, the tracking or the width ladder moves.",
       "Do set every stamp, key and chip at the 11px label stop, uppercase, `0.1em`, tabular numerals. Role years, figure captions and the chat's send button take `--fs-label`, an alias of the 14px UI stop, because they are read rather than scanned.",
       "Do put any container that holds its own content — conversation, diagram, code — on `--well` with a 1px `--ink-3` stroke, and add the dot grid only on the chat surfaces.",
       "Do give `.btn` and `.btn-ghost` the same box: `inline-flex`, centred, `min-height: 48px`, `padding: 13px 24px`. Agreement is declared, not inherited from whatever row happens to hold them.",

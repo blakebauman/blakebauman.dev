@@ -12,21 +12,17 @@ import resumeData from './chat/resume.json';
 import { GRID_INIT_SCRIPT } from './components/grid';
 import './app.css';
 
-// Archivo is self-hosted and carries the whole type system, so the latin cut
-// is preloaded above the fold. JetBrains Mono
-// is the only self-hosted face and it sits below the fold, inside code blocks.
-
-// JetBrains Mono is self-hosted via @fontsource (see the app.css @import rule)
-// and Vite bundles its woff2 into the build output, served same-origin.
+// Archivo is self-hosted and carries the whole type system, so its latin roman
+// is preloaded on every page. The italic is preloaded by the home route alone,
+// the one page that sets it above the fold. JetBrains Mono sits below the fold,
+// inside code blocks, and is left to load on demand. Vite bundles every woff2
+// into the build output, served same-origin.
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-  // The one above-the-fold face, self-hosted, so it starts downloading with
-  // the HTML rather than after the CSS is parsed. Font preloads require
+  // Starts downloading with the HTML rather than after the CSS is parsed. Font preloads require
   // crossOrigin even same-origin.
   { rel: 'preload', href: archivoWoff2, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
   { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
-  // Preload above-the-fold fonts (body serif, heading condensed, label mono) so they
-  // start downloading with the HTML instead of after the CSS is parsed.
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {

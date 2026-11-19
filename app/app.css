@@ -61,16 +61,83 @@
 /* ---------------------------------------------------------------------------
    Metric-compatible fallback
 
-   Measured, not estimated: Archivo at wght 500 / wdth 100 against the system
-   Helvetica and Arial. Re-measure if the package is upgraded or the weight
-   moves.
+   Measured, not estimated: Archivo at wght 500 against the system Helvetica
+   and Arial. Re-measure if the package is upgraded or the weight moves.
+
+   One face per stop on the width ladder. Helvetica has no wdth axis, so a
+   single face ignores `font-stretch` and every display and heading line sets
+   narrow until Archivo arrives, then widens: the name measured 16% narrower in
+   fallback at 1440px, the statement 5%, and the swap rewrapped both. Each face
+   declares the stretch it stands in for, so font matching picks it exactly,
+   and its size-adjust is Archivo's advance at that stop over Arial's,
+   measured on the page's own text in the browser. The 104% and 110% stops sit
+   2-3% above the bare glyph ratio: they carry negative tracking, which is in
+   em of the font size and so is not scaled by size-adjust. They are fitted to
+   the rendered name and statement, which are the lines that have to hold.
+
+   Arial comes first in src on purpose. Helvetica Neue, which used to lead,
+   sets lowercase 4% wider than Helvetica and Arial, which agree with each
+   other to 0.03%; leading with Arial makes one calibration hold on macOS,
+   Windows and (through Liberation Sans) Linux. Italic needs no face of its own: the slant
+   changes the ratio by under 0.4%, and the synthesized oblique keeps widths.
+
+   The overrides are scaled by size-adjust, so each is Archivo's own vertical
+   metric (ascender 0.878, descender 0.210) divided by that face's size-adjust.
+   That keeps the line box identical at every stop.
 --------------------------------------------------------------------------- */
 @font-face {
   font-family: "Archivo Fallback";
-  src: local("Helvetica Neue"), local("Helvetica"), local("Arial");
-  size-adjust: 100.66%;
-  ascent-override: 87.23%;
-  descent-override: 20.86%;
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
+  font-stretch: 88%;
+  size-adjust: 89.2%;
+  ascent-override: 98.44%;
+  descent-override: 23.54%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
+  font-stretch: 100%;
+  size-adjust: 100.1%;
+  ascent-override: 87.72%;
+  descent-override: 20.98%;
+  line-gap-override: 0%;
+}
+
+/* `--wt-strong`. Without a real bold face the browser synthesizes one from the
+   regular, which barely widens it, and every <strong> in a case-study list set
+   6% narrow and rewrapped its item on swap. Measured on the strongs the case
+   studies actually carry. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"),
+    local("Liberation Sans Bold");
+  font-stretch: 100%;
+  font-weight: 700;
+  size-adjust: 97.9%;
+  ascent-override: 89.69%;
+  descent-override: 21.45%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
+  font-stretch: 104%;
+  size-adjust: 106.8%;
+  ascent-override: 82.22%;
+  descent-override: 19.66%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
+  font-stretch: 110%;
+  size-adjust: 114.3%;
+  ascent-override: 76.82%;
+  descent-override: 18.37%;
   line-gap-override: 0%;
 }
 
