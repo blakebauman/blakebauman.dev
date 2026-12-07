@@ -285,8 +285,9 @@ unauthenticated. So discovery is three deliberate pointers:
 
 - **The colophon** (`copy.mcp` in resume.json) — the human path, and the only
   one that actually gets a URL in front of the person who configures a client.
-  The endpoint renders there as mono text, a value to paste into a client
-  config. The footer's MCP stamp (`app/components/mcp-stamp.tsx`) links it.
+  The endpoint renders there as the full URL in mono beside the MCP mark, a
+  value to paste into a client config, and links the endpoint. The footer
+  carries the same stamp (`app/components/mcp-stamp.tsx`) without the scheme.
   `/mcp` answers JSON-RPC over POST, so a browser GET (one whose `Accept` names
   `text/html`) gets the page in `app/agent/mcp-page.ts` instead: what the
   address is, how to connect, and the tool list from the registry. Any other

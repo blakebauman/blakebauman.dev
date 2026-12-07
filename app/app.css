@@ -1711,7 +1711,9 @@ main:focus {
    link treatment: a resting underline that thickens on hover. */
 .bb-mcp-stamp {
   display: inline-flex;
-  align-items: center;
+  /* Baseline, with the mark centred on its own below: the stamp then reports
+     the text's baseline to the row, not the bottom edge of the mark. */
+  align-items: baseline;
   gap: 7px;
   min-height: 24px;
   color: inherit;
@@ -1719,6 +1721,19 @@ main:focus {
   text-decoration-color: var(--hair-strong);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
+}
+
+/* The Colophon's copy of the stamp. The paragraph it sits in is display-sized,
+   so the size is set here: the metadata voice, mono at 13px. */
+.bb-colophon-grid .bb-colophon-endpoint {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.bb-colophon-endpoint .bb-endpoint {
+  font-size: inherit;
 }
 
 .bb-mcp-stamp:hover {
@@ -1731,6 +1746,7 @@ main:focus {
   width: 14px;
   height: 14px;
   flex: none;
+  align-self: center;
 }
 
 /* ---------------------------------------------------------------------------
