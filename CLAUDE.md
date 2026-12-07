@@ -114,10 +114,11 @@ index permanently — retrievable, stale, and invisible to every later populate.
 ### Stack
 - **Framework**: React Router v7 with SSR
 - **Styling**: Tailwind CSS v4, plus a hand-written design system in `app/app.css`
-- **Type**: Archivo Variable for display, UI *and* body (`--font-body` aliases
-  `--font-display`), JetBrains Mono Variable for code. Self-hosted via
-  `@fontsource-variable/*`, including real Archivo Italic for the one italic
-  voice (see DESIGN.md). No serif is loaded anywhere.
+- **Type**: Inter Tight Variable for display, UI *and* body (`--font-body`
+  aliases `--font-display`), JetBrains Mono Variable for code and for the
+  metadata voice. Self-hosted via `@fontsource-variable/*`, including real
+  Inter Tight Italic for the one italic voice (see DESIGN.md). No serif is
+  loaded anywhere.
 - **Deployment**: Cloudflare Workers
 - **AI Services**: Workers AI (embeddings + LLM), Vectorize (vector search)
 - **Validation**: Zod v4 for runtime schema validation
@@ -143,32 +144,31 @@ index permanently — retrievable, stale, and invisible to every later populate.
 before changing anything visual, and treat its Named Rules as binding rather than
 advisory. The three that are load-bearing and easy to break by accident:
 
-- **One hue at two lightnesses.** `--red` #FC432E signals and `--ember` #4E251E
-  fills; they are the same hue at 30, and nothing else on the page is coloured.
-  A second accent is the easiest way to lose this palette.
-- **Neutrals stay near-neutral, not neutral.** Night, basalt, the well and the
-  ink ramp all sit under ~0.013 OKLCH chroma on a blue hue — night measures
-  0.0115 at hue 267. The tint is deliberate; what is banned is warmth, and any
-  neutral that reads as a hue.
-- **The width ladder.** Archivo's `wdth` axis encodes rank: 110% display, 104%
-  heading, 100% UI, 88% metadata. There are four stops and no others, and the
-  Fontsource `wdth` entrypoint is required for them to exist at all. With one
-  family and one weight, this axis is most of the hierarchy.
+- **Text is the sheet or the artifact, nothing else.** `--sheet` #FDFFFC is the
+  ground and `--artifact` #011627 the ink. The three state colours, `--live`,
+  `--preview` and `--rollback`, fill and mean their state: production work and
+  the current role are live, prototypes are preview, a failure is rollback.
+  They do not set type, with one exception (code keywords on a code block).
+- **A band re-declares two tokens, and the derived ones follow.** A section on
+  a flat colour (`.bb-on-artifact`, `.bb-on-live`) sets `--ground` and `--ink`.
+  Every derived token (`--ink-2`, `--hair`, `--signal`, `--fill` and the rest)
+  is declared on each scope root in one shared rule, because a custom property
+  that references another resolves where it is declared. A new scope has to be
+  added to that rule's selector list or it keeps the page's muted inks.
+- **Rank is size, weight and family.** 400 reads, 500 heads and acts, and the
+  mono face is the metadata voice at 13px in sentence or lower case. There is
+  no width axis and no uppercase label; do not reintroduce either.
 
-Contrast figures in DESIGN.md were measured against the rendered DOM, not
-estimated from OKLCH lightness. Re-measure after any palette change; OKLCH
-lightness is perceptual and reasoning about it produces wrong answers.
+Contrast is measured against the rendered DOM, not estimated. Re-measure after
+any palette change.
 
-**The contrast harness has two blind spots, and both have already produced a
-real failure here.** It reads each element's resolved `background-color` in its
-resting state, so it cannot see either of these:
+**The contrast harness has two blind spots.** It reads each element's resolved
+`background-color` in its resting state, so it cannot see either of these:
 
-- **A `background-image`.** The chat's dot grid composites to #1D1E22 over the
-  well; `--ink-3` on a dot is 2.7:1, under the floor, while the harness happily
-  reports the well at 3.2:1. Nothing renders that combination today.
-- **A state.** The global `a:hover` sets `--red` and outranks `.btn`, which
-  declared its colour only in the resting rule — so the primary button's label
-  went red on a near-white hover fill at 3.05:1. A control that changes its
+- **A `background-image`.** The chat's dot grid is one; text sitting on a dot
+  has less contrast than the audit reports.
+- **A state.** The global `a:hover` sets a colour and outranks a control that
+  declares its colour only in the resting rule. A control that changes its
   background on hover must re-declare its colour in the same rule.
 
 Measure textures and states by hand. A clean audit is not evidence that either

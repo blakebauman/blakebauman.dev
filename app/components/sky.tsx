@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react';
+
+/**
+ * The band of dither behind the top of a page: one of fourteen dithered desert
+ * scenes, and a different one on every load.
+ *
+ * Each load of the site starts one scene further along, so refreshing walks
+ * through all fourteen in order; the place is kept in localStorage. That is a
+ * browser fact, so the server renders the band empty and the scene appears
+ * once it has loaded. Nothing changes while the page is open.
+ *
+ * The footer draws the same band (`foot`), half the list further along so the
+ * two ends of a page never show the same place.
+ */
+export const SCENES = [
+  'painted-desert',
+  'cathedral-rock',
+  'san-francisco-peaks',
+  'sedona-red-rock',
+  'monsoon',
+  'jerome-hillside',
+  'sedona-snow',
+  'desert-twilight',
+  'sabino-sunrise',
+  'prickly-pear',
+  'sonoran-noon',
+  'saguaro-dusk',
+  'saguaro-night-sky',
+  'saguaro-stars',
+] as const;
+
+const STORE_KEY = 'bb-sky';
+
+/** This load's scene: one on from the last load's. Read once per load. */
+let start: number | null = null;
+function startScene() {
+  if (start !== null) return start;
+  let last = -1;
+  try {
+    last = Number.parseInt(window.localStorage.getItem(STORE_KEY) ?? '', 10);
+  } catch {
+    // Storage can be blocked; every load then shows the first scene.
+  }
+  start = ((Number.isFinite(last) ? last : -1) + 1) % SCENES.length;
+  try {
+    window.localStorage.setItem(STORE_KEY, String(start));
+  } catch {
+    // Same: nothing to remember it in.
+  }
+  return start;
+}
+
+export function Sky({ variant }: { variant?: 'short' | 'foot' }) {
+  // Empty on the server and on the first client render, which must match it.
+  const [scene, setScene] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const offset = variant === 'foot' ? Math.floor(SCENES.length / 2) : 0;
+    setScene(SCENES[(startScene() + offset) % SCENES.length] ?? SCENES[0]);
+  }, [variant]);
+
+  return (
+    <div className={variant ? `bb-sky ${variant}` : 'bb-sky'} aria-hidden="true">
+      {scene && (
+        <img
+          // A cached scene can finish before React attaches `onLoad`.
+          ref={img => {
+            if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+          }}
+          src={`/scenes/${scene}.png`}
+          alt=""
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          className={loaded ? 'on' : undefined}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo } from 'react';
+import { Sky } from '@/components/sky';
 import resumeData from '../chat/resume.json';
 import { LEAD_SLUGS, leadCopyFor } from '../content/case-studies';
 import { orderProjects, type Persona } from '../lib/persona';
@@ -55,17 +56,31 @@ function emphasize(text: string, phrase?: string) {
   );
 }
 
+/** Where a project's name should take the reader on this page: its case study
+ *  when it has one, so a name means the same destination everywhere on the
+ *  page, and its own site otherwise. */
+function projectHref(name: string): { href: string; external: boolean } | null {
+  const slug = name.toLowerCase();
+  if (LEAD_SLUGS.includes(slug)) return { href: `/work/${slug}`, external: false };
+  const site = PROJECT_SITES.get(slug);
+  return site ? { href: site, external: true } : null;
+}
+
 function linkifyProjectMentions(text: string) {
   if (PROJECT_SITES.size === 0) return text;
   return text.split(PROJECT_MENTION).map((part, index) => {
-    const site = PROJECT_SITES.get(part.toLowerCase());
-    return site ? (
+    const target = projectHref(part);
+    if (!target) return part;
+    return target.external ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: static text, parts never reorder
-      <a key={index} href={site} target="_blank" rel="noopener noreferrer">
+      <a key={index} href={target.href} target="_blank" rel="noopener noreferrer">
         {part}
       </a>
     ) : (
-      part
+      // biome-ignore lint/suspicious/noArrayIndexKey: static text, parts never reorder
+      <a key={index} href={target.href}>
+        {part}
+      </a>
     );
   });
 }
@@ -120,16 +135,22 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
           </a>
           <div className="bb-top-right">
             <nav className="bb-top-nav" aria-label="Sections">
-              {sections.map(section => (
-                <a
-                  key={section.id}
-                  href={`#${section.id}`}
-                  className={current === section.id ? 'current' : undefined}
-                  aria-current={current === section.id ? 'location' : undefined}
-                >
-                  {section.label}
-                </a>
-              ))}
+              {/* "Top" stays in the scroll spy, so nothing claims to be current
+                  while the masthead is in view, but it is not drawn: the name
+                  beside the nav already goes there, and on a phone the extra
+                  item pushed two of the five sections out of sight. */}
+              {sections
+                .filter(section => section.id !== 'top')
+                .map(section => (
+                  <a
+                    key={section.id}
+                    href={`#${section.id}`}
+                    className={current === section.id ? 'current' : undefined}
+                    aria-current={current === section.id ? 'location' : undefined}
+                  >
+                    {section.label}
+                  </a>
+                ))}
             </nav>
             <GridToggle />
           </div>
@@ -137,6 +158,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
       </header>
 
       <main id="main" tabIndex={-1}>
+        <Sky />
         <section className="bb-wrap bb-masthead" id="top">
           {/* No eyebrow here: the subhead opens with the job title verbatim,
               so a label above the name was pure repetition. */}
@@ -184,7 +206,11 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
                     that ranks it, then the description, then the action. The
                     desktop grid repositions these; it never reorders them. */}
                 <span className="nm">{project.name}</span>
-                {project.maturity && <span className="mat">{project.maturity}</span>}
+                {project.maturity && (
+                  <span className="mat" data-state={project.maturity}>
+                    {project.maturity}
+                  </span>
+                )}
                 <span className="kind">{leadCopyFor(project.name)}</span>
                 <span className="go">Case study →</span>
               </a>
@@ -222,16 +248,46 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
               {resumeData.summary.map((paragraph, i) => (
                 <p
                   key={paragraph.slice(0, 40)}
-                  /* The first paragraph sets at lede scale. Eight paragraphs at
-                     one size is a block, not a passage; the section needs a way
-                     in and this is the cheapest one that adds no copy. */
+                  /* The first paragraph sets at lede scale, so the passage has a
+                     way in that adds no copy. */
                   className={i === 0 ? 'lede lede-open' : 'lede'}
                 >
                   {paragraph}
                 </p>
               ))}
             </div>
-            <p className="footnote">{resumeData.copy.positionFootnote}</p>
+            {/* The layering the prose argues, as something to scan: each layer,
+                the project that is it, and how far along that project is. The
+                maturity is stated here too, because a list of four names with
+                one prototype among them is exactly where it could blur. */}
+            <dl className="bb-masthead-meta bb-layers">
+              {resumeData.copy.positionLayers.map(({ layer, project }) => {
+                const entry = (resumeData.projects as ProjectEntry[]).find(
+                  p => p.name.toLowerCase() === project.toLowerCase()
+                );
+                const target = projectHref(project);
+                return (
+                  <div key={layer} style={{ display: 'contents' }}>
+                    <dt>{layer}</dt>
+                    <dd>
+                      {target ? (
+                        <a
+                          href={target.href}
+                          {...(target.external
+                            ? { target: '_blank', rel: 'noopener noreferrer' }
+                            : {})}
+                        >
+                          {project}
+                        </a>
+                      ) : (
+                        project
+                      )}
+                      {entry?.maturity && <span className="layer-mat">{entry.maturity}</span>}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
           </div>
         </section>
 
@@ -276,7 +332,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
         </section>
 
         {chatEnabled && (
-          <section className="bb-wrap bb-sec" id="ask" aria-labelledby="ask-label">
+          <section className="bb-wrap bb-sec bb-on-artifact" id="ask" aria-labelledby="ask-label">
             <div className="bb-sec-head">
               <h2 id="ask-label">{resumeData.copy.artifactHeading}</h2>
               <span className="rule" aria-hidden="true" />
@@ -302,12 +358,10 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        fontFamily: 'var(--font-display)',
+                        fontFamily: 'var(--font-mono)',
                         fontSize: 'var(--fs-label-s)',
-                        fontWeight: 'var(--wt-label-s)',
                         lineHeight: 1,
                         letterSpacing: 'var(--tr-label-s)',
-                        textTransform: 'uppercase',
                         color: 'var(--ink-2)',
                       }}
                     >
@@ -322,7 +376,11 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
           </section>
         )}
 
-        <section className="bb-wrap bb-sec" id="colophon" aria-labelledby="colophon-label">
+        <section
+          className="bb-wrap bb-sec bb-on-live"
+          id="colophon"
+          aria-labelledby="colophon-label"
+        >
           <div className="bb-sec-head">
             <h2 id="colophon-label">Colophon</h2>
             <span className="rule" aria-hidden="true" />
@@ -362,9 +420,10 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
         </section>
       </main>
 
-      <footer className="bb-wrap bb-stamps">
+      <footer className="bb-wrap bb-stamps bb-on-artifact">
+        <Sky variant="foot" />
         <div className="bb-stamps-row">
-          <span>Set in Archivo</span>
+          <span>Set in Inter Tight</span>
           <span>Built on Cloudflare Workers</span>
           <span>
             © {todayYear} {resumeData.name}
