@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { McpStamp } from '@/components/mcp-stamp';
 import { Sky } from '@/components/sky';
 import resumeData from '../chat/resume.json';
 import { GridOverlay, GridToggle } from '../components/grid';
@@ -165,6 +166,7 @@ export default function Work({ loaderData }: Route.ComponentProps) {
         <div className="bb-stamps-row">
           <span>Set in Inter Tight</span>
           <span>Built on Cloudflare Workers</span>
+          <McpStamp />
           <span>
             © {new Date().getFullYear()} {resumeData.name}
           </span>

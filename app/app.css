@@ -1707,6 +1707,32 @@ main:focus {
   }
 }
 
+/* The MCP mark and endpoint in the footer. A link, so it takes the page's
+   link treatment: a resting underline that thickens on hover. */
+.bb-mcp-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--hair-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.bb-mcp-stamp:hover {
+  color: var(--ink);
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 3px;
+}
+
+.bb-mcp-stamp svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
 /* ---------------------------------------------------------------------------
    Case study
 --------------------------------------------------------------------------- */
