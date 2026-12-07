@@ -9,6 +9,12 @@ import { useEffect, useState } from 'react';
  * browser fact, so the server renders the band empty and the scene appears
  * once it has loaded. Nothing changes while the page is open.
  *
+ * Each scene exists at three grids: 1200 by 600 cells in `public/scenes/`,
+ * 2400 by 1200 in `wide/` for screens from 1600px, and 3840 by 1920 in
+ * `ultra/` for screens past 2400px. All three come from the dither script in
+ * the felix repository, run over the same photographs with its wide grid set
+ * to that size.
+ *
  * The footer (`foot`) draws a scene too, half the list further along, so the
  * two ends of a page never show the same place.
  */
@@ -66,19 +72,25 @@ export function Sky({ variant }: { variant?: keyof typeof OFFSETS }) {
   return (
     <div className={variant ? `bb-sky ${variant}` : 'bb-sky'} aria-hidden="true">
       {scene && (
-        <img
-          // A cached scene can finish before React attaches `onLoad`.
-          ref={img => {
-            if (img?.complete && img.naturalWidth > 0) setLoaded(true);
-          }}
-          src={`/scenes/${scene}.png`}
-          alt=""
-          decoding="async"
-          // Only the top of the page is in view on arrival.
-          loading={variant === 'foot' ? 'lazy' : undefined}
-          onLoad={() => setLoaded(true)}
-          className={loaded ? 'on' : undefined}
-        />
+        <picture>
+          {/* A wide screen gets a finer rendering, which app.css draws one cell
+              to a CSS pixel. Keep these widths equal to its media queries'. */}
+          <source media="(min-width: 2401px)" srcSet={`/scenes/ultra/${scene}.png`} />
+          <source media="(min-width: 1600px)" srcSet={`/scenes/wide/${scene}.png`} />
+          <img
+            // A cached scene can finish before React attaches `onLoad`.
+            ref={img => {
+              if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+            }}
+            src={`/scenes/${scene}.png`}
+            alt=""
+            decoding="async"
+            // Only the top of the page is in view on arrival.
+            loading={variant === 'foot' ? 'lazy' : undefined}
+            onLoad={() => setLoaded(true)}
+            className={loaded ? 'on' : undefined}
+          />
+        </picture>
       )}
     </div>
   );
