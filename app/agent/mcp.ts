@@ -1,5 +1,6 @@
 import { serverErrorResponse } from '../lib/http';
 import type { Env } from '../types';
+import { mcpPageResponse, wantsMcpPage } from './mcp-page';
 import { callTool, hasTool, listTools } from './tools';
 
 /**
@@ -158,9 +159,16 @@ async function dispatch(
  * the OPTIONS preflight.
  */
 export async function handleMcpRequest(request: Request, env: Env): Promise<Response> {
+  if (wantsMcpPage(request)) {
+    // A person opening the address in a browser gets a page saying what it is.
+    return mcpPageResponse(request);
+  }
+
   if (request.method !== 'POST') {
     // A server that offers no server-initiated SSE stream refuses GET rather
-    // than opening one, per the Streamable HTTP transport.
+    // than opening one, per the Streamable HTTP transport. An MCP client
+    // probing for that stream does not ask for text/html, so it still lands
+    // here.
     return rpcError(null, INVALID_REQUEST, 'This MCP endpoint accepts POST only.', 405);
   }
 

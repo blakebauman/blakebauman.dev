@@ -392,9 +392,8 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
               {resumeData.copy.mcp && (
                 <p className="secondary" style={{ marginTop: 18 }}>
                   {resumeData.copy.mcp}{' '}
-                  {/* Not a link. A browser sent to /mcp gets a 405 — the endpoint
-                      answers JSON-RPC over POST and nothing else. This is a value
-                      to paste into a client config, so it is set as one. */}
+                  {/* Not a link. This is a value to paste into a client config,
+                      so it is set as one. The footer's MCP stamp is the link. */}
                   <span className="bb-endpoint">{mcpEndpoint}</span>
                 </p>
               )}
