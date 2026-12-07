@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
  * browser fact, so the server renders the band empty and the scene appears
  * once it has loaded. Nothing changes while the page is open.
  *
- * The footer draws the same band (`foot`), half the list further along so the
+ * The footer (`foot`) draws a scene too, half the list further along, so the
  * two ends of a page never show the same place.
  */
 export const SCENES = [
@@ -50,13 +50,16 @@ function startScene() {
   return start;
 }
 
-export function Sky({ variant }: { variant?: 'short' | 'foot' }) {
+/** How far along the list each placement starts from the top one. */
+const OFFSETS = { short: 0, foot: 7 } as const;
+
+export function Sky({ variant }: { variant?: keyof typeof OFFSETS }) {
   // Empty on the server and on the first client render, which must match it.
   const [scene, setScene] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const offset = variant === 'foot' ? Math.floor(SCENES.length / 2) : 0;
+    const offset = variant ? OFFSETS[variant] : 0;
     setScene(SCENES[(startScene() + offset) % SCENES.length] ?? SCENES[0]);
   }, [variant]);
 
@@ -71,6 +74,8 @@ export function Sky({ variant }: { variant?: 'short' | 'foot' }) {
           src={`/scenes/${scene}.png`}
           alt=""
           decoding="async"
+          // Only the top of the page is in view on arrival.
+          loading={variant === 'foot' ? 'lazy' : undefined}
           onLoad={() => setLoaded(true)}
           className={loaded ? 'on' : undefined}
         />
