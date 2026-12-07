@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Env } from '../../types';
 import { handleMcpRequest } from '../mcp';
+import { listTools } from '../tools';
 
 const env = {} as Env;
 
@@ -111,6 +112,29 @@ describe('transport', () => {
   it('refuses GET rather than opening a stream it does not serve', async () => {
     const { response } = await rpc(null, 'GET');
     expect(response.status).toBe(405);
+  });
+
+  it('still refuses a GET that asks for an event stream', async () => {
+    const request = new Request('https://blakebauman.com/mcp', {
+      headers: { Accept: 'text/event-stream' },
+    });
+    const response = await handleMcpRequest(request, env);
+    expect(response.status).toBe(405);
+  });
+
+  it('answers a browser GET with a page naming the endpoint and every tool', async () => {
+    const request = new Request('https://blakebauman.com/mcp', {
+      headers: { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' },
+    });
+    const response = await handleMcpRequest(request, env);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toContain('text/html');
+    expect(response.headers.get('Vary')).toBe('Accept');
+    const html = await response.text();
+    expect(html).toContain('https://blakebauman.com/mcp');
+    for (const tool of listTools()) {
+      expect(html).toContain(`<code>${tool.name}</code>`);
+    }
   });
 
   it('rejects malformed JSON', async () => {

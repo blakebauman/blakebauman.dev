@@ -6,10 +6,9 @@ const ENDPOINT = `${resumeData.website.replace(/\/$/, '')}/mcp`;
  * The footer's pointer to the MCP server: the Model Context Protocol mark and
  * the endpoint, linked to the endpoint itself.
  *
- * /mcp answers JSON-RPC over POST and returns 405 to a browser, so a click
- * from a person lands on an error. The link is there on purpose regardless:
- * it is the URL to copy into a client, and a link is the form that can be
- * copied in one gesture.
+ * /mcp answers JSON-RPC over POST. A browser that follows the link gets the
+ * page in app/agent/mcp-page.ts, which says what the address is and how to
+ * connect a client to it.
  */
 export function McpStamp() {
   if (!resumeData.copy?.mcp) return null;

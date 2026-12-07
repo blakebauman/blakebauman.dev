@@ -285,11 +285,13 @@ unauthenticated. So discovery is three deliberate pointers:
 
 - **The colophon** (`copy.mcp` in resume.json) — the human path, and the only
   one that actually gets a URL in front of the person who configures a client.
-  The endpoint renders as mono text, not a link: `/mcp` answers JSON-RPC over
-  POST and returns 405 to a browser, so linking it would send a curious reader
-  to an error. The footer's MCP stamp (`app/components/mcp-stamp.tsx`) is the
-  one deliberate exception: it links the endpoint itself, by request, as a
-  copyable address beside the MCP mark.
+  The endpoint renders there as mono text, a value to paste into a client
+  config. The footer's MCP stamp (`app/components/mcp-stamp.tsx`) links it.
+  `/mcp` answers JSON-RPC over POST, so a browser GET (one whose `Accept` names
+  `text/html`) gets the page in `app/agent/mcp-page.ts` instead: what the
+  address is, how to connect, and the tool list from the registry. Any other
+  GET still returns 405, because an MCP client probing for a server-initiated
+  stream sends `text/event-stream` and the transport says to refuse it.
 - **`/llms.txt`** — the llmstxt.org convention, the closest thing to a
   machine-readable pointer that exists. Generated from resume.json,
   CASE_STUDIES and the tool registry, so it cannot advertise a tool the server
