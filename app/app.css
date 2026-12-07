@@ -2901,6 +2901,48 @@ main:has(+ .bb-stamps.bb-on-artifact) > .bb-sec:last-child {
   padding-bottom: calc(clamp(56px, 9vh, 104px) + var(--dither-tile) * 4);
 }
 
+/* Wide screens. Stretched to cover, the 1200-cell scene's cells grew past two
+   pixels and landed unevenly. From 1600px a finer rendering is drawn at one
+   CSS pixel per cell and cropped to the band: 2400 cells up to a 2400px
+   screen, 3840 cells past it. Beyond 3840px that one is drawn at two pixels a
+   cell. sky.tsx switches the file at the same widths. */
+@media (min-width: 1600px) {
+  .bb-sky,
+  .bb-sky.foot {
+    --scene-w: 2400px;
+  }
+
+  .bb-sky img {
+    inset: auto;
+    left: 50%;
+    /* The same third of the scene that `object-position` picks when narrower. */
+    top: calc((100% - var(--scene-w) / 2) * 0.3);
+    width: var(--scene-w);
+    max-width: none;
+    height: calc(var(--scene-w) / 2);
+    translate: -50% 0;
+    object-fit: fill;
+  }
+
+  .bb-sky.foot img {
+    top: calc((100% - var(--scene-w) / 2) * 0.62);
+  }
+}
+
+@media (min-width: 2401px) {
+  .bb-sky,
+  .bb-sky.foot {
+    --scene-w: 3840px;
+  }
+}
+
+@media (min-width: 3841px) {
+  .bb-sky,
+  .bb-sky.foot {
+    --scene-w: 7680px;
+  }
+}
+
 /* A case study is for reading, so its sky stays short at every width. */
 .bb-sky.short {
   height: 300px;
