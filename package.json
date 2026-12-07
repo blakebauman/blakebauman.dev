@@ -30,7 +30,7 @@
     "og:image": "sh scripts/og-image/render.sh"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@react-router/node": "^7.18.2",
     "@react-router/serve": "^7.18.2",

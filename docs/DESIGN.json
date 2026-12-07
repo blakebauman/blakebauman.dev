@@ -1,243 +1,355 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-04T22:50:45Z",
+  "generatedAt": "2026-12-06T00:00:00Z",
   "title": "Design System: blakebauman.com",
   "extensions": {
     "colorMeta": {
-      "night": {
-        "role": "neutral",
-        "displayName": "Night",
-        "note": "The page ground and the only background under running text. Near-neutral with a residual plateau blue (chroma 0.0115 at hue 267), measured from the shipped hex — not chroma zero.",
-        "canonical": "oklch(14.5% 0.0115 266.8)",
-        "tonalRamp": [
-          "#090B10",
-          "#21242A",
-          "#3D4046",
-          "#5B5E64",
-          "#7A7D84",
-          "#9B9EA6",
-          "#C1C4CC",
-          "#EBEEF6"
-        ]
-      },
-      "basalt": {
-        "role": "neutral",
-        "displayName": "Basalt",
-        "note": "A material token with exactly one use left in the stylesheet: the copy control on a fenced code block inside a chat answer (.bb-copy-btn). It is a chip on a night-ground block, not a container - a lighter square that reads as pressable against the darker code under it. Ink-2 on basalt is 6.3:1. Not a general surface material; the figure scroller and code bodies it used to carry moved to the well.",
-        "canonical": "oklch(20.4% 0.0129 264.2)",
-        "tonalRamp": [
-          "#080B11",
-          "#21242A",
-          "#3C4047",
-          "#5A5E65",
-          "#797D85",
-          "#9A9EA7",
-          "#C0C4CD",
-          "#EAEFF7"
-        ]
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Ink",
-        "note": "Display and body text. 17.2:1 on night, 17.5:1 on the well, 11.4:1 on ember, and the primary button's hover fill (night on ink, 17.2:1).",
-        "canonical": "oklch(95.2% 0.0041 91.4)",
-        "tonalRamp": [
-          "#0C0B09",
-          "#252422",
-          "#40403D",
-          "#5E5D5B",
-          "#7E7D7A",
-          "#9F9E9B",
-          "#C5C4C1",
-          "#EFEEEB"
-        ]
-      },
-      "ink-2": {
-        "role": "neutral",
-        "displayName": "Ink 2",
-        "note": "Metadata, muted prose and secondary links. 7.0:1 on night, so it holds AA at any size.",
-        "canonical": "oklch(68.4% 0.0086 106.6)",
-        "tonalRamp": [
-          "#0B0B07",
-          "#242420",
-          "#40403B",
-          "#5E5E58",
-          "#7E7E78",
-          "#9F9F99",
-          "#C4C4BE",
-          "#EFEFE8"
-        ]
-      },
-      "ink-3": {
-        "role": "neutral",
-        "displayName": "Ink 3",
-        "note": "Container strokes and separators. 3.2:1 on night — not a text colour at body size.",
-        "canonical": "oklch(49.0% 0.0096 278.5)",
-        "tonalRamp": [
-          "#0A0B0F",
-          "#232429",
-          "#3E3F45",
-          "#5C5D63",
-          "#7C7D83",
-          "#9D9EA4",
-          "#C2C4CA",
-          "#EDEEF5"
-        ]
-      },
-      "red": {
+      "sheet": {
         "role": "primary",
-        "displayName": "Signal Red",
-        "note": "Adobe Spectrum red-900 (dark theme). The only chromatic accent, and it works in both directions: 5.6:1 as type on night and as a ground under night-coloured type. State and one structural rule; never a surface. It also carries ::selection (night on red, 5.6:1), which used to be the structural fill - which is why selecting text came back sage.",
-        "canonical": "oklch(65.5% 0.2239 30.4)",
+        "displayName": "Sheet",
+        "note": "`--sheet`. The page ground, and the ink on an artifact band. One of the only two colours type is ever set in.",
+        "canonical": "oklch(99.8% 0.0045 134.8)",
         "tonalRamp": [
-          "#440000",
-          "#6C0000",
-          "#940000",
-          "#BC0000",
-          "#E42612",
-          "#FF543E",
-          "#FF7F65",
-          "#FFAB8F"
+          "#0A0C0A",
+          "#242623",
+          "#414240",
+          "#60625F",
+          "#818380",
+          "#A4A6A3",
+          "#C8CAC7",
+          "#EDEFEC"
         ]
       },
-      "ember": {
-        "role": "secondary",
-        "displayName": "Ember",
-        "note": "The structural fill, in the accent's own hue. Fill only, never text: the code-block header, the markdown table head, the chat error block, the assistant's marker square, the blockquote rule, and the case-study diagram fills. Derived rather than picked - the same OKLCH lightness as the pinyon-juniper sage it replaces, at the red's hue (30) and twice the chroma, because at the sage's chroma that hue reads brown rather than red. Ink on ember 11.4:1, ink-2 on ember 4.6:1, red on ember 3.7:1; 1.5:1 against night, so it reads as a tint of the ground.",
-        "canonical": "oklch(31.9% 0.0634 31.0)",
+      "artifact": {
+        "role": "primary",
+        "displayName": "Artifact",
+        "note": "`--artifact`. The ink on the sheet and on the live band; the ground of the Ask section, the footer, code blocks and the expanded chat. It is also the signal: `--signal` is `var(--ink)`, so links, focus rings, the current nav item, the masthead rule, the primary button, the pressed grid toggle and `::selection` are the ink itself. Computed (not measured) against the sheet: 18.2:1.",
+        "canonical": "oklch(19.3% 0.0452 244.0)",
         "tonalRamp": [
-          "#1F0000",
-          "#3D1610",
-          "#60352D",
-          "#84564D",
-          "#A9786F",
-          "#D09D93",
-          "#F8C2B8",
-          "#FFE0D5"
+          "#000C19",
+          "#102739",
+          "#2D4558",
+          "#4B6479",
+          "#6C869C",
+          "#8EA9C0",
+          "#B1CDE5",
+          "#E1F1FF"
         ]
       },
-      "ember-lift": {
+      "live": {
         "role": "secondary",
-        "displayName": "Ember Lift",
-        "note": "The lighter structural fill: the assistant marker, the blockquote rule, the chat error border and the diagram strokes. Ink on it measures 8.6:1.",
-        "canonical": "oklch(39.0% 0.0573 30.8)",
+        "displayName": "Live",
+        "note": "`--live`. A state fill: production maturity chips, the Current role chip, the Colophon band, the square marker beside the index's name in the chat, emphasised diagram nodes, and half of the sky. Never sets type, with one exception: a code keyword (`.c-key`) on the artifact-scope code block. Artifact on live computes to 8.5:1.",
+        "canonical": "oklch(74.2% 0.1214 185.4)",
         "tonalRamp": [
-          "#1E0100",
-          "#3B1812",
-          "#5D362F",
-          "#81574F",
-          "#A67A71",
-          "#CD9E95",
-          "#F4C4BB",
-          "#FFE1D8"
+          "#000F0D",
+          "#012C28",
+          "#034D47",
+          "#067168",
+          "#09968B",
+          "#21BDAF",
+          "#58E3D4",
+          "#B8FFF5"
+        ]
+      },
+      "preview": {
+        "role": "secondary",
+        "displayName": "Preview",
+        "note": "`--preview`. A state fill: prototype maturity chips, and the other half of the sky. Never sets type. Artifact on preview computes to 8.9:1.",
+        "canonical": "oklch(78.3% 0.1680 66.2)",
+        "tonalRamp": [
+          "#150800",
+          "#381E01",
+          "#5F3700",
+          "#8A5304",
+          "#B76F04",
+          "#E78D02",
+          "#FEB971",
+          "#FFEBD7"
+        ]
+      },
+      "rollback": {
+        "role": "secondary",
+        "displayName": "Rollback",
+        "note": "`--rollback`. A state fill: the chat error block (1px border, and a 16% tint over the ground behind ink text) and the grid overlay's columns (12% fill, 80% edges). Never sets type.",
+        "canonical": "oklch(59.4% 0.2278 23.1)",
+        "tonalRamp": [
+          "#1F0001",
+          "#4C0109",
+          "#800116",
+          "#B70324",
+          "#EC253A",
+          "#FE7270",
+          "#FFB2AE",
+          "#FEE9E7"
         ]
       },
       "well": {
         "role": "neutral",
         "displayName": "Well",
-        "note": "One step below night, and the ground for every container that holds its own content: the chat frame, the expanded chat sheet, the case-study figure scroller and case-study code blocks. Same blue family as night and inside the same near-neutral band, and every text ratio against it is higher than against night: ink 17.5:1, ink-2 7.1:1, red 5.7:1, ink-3 3.2:1. Figures and code moved here from basalt and every value improved - node stroke 2.86:1 -> 3.22:1 (clearing the 3:1 floor for a UI boundary), labels 15.6:1 -> 17.5:1, sub-labels 6.3:1 -> 7.1:1, code ink 15.6:1 -> 17.5:1, the red 5.1:1 -> 5.7:1, the string colour 8.8:1 -> 9.9:1.",
-        "canonical": "oklch(12.8% 0.0108 259.6)",
+        "note": "`--well` on the sheet scope. One step off the ground, for a container that holds its own content; on the sheet that is the figure scroller. Re-declared per scope.",
+        "canonical": "oklch(97.0% 0.0051 145.5)",
         "tonalRamp": [
-          "#090B10",
-          "#212429",
-          "#3F4348",
-          "#60636A",
-          "#82868D",
-          "#A7ABB2",
-          "#CDD1D8",
-          "#EAEFF6"
+          "#0A0C0A",
+          "#242624",
+          "#404340",
+          "#5F625F",
+          "#808380",
+          "#A3A6A3",
+          "#C7CAC7",
+          "#ECEFEC"
         ]
       },
-      "dot": {
+      "well-on-artifact": {
         "role": "neutral",
-        "displayName": "Dot",
-        "note": "10% ink, painted as a 1px radial-gradient on a 22px pitch (--dot-gap) over the well, on the chat surfaces only - figures and code blocks take the well without it. A dot composites to #1D1E22, 1.2:1 against the well - texture, not an edge. Measured by hand against a dot: ink 14.5:1, ink-2 5.9:1, red 4.7:1, ink-3 2.7:1 (under the 3:1 floor). The contrast harness reads background-color only and cannot see it.",
-        "canonical": "color-mix(in oklab, #F0EFEC 10%, transparent)",
-        "composited": "#1D1E22"
+        "displayName": "Well on Artifact",
+        "note": "`--well` inside `.bb-on-artifact`, `.bb-code` and `.bb-chat-modal`: a darker navy under the chat frame, the expanded chat and case-study code blocks. Sheet on it computes to 19.6:1.",
+        "canonical": "oklch(14.7% 0.0335 239.7)",
+        "tonalRamp": [
+          "#000D18",
+          "#152734",
+          "#324552",
+          "#506473",
+          "#718695",
+          "#93A8B8",
+          "#B6CDDD",
+          "#E0F1FE"
+        ]
+      },
+      "well-on-live": {
+        "role": "neutral",
+        "displayName": "Well on Live",
+        "note": "`--well` inside `.bb-on-live`: 8% artifact mixed into live. Declared for the scope; nothing on the live band renders a well today.",
+        "canonical": "color-mix(in srgb, var(--artifact) 8%, var(--live))",
+        "composited": "#2ab6ab"
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "note": "The ink at 72% opacity, not a grey, so it holds on any ground a band takes. Metadata, muted prose, secondary links. `.bb-on-live` re-declares it at 84% so muted text clears a dot of the grid as well as the band colour; the live value in compositedByScope is the 84% one.",
+        "canonical": "color-mix(in srgb, var(--ink) 72%, transparent)",
+        "composited": "#485763",
+        "compositedByScope": {
+          "sheet": "#485763",
+          "artifact": "#b6bec0",
+          "live": "#08323e"
+        }
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "note": "The ink at 55%. A stroke value: panels, chips, the ghost button, the grid toggle, diagram nodes. It sets no body text; the one glyph it colours is the `.bb-contact .sep` separator.",
+        "canonical": "color-mix(in srgb, var(--ink) 55%, transparent)",
+        "composited": "#727f87",
+        "compositedByScope": {
+          "sheet": "#727f87",
+          "artifact": "#8c969c",
+          "live": "#156467"
+        }
       },
       "hair": {
         "role": "neutral",
         "displayName": "Hairline",
-        "note": "14% ink over the ground. Structural dividers, section tops, resting row borders.",
-        "canonical": "color-mix(in oklab, #F0EFEC 14%, transparent)"
+        "note": "The ink at 18%. Structure: section rules, row dividers, the top bar's edge, turn separators in the chat.",
+        "canonical": "color-mix(in srgb, var(--ink) 18%, transparent)",
+        "composited": "#d0d5d6",
+        "compositedByScope": {
+          "sheet": "#d0d5d6",
+          "artifact": "#2e404d",
+          "live": "#26a59c"
+        }
       },
       "hair-strong": {
         "role": "neutral",
         "displayName": "Hairline Strong",
-        "note": "26% ink. Emphasis hairlines, hovered row borders, the chat input box, the maturity chip stroke.",
-        "canonical": "color-mix(in oklab, #F0EFEC 26%, transparent)"
+        "note": "The ink at 40%. The resting underline on links, the chat input box, the hovered lead-row border and the hover edge on the copy chip and chat actions.",
+        "canonical": "color-mix(in srgb, var(--ink) 40%, transparent)",
+        "composited": "#98a2a7",
+        "compositedByScope": {
+          "sheet": "#98a2a7",
+          "artifact": "#66737c",
+          "live": "#1c7e7d"
+        }
+      },
+      "dot": {
+        "role": "neutral",
+        "displayName": "Dot",
+        "note": "The ink at 12%, painted as a 1px `radial-gradient` on a 22px pitch (`--dot-gap`). It runs under `body`, each band repaints it in its own ink, and the chat frame and expanded chat paint it over their well. Figures and code blocks carry none. A contrast audit that reads `background-color` cannot see it; composited values here are a dot over each scope's ground.",
+        "canonical": "color-mix(in srgb, var(--ink) 12%, transparent)",
+        "composited": "#dfe3e2",
+        "compositedByScope": {
+          "sheet": "#dfe3e2",
+          "artifact": "#1f3241",
+          "live": "#29afa5"
+        }
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Fill",
+        "note": "8% ink over the ground, opaque. The code-block header and the markdown table head. Inside `.bb-figure-scroll` it is re-pointed at `var(--live)` so an emphasised diagram node is a live fill with an ink label.",
+        "canonical": "color-mix(in srgb, var(--ink) 8%, var(--ground))",
+        "composited": "#e9eceb",
+        "compositedByScope": {
+          "sheet": "#e9eceb",
+          "artifact": "#152938",
+          "live": "#2ab6ab"
+        }
+      },
+      "fill-lift": {
+        "role": "neutral",
+        "displayName": "Fill Lift",
+        "note": "22% ink over the ground, opaque. The blockquote rule in a chat answer. Inside `.bb-figure-scroll` it is re-pointed at 40% artifact in live and strokes the emphasised node.",
+        "canonical": "color-mix(in srgb, var(--ink) 22%, var(--ground))",
+        "composited": "#c6cccd",
+        "compositedByScope": {
+          "sheet": "#c6cccd",
+          "artifact": "#384956",
+          "live": "#249e97"
+        }
+      },
+      "chip": {
+        "role": "neutral",
+        "displayName": "Chip",
+        "note": "12% ink over the ground, opaque. The copy control on a code block inside a chat answer and nothing else.",
+        "canonical": "color-mix(in srgb, var(--ink) 12%, var(--ground))",
+        "composited": "#dfe3e2",
+        "compositedByScope": {
+          "sheet": "#dfe3e2",
+          "artifact": "#1f3241",
+          "live": "#29afa5"
+        }
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The masthead name, uppercase, at width stop 110. Nothing else uses it."
+        "purpose": "The masthead name, sentence case, 500 at 0.88 and -0.03em, up to 112px."
       },
       "display-long": {
         "displayName": "Display Long",
-        "purpose": "The case-study title, one stop smaller so a long name still sets on two lines."
+        "purpose": "The case-study title, one stop smaller (up to 96px) so a long name still sets."
       },
       "lead": {
         "displayName": "Lead",
-        "purpose": "Featured project names in the work list, at width stop 104."
+        "purpose": "Featured project names in the work list, up to 80px at 0.92."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section heads on the home page."
+        "purpose": "Section heads and the masthead statement, up to 64px at 0.94. The statement carries the page's one italic phrase."
       },
       "sub": {
         "displayName": "Sub",
-        "purpose": "Case-study section heads."
+        "purpose": "Case-study section heads, up to 40px at 1.05. The pull line takes the same size in italic at 1.2."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Role names in the record; also the chat markdown h1/h2 via aliases."
+        "purpose": "Role names in the record, 26px at 500. `--fs-role` aliases it."
       },
       "lede": {
         "displayName": "Lede",
-        "purpose": "Masthead subhead, case-study one-liner, colophon and section openers. Capped at 48-58ch with opsz 24."
+        "purpose": "Masthead subhead, case-study one-liner, the Position opener and the Colophon. 20 to 24px, 400, 1.35."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running prose in Archivo, a sans, to a 65ch measure. Not a serif: the earlier Literata body is gone from this build."
+        "purpose": "Running prose, 18 to 20px at 400 and 1.5, to `--measure` (58ch, about 72 characters in this face)."
       },
       "body-small": {
         "displayName": "Body Small",
-        "purpose": "Descriptors, role descriptions, list rows and chat answers."
+        "purpose": "Descriptors, role descriptions, list rows, chat answers and the top-bar name. 16px."
       },
       "ui": {
         "displayName": "UI",
-        "purpose": "Values in meta lists, footnotes, figure captions, back links."
+        "purpose": "14px. 0.01em at 400 for values, captions and back links; 0.02em at 500 for nav items, contact links, row actions and the chat send button."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "`.btn` and `.btn-ghost` labels: 17px, 500, 0.02em, sentence case."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Every stamp, key and chip: 11px uppercase, 0.1em, width stop 88, tabular numerals."
+        "purpose": "The mono metadata voice: JetBrains Mono, 13px, 400, 0.04em, tabular numerals, sentence or lower case. Stamps, keys, chips, speaker lines, timestamps, source chips, footer stamps."
+      },
+      "label-read": {
+        "displayName": "Label (read)",
+        "purpose": "The same mono voice at 14px (`--fs-label`) where it is read instead of scanned: role years, the expanded chat title, tables in a chat answer."
       },
       "code": {
         "displayName": "Code",
-        "purpose": "JetBrains Mono, confined to code blocks, paths, timestamps, source chips and the MCP endpoint."
+        "purpose": "JetBrains Mono, 14px at 1.7, in code blocks. Inline mono sets at 0.92em in prose and 0.88em in a chat answer."
       }
     },
-    "widthLadder": [
+    "scopes": [
       {
-        "name": "--w-display",
-        "value": "110%",
-        "purpose": "Display rank. The masthead name and the case-study title."
+        "name": ":root",
+        "value": "--ground: var(--sheet); --ink: var(--artifact); --well: #f3f6f3",
+        "purpose": "The sheet. The page default."
       },
       {
-        "name": "--w-head",
-        "value": "104%",
-        "purpose": "Heading rank: section heads, project names, role names, titles."
+        "name": ".bb-on-artifact",
+        "value": "--ground: var(--artifact); --ink: var(--sheet); --well: #000c17",
+        "purpose": "A band of artifact colour: the Ask section and the footer. Paints its ground, its ink and its own dot grid."
       },
       {
-        "name": "--w-ui",
-        "value": "100%",
-        "purpose": "UI and reading band. The default; body sets here."
+        "name": ".bb-on-live",
+        "value": "--ground: var(--live); --ink: var(--artifact); --well: color-mix(in srgb, var(--artifact) 8%, var(--live)); --ink-2 at 84%",
+        "purpose": "A band of the live colour: the Colophon. `.btn` labels are pinned to `--sheet` here."
       },
       {
-        "name": "--w-meta",
-        "value": "88%",
-        "purpose": "Metadata rank: stamps, keys, chips, nav, buttons."
+        "name": ".bb-code",
+        "value": "artifact values, no band paint",
+        "purpose": "A case-study code block: artifact well as ground, sheet type, without being a section."
+      },
+      {
+        "name": ".bb-chat-modal",
+        "value": "artifact values, no band paint",
+        "purpose": "The expanded chat dialog."
+      },
+      {
+        "name": ".bb-figure-scroll",
+        "value": "--fill: var(--live); --fill-lift: color-mix(in srgb, var(--artifact) 40%, var(--live))",
+        "purpose": "Not a ground scope: it re-points the two fills so an emphasised diagram node is live."
+      },
+      {
+        "name": "derived-token rule",
+        "value": ":root, .bb-on-artifact, .bb-on-live, .bb-code, .bb-chat-modal",
+        "purpose": "The one selector that declares --ink-2, --ink-3, --hair, --hair-strong, --dot, --signal, --fill, --fill-lift and --chip. A new scope has to be added to it."
+      }
+    ],
+    "dither": [
+      {
+        "name": "--dither-cell",
+        "value": "3px",
+        "purpose": "One printed dot."
+      },
+      {
+        "name": "--dither-tile",
+        "value": "calc(var(--dither-cell) * 4)",
+        "purpose": "The 12px tile: sixteen cells."
+      },
+      {
+        "name": "--dither-dot",
+        "value": "conic-gradient(at var(--dither-cell) var(--dither-cell), transparent 75%, currentcolor 0)",
+        "purpose": "One square dot in the element's text colour."
+      },
+      {
+        "name": ".dither-2 / .dither-4 / .dither-8 / .dither-12",
+        "value": "2, 4, 8 or 12 of a tile's sixteen cells inked",
+        "purpose": "The density utilities. Illustration only; never behind running text."
+      },
+      {
+        "name": ".bb-sky",
+        "value": "url(/sky.png) repeat-x, image-rendering: pixelated; 300px tall (1280px tile), 450px from 900px (1920px tile); .short stays 300px",
+        "purpose": "A band of dither in live and preview behind the top of the home page and each case study, reaching up behind the sticky bar."
+      },
+      {
+        "name": "band edge",
+        "value": "::before on .bb-sec.bb-on-artifact, .bb-sec.bb-on-live and .bb-stamps.bb-on-artifact; four tile rows (2, 4, 8, 12) in var(--ground), width rounded down to whole tiles",
+        "purpose": "The ground above breaks up into the band. Sits in the padding of whatever comes before."
+      },
+      {
+        "name": "--dot-gap",
+        "value": "22px",
+        "purpose": "The pitch of the page-wide 1px dot grid, which is a separate device from the dither."
       }
     ],
     "shadows": [],
@@ -245,24 +357,39 @@
       {
         "name": "--ease",
         "value": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "ease-out-quart; the only easing curve in the system."
+        "purpose": "ease-out-quart; the only easing curve on state transitions."
       },
       {
         "name": "--t-fast",
         "value": "120ms",
-        "purpose": "Colour and border state changes on links, buttons, chips and nav."
+        "purpose": "Colour, border and background state changes on links, buttons, chips and nav."
       },
       {
         "name": "--t-mid",
         "value": "220ms",
-        "purpose": "Row border transitions and the grid overlay column stagger."
+        "purpose": "The lead row's border transition and each grid overlay column's draw."
+      },
+      {
+        "name": "overlay stagger",
+        "value": "calc(var(--i) * 12ms)",
+        "purpose": "Per-column delay on the grid overlay. Removed under prefers-reduced-motion."
+      },
+      {
+        "name": "bb-top-wash",
+        "value": "animation-timeline: scroll(); animation-range: 0 160px",
+        "purpose": "Over the sky the top bar starts clear and takes its wash, hairline and blur across the first 160px of scroll. Behind @supports; without scroll timelines the bar keeps its wash."
       }
     ],
     "breakpoints": [
       {
         "name": "lead-stack",
         "value": "560px",
-        "purpose": "At and below this a lead row drops to one column and the action moves under the descriptor."
+        "purpose": "At and below this a lead row is one column and the action moves under the descriptor."
+      },
+      {
+        "name": "subhead-step",
+        "value": "600px",
+        "purpose": "Below this the masthead subhead steps down from lede to body size."
       },
       {
         "name": "stamps-row",
@@ -270,19 +397,24 @@
         "purpose": "At and above this the last footer stamp pushes to the right edge."
       },
       {
-        "name": "nav-mask",
+        "name": "nav-row",
         "value": "720px",
-        "purpose": "Below this the top nav is a horizontal scroller with a right-edge fade; at and above it the mask is removed."
+        "purpose": "Below this the nav takes a row of its own under the name and the toggle, and --top-h goes from 54px to 86px."
       },
       {
         "name": "compose",
         "value": "900px",
-        "purpose": "At and above this every region adopts the twelve columns; below, --cols is 1 and the overlay draws one column as its two edges."
+        "purpose": "At and above this every region adopts the twelve columns and the home sky grows to 450px; below, --cols is 1 and the overlay draws one column as its two edges."
+      },
+      {
+        "name": "masthead-wide",
+        "value": "1100px",
+        "purpose": "At and above this the statement takes columns 1 to 8 with the meta list beside it in 9 to 12."
       },
       {
         "name": "index-line",
         "value": "1120px",
-        "purpose": "At and above this the project index fits one line and carries separators; below, it wraps and runs on space alone."
+        "purpose": "At and above this the project index carries separators; below, it wraps and runs on space alone."
       },
       {
         "name": "row-cap",
@@ -314,193 +446,209 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one loud action: red fill, night text, square, uppercase at the metadata width stop. Shares one box with the ghost - inline-flex, centred, min-height 48px, padding 13px 24px.",
+      "description": "`.btn`. An ink fill with ground-coloured text, square, sentence case at 500 and 17px. Hover inverts it to an outline and re-declares its colour, because the global `a:hover` would otherwise win it. Shares one box with the ghost.",
       "html": "<a class=\"ds-btn\" href=\"#\">Email me</a>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 24px;font-family:var(--font-display);font-stretch:var(--w-meta);font-size:var(--fs-ui);font-weight:var(--wt);letter-spacing:var(--tr-button);text-transform:uppercase;border-radius:0;cursor:pointer;text-decoration:none;background:var(--red);color:var(--night);border:1px solid var(--red);transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}.ds-btn:hover{background:var(--ink);border-color:var(--ink);color:var(--night)}.ds-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 24px;font-family:var(--font-display);font-size:var(--fs-button);font-weight:var(--wt-head);letter-spacing:var(--tr-button);text-decoration:none;border-radius:0;cursor:pointer;background:var(--signal);color:var(--ground);border:1px solid var(--signal);transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}.ds-btn:hover{background:var(--ground);border-color:var(--ink);color:var(--ink)}.ds-btn:focus-visible{outline:2px solid var(--signal);outline-offset:3px}"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "button-ghost",
-      "description": "The secondary action, and the shape a disabled control falls back to rather than dimming a bright fill. Same box as the primary; ink text so it reads as live rather than disabled beside a solid fill.",
+      "description": "`.btn-ghost`. Transparent on an ink-3 stroke with full ink text, so beside a solid fill it reads as the quieter of two live choices and not as disabled. Hover fills it with ink: the opposite move to the primary.",
       "html": "<button class=\"ds-btn-ghost\" type=\"button\">Print this record</button>",
-      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 24px;font-family:var(--font-display);font-stretch:var(--w-meta);font-size:var(--fs-ui);font-weight:var(--wt);letter-spacing:var(--tr-button);text-transform:uppercase;border-radius:0;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--ink-3);transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}.ds-btn-ghost:hover{color:var(--red);border-color:var(--red)}.ds-btn-ghost:focus-visible{outline:2px solid var(--red);outline-offset:3px}"
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 24px;font-family:var(--font-display);font-size:var(--fs-button);font-weight:var(--wt-head);letter-spacing:var(--tr-button);text-decoration:none;border-radius:0;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--ink-3);transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}.ds-btn-ghost:hover{background:var(--ink);color:var(--ground);border-color:var(--ink)}.ds-btn-ghost:focus-visible{outline:2px solid var(--signal);outline-offset:3px}"
     },
     {
       "name": "Status Chip",
       "kind": "chip",
       "refersTo": "chip-status",
-      "description": "Metadata as a bordered chip. The active variant inverts to a red fill, the only place a chip is loud.",
-      "html": "<span class=\"ds-chip ds-chip-active\">Current</span> <span class=\"ds-chip\">Filed</span>",
-      "css": ".ds-chip{display:inline-block;font-family:var(--font-display);font-stretch:var(--w-meta);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label-s);text-transform:uppercase;padding:5px 9px;border:1px solid var(--ink-3);border-radius:0;color:var(--ink-2);white-space:nowrap}.ds-chip-active{background:var(--red);border-color:var(--red);color:var(--night)}"
+      "description": "`.status`. Mono 13px metadata on an ink-3 stroke. `.status.active` (the Current role) is a live fill with artifact text.",
+      "html": "<span class=\"ds-status ds-active\">Current</span> <span class=\"ds-status\">2019 to 2023</span>",
+      "css": ".ds-status{display:inline-block;font-family:var(--font-mono);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label);padding:5px 9px;border:1px solid var(--ink-3);border-radius:0;color:var(--ink-2);white-space:nowrap}.ds-status.ds-active{background:var(--live);border-color:var(--live);color:var(--artifact)}"
+    },
+    {
+      "name": "Maturity Chip",
+      "kind": "chip",
+      "refersTo": "chip-maturity",
+      "description": "`.bb-lead .mat`. Mono 13px on an ink-3 stroke at 4px 8px. `data-state=\"production\"` is a live fill and `data-state=\"prototype\"` a preview fill, both with artifact text; any other value stays outlined because it is not a state of release.",
+      "html": "<span class=\"ds-mat\" data-state=\"production\">Production</span> <span class=\"ds-mat\" data-state=\"prototype\">Prototype</span> <span class=\"ds-mat\" data-state=\"reference\">Reference</span>",
+      "css": ".ds-mat{display:inline-block;font-family:var(--font-mono);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label);color:var(--ink-2);border:1px solid var(--ink-3);border-radius:0;padding:4px 8px;white-space:nowrap}.ds-mat[data-state=\"production\"]{background:var(--live);border-color:var(--live);color:var(--artifact)}.ds-mat[data-state=\"prototype\"]{background:var(--preview);border-color:var(--preview);color:var(--artifact)}"
     },
     {
       "name": "Grid Toggle",
       "kind": "custom",
       "refersTo": "grid-toggle",
-      "description": "The signature control. Carries a four-bar mark of the twelve-column overlay it turns on, and inverts to red when pressed.",
-      "html": "<button class=\"ds-grid-toggle\" type=\"button\" aria-pressed=\"false\"><span class=\"ds-mark\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></span>Grid</button>",
-      "css": ".ds-grid-toggle{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-display);font-stretch:var(--w-meta);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label-s);text-transform:uppercase;color:var(--ink-2);background:transparent;border:1px solid var(--hair-strong);border-radius:0;padding:5px 9px;cursor:pointer;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}.ds-grid-toggle:hover{color:var(--ink);border-color:var(--ink)}.ds-grid-toggle[aria-pressed=\"true\"]{background:var(--red);border-color:var(--red);color:var(--night)}.ds-grid-toggle:focus-visible{outline:2px solid var(--red);outline-offset:3px}.ds-grid-toggle[aria-pressed=\"true\"]:focus-visible{outline-color:var(--ink)}.ds-mark{display:grid;grid-template-columns:repeat(4,2px);gap:2px;flex:none}.ds-mark i{display:block;height:11px;background:currentColor}"
+      "description": "`.bb-grid-toggle`. The signature control: a mono chip carrying a four-bar mark of the twelve-column overlay it turns on. Pressed, it inverts to an ink fill.",
+      "html": "<button class=\"ds-grid-toggle\" type=\"button\" aria-pressed=\"false\"><span class=\"ds-mark\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></span>Grid</button> <button class=\"ds-grid-toggle\" type=\"button\" aria-pressed=\"true\"><span class=\"ds-mark\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></span>Grid</button>",
+      "css": ".ds-grid-toggle{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label);color:var(--ink-2);background:transparent;border:1px solid var(--ink-3);border-radius:0;padding:5px 9px;cursor:pointer;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}.ds-grid-toggle:hover{color:var(--ink);border-color:var(--ink)}.ds-grid-toggle[aria-pressed=\"true\"]{background:var(--signal);border-color:var(--signal);color:var(--ground)}.ds-grid-toggle:focus-visible{outline:2px solid var(--signal);outline-offset:3px}.ds-mark{display:grid;grid-template-columns:repeat(4,2px);gap:2px;flex:none}.ds-mark i{display:block;height:11px;background:currentColor}"
     },
     {
       "name": "Chat Input",
       "kind": "input",
       "refersTo": "input-chat",
-      "description": "Field and send button inside one hairline box; the box takes focus-within so the composed control lights as a single object.",
-      "html": "<div class=\"ds-input\"><input type=\"text\" placeholder=\"What did Blake do at &lt;company&gt;?\" /><button type=\"button\">Ask</button></div>",
-      "css": ".ds-input{display:flex;border:1px solid var(--hair-strong);border-radius:0}.ds-input:focus-within{border-color:var(--red)}.ds-input input{flex:1;min-width:0;background:var(--night);border:0;color:var(--ink);font-family:var(--font-body);font-size:var(--fs-body-s);padding:13px 15px;text-overflow:ellipsis}.ds-input input::placeholder{color:var(--ink-2);opacity:1}.ds-input input:focus{outline:none}.ds-input button{font-family:var(--font-display);font-stretch:var(--w-meta);font-size:var(--fs-ui);font-weight:var(--wt);letter-spacing:var(--tr-button);text-transform:uppercase;background:var(--red);color:var(--night);border:0;padding-inline:20px;cursor:pointer;transition:background var(--t-fast) var(--ease)}.ds-input button:hover:not(:disabled){background:color-mix(in oklab,var(--red) 82%,var(--ink))}.ds-input button:disabled{background:transparent;color:var(--ink-2);border-left:1px solid var(--hair-strong);cursor:not-allowed}"
+      "description": "`.bb-chat-input`, shown on the artifact band it lives in. One hair-strong box holding a ground-coloured field and the send button; the box takes focus-within and goes to full ink. Disabled, the send button goes ghost instead of dimming a fill.",
+      "html": "<div class=\"ds-on-artifact\"><form class=\"ds-chat-input\" onsubmit=\"return false\"><input type=\"text\" aria-label=\"Ask the record\" placeholder=\"What did Blake do at &lt;company&gt;?\" /><button type=\"submit\">Ask</button></form></div>",
+      "css": ".ds-on-artifact{--ground:var(--artifact);--ink:var(--sheet);--well:#000c17;--ink-2:color-mix(in srgb,var(--ink) 72%,transparent);--ink-3:color-mix(in srgb,var(--ink) 55%,transparent);--hair:color-mix(in srgb,var(--ink) 18%,transparent);--hair-strong:color-mix(in srgb,var(--ink) 40%,transparent);--dot:color-mix(in srgb,var(--ink) 12%,transparent);--signal:var(--ink);--fill:color-mix(in srgb,var(--ink) 8%,var(--ground));--fill-lift:color-mix(in srgb,var(--ink) 22%,var(--ground));--chip:color-mix(in srgb,var(--ink) 12%,var(--ground));background-color:var(--ground);color:var(--ink);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:var(--dot-gap) var(--dot-gap);padding:24px}.ds-chat-input{display:flex;margin:0;border:1px solid var(--hair-strong)}.ds-chat-input:focus-within{border-color:var(--signal)}.ds-chat-input input{flex:1;min-width:0;background:var(--ground);border:0;border-radius:0;color:var(--ink);font-family:var(--font-body);font-size:var(--fs-body-s);padding:13px 15px;text-overflow:ellipsis}.ds-chat-input input::placeholder{color:var(--ink-2);opacity:1}.ds-chat-input input:focus{outline:none}.ds-chat-input button{font-family:var(--font-display);font-size:var(--fs-ui);font-weight:var(--wt-head);letter-spacing:var(--tr-button);background:var(--signal);color:var(--ground);border:0;border-radius:0;padding-inline:20px;cursor:pointer;transition:background var(--t-fast) var(--ease)}.ds-chat-input button:hover:not(:disabled){background:var(--ink-2)}.ds-chat-input button:disabled{background:transparent;color:var(--ink-2);border-left:1px solid var(--hair-strong);cursor:not-allowed}"
     },
     {
       "name": "Top Navigation",
       "kind": "nav",
       "refersTo": "nav-link",
-      "description": "Sticky 54px bar: a night wash over a saturating blur, closed by a hairline. Current route takes red text and a red underline.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"is-current\">Top</a><a href=\"#\">Work</a><a href=\"#\">Record</a><a href=\"#\">Ask</a></nav>",
-      "css": ".ds-nav{display:flex;gap:clamp(14px,2.4vw,30px);background:color-mix(in oklab,var(--night) 92%,transparent);backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid var(--hair);padding:12px 0}.ds-nav a{flex:0 0 auto;min-width:24px;padding:4px 2px;text-align:center;font-family:var(--font-display);font-stretch:var(--w-meta);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label-s);text-transform:uppercase;color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent;white-space:nowrap;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}.ds-nav a:hover{color:var(--ink)}.ds-nav a.is-current{color:var(--red);border-bottom-color:var(--red)}.ds-nav a:focus-visible{outline:2px solid var(--red);outline-offset:3px}"
+      "description": "`.bb-top` and `.bb-top-nav a`. A sticky 54px bar: a 92% ground wash over a saturating blur, closed by a hairline. Items set at 14px and 500 in ink-2, hover to ink, and the current route takes full ink plus a 1px ink bottom border.",
+      "html": "<div class=\"ds-top\"><a class=\"ds-top-name\" href=\"#\">Blake Bauman</a><nav class=\"ds-top-nav\" aria-label=\"Sections\"><a href=\"#\" class=\"ds-current\" aria-current=\"page\">Top</a><a href=\"#\">Work</a><a href=\"#\">Position</a><a href=\"#\">Record</a><a href=\"#\">Ask</a></nav></div>",
+      "css": ".ds-top{display:flex;align-items:center;justify-content:space-between;gap:24px;height:54px;padding-inline:20px;background:color-mix(in srgb,var(--ground) 92%,transparent);backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid var(--hair)}.ds-top-name{display:inline-flex;align-items:center;min-height:24px;font-family:var(--font-display);font-size:var(--fs-body-s);font-weight:var(--wt-head);letter-spacing:var(--tr-button);text-decoration:none;color:var(--ink);white-space:nowrap}.ds-top-nav{display:flex;gap:clamp(14px,2.4vw,30px)}.ds-top-nav a{flex:0 0 auto;min-width:24px;padding:4px 2px;text-align:center;font-family:var(--font-display);font-size:var(--fs-ui);font-weight:var(--wt-head);letter-spacing:var(--tr-button);color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent;white-space:nowrap;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}.ds-top-nav a:hover{color:var(--ink)}.ds-top-nav a.ds-current{color:var(--signal);border-bottom-color:var(--signal)}.ds-top-nav a:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}"
     },
     {
       "name": "Lead Row",
       "kind": "card",
-      "description": "The composed work row: maturity in the margin columns, name at lead scale across the middle, action at the far edge. Hover states rank in colour, never in movement.",
-      "html": "<a class=\"ds-lead\" href=\"#\"><span class=\"ds-mat\">Prototype</span><span class=\"ds-nm\">felix</span><span class=\"ds-kind\">A self-hostable agents harness in Python. Agents are YAML, not code.</span><span class=\"ds-go\">Case study</span></a>",
-      "css": ".ds-lead{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px var(--col-gap);align-items:start;max-width:var(--row-max);padding-block:clamp(16px,2.4vh,24px);border-bottom:1px solid var(--hair);text-decoration:none;color:var(--ink);transition:border-color var(--t-mid) var(--ease)}.ds-lead:hover{border-bottom-color:var(--hair-strong)}.ds-mat{grid-column:1/span 2;grid-row:1;justify-self:start;margin-top:.85em;font-family:var(--font-display);font-stretch:var(--w-meta);font-size:var(--fs-label-s);letter-spacing:var(--tr-label-s);text-transform:uppercase;color:var(--ink-2);border:1px solid var(--hair-strong);padding:4px 8px;white-space:nowrap}.ds-nm{grid-column:3/span 7;grid-row:1;font-family:var(--font-display);font-stretch:var(--w-head);font-size:var(--fs-lead);font-weight:var(--wt);line-height:.96;letter-spacing:var(--tr-display)}.ds-lead:hover .ds-nm,.ds-lead:focus-visible .ds-nm{color:var(--red)}.ds-kind{grid-column:3/span 6;grid-row:2;font-size:var(--fs-body-s);line-height:1.38;color:var(--ink-2);max-width:var(--measure)}.ds-go{grid-column:11/span 2;grid-row:1;justify-self:end;margin-top:1.1em;font-family:var(--font-display);font-stretch:var(--w-meta);font-size:var(--fs-label-s);letter-spacing:var(--tr-label-s);text-transform:uppercase;color:var(--ink-2);white-space:nowrap;transition:color var(--t-fast) var(--ease)}.ds-lead:hover .ds-go,.ds-lead:focus-visible .ds-go{color:var(--red)}"
+      "description": "`.bb-lead`. The composed work row on the twelve columns: maturity in 1 to 2, the name at lead scale across 3 to 9, the descriptor narrower beneath it, the action in 11 to 12. On hover the name takes a 0.05em underline, the action goes to ink and the bottom border to hair-strong. Nothing moves.",
+      "html": "<a class=\"ds-lead\" href=\"#\"><span class=\"ds-lead-mat\" data-state=\"prototype\">Prototype</span><span class=\"ds-lead-nm\">felix</span><span class=\"ds-lead-kind\">A self-hostable agents harness in Python. Agents are YAML, not code.</span><span class=\"ds-lead-go\">Case study</span></a>",
+      "css": ".ds-lead{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);row-gap:4px;align-items:start;max-width:var(--row-max);padding-block:clamp(16px,2.4vh,24px);border-bottom:1px solid var(--hair);text-decoration:none;color:var(--ink);transition:border-color var(--t-mid) var(--ease)}.ds-lead:hover,.ds-lead:focus-visible{border-bottom-color:var(--hair-strong)}.ds-lead-mat{grid-column:1/span 2;grid-row:1;justify-self:start;margin-top:.85em;font-family:var(--font-mono);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label);color:var(--ink-2);border:1px solid var(--ink-3);padding:4px 8px;white-space:nowrap}.ds-lead-mat[data-state=\"production\"]{background:var(--live);border-color:var(--live);color:var(--artifact)}.ds-lead-mat[data-state=\"prototype\"]{background:var(--preview);border-color:var(--preview);color:var(--artifact)}.ds-lead-nm{grid-column:3/span 7;grid-row:1;font-family:var(--font-display);font-size:var(--fs-lead);font-weight:var(--wt-head);line-height:.92;letter-spacing:var(--tr-display)}.ds-lead:hover .ds-lead-nm,.ds-lead:focus-visible .ds-lead-nm{text-decoration:underline .05em;text-underline-offset:.1em}.ds-lead-kind{grid-column:3/span 6;grid-row:2;font-family:var(--font-body);font-size:var(--fs-body-s);line-height:var(--lh-lede);color:var(--ink-2);max-width:var(--measure)}.ds-lead-go{grid-column:11/span 2;grid-row:1;justify-self:end;margin-top:1.1em;font-family:var(--font-display);font-size:var(--fs-ui);font-weight:var(--wt-head);letter-spacing:var(--tr-button);color:var(--ink-2);white-space:nowrap;transition:color var(--t-fast) var(--ease)}.ds-lead:hover .ds-lead-go,.ds-lead:focus-visible .ds-lead-go{color:var(--signal)}.ds-lead:focus-visible{outline:2px solid var(--signal);outline-offset:3px}"
     },
     {
       "name": "Section Head",
       "kind": "custom",
-      "description": "Heading, a hairline that runs from the last letter to the stamp, then the stamp. Flex at every width — placed on the columns the rule floated detached in mid-row.",
+      "description": "`.bb-sec-head`. Flex at every width: the heading at the headline stop, a hairline that runs from its last letter to the stamp, then the mono stamp. Capped at `--row-max` so both ends land on the grid.",
       "html": "<div class=\"ds-sec-head\"><h2>The work</h2><span class=\"ds-rule\"></span><span class=\"ds-stamp\">3 in depth</span></div>",
-      "css": ".ds-sec-head{display:flex;align-items:baseline;gap:16px;max-width:var(--row-max);margin-bottom:clamp(26px,4vh,44px)}.ds-sec-head h2{margin:0;font-family:var(--font-display);font-stretch:var(--w-head);font-size:var(--fs-head);font-weight:var(--wt);line-height:1;letter-spacing:var(--tr-head);color:var(--ink)}.ds-rule{flex:1;height:1px;background:var(--hair)}.ds-stamp{font-family:var(--font-display);font-stretch:var(--w-meta);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label-s);text-transform:uppercase;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}"
+      "css": ".ds-sec-head{display:flex;align-items:baseline;gap:16px;max-width:var(--row-max);margin-bottom:clamp(26px,4vh,44px)}.ds-sec-head h2{margin:0;font-family:var(--font-display);font-size:var(--fs-head);font-weight:var(--wt-head);line-height:var(--lh-head);letter-spacing:var(--tr-head);color:var(--ink)}.ds-rule{flex:1;height:1px;background:var(--hair)}.ds-stamp{font-family:var(--font-mono);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}"
     },
     {
       "name": "Chat Well",
       "kind": "card",
       "refersTo": "chat-well",
-      "description": "The chat's ground: a recessed well one step below the page, marked by a dot grid painted on the frame rather than on the scrolling transcript. The dots are the chat's alone; figures and code blocks take the same well without them.",
-      "html": "<div class=\"ds-chat-well\"><div class=\"ds-chat-who\"><span class=\"ds-chat-mark\"></span>Blake (the index)</div><div class=\"ds-chat-text\">I read Blake's record. Ask me what he's worked on, where, and with what.</div></div>",
-      "css": ".ds-chat-well { background-color: var(--well); background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: var(--dot-gap) var(--dot-gap); border: 1px solid var(--ink-3); border-radius: 0; padding: clamp(18px, 2.6vw, 26px); min-height: 340px; color: var(--ink); } .ds-chat-who { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-stretch:var(--w-meta); font-size:var(--fs-label-s); font-weight:var(--wt); letter-spacing:var(--tr-label-s); text-transform: uppercase; color: var(--ink-2); margin-bottom: 8px; } .ds-chat-mark { width: 7px; height: 7px; background: var(--ember-lift); flex: none; } .ds-chat-text { font-size:var(--fs-body-s); line-height: 1.6; overflow-wrap: anywhere; }"
+      "description": "`.bb-chat-frame` on the artifact band. The artifact well inside an ink-3 stroke, with the dot grid painted on the frame so it stays put while the transcript scrolls. Turns are led by a mono speaker line with a 7px square: ink-2 for the visitor, live for the index.",
+      "html": "<div class=\"ds-on-artifact\"><div class=\"ds-chat-frame\"><div class=\"ds-chat-msg\"><div class=\"ds-who\"><span class=\"ds-who-mark\" aria-hidden=\"true\"></span> You <span class=\"ds-time\">14:02</span></div><div class=\"ds-text\">What has he shipped?</div></div><div class=\"ds-chat-msg ds-blake\"><div class=\"ds-who\"><span class=\"ds-who-mark\" aria-hidden=\"true\"></span> Blake (the index) <span class=\"ds-time\">14:02</span></div><div class=\"ds-text\">I read Blake's record. Ask me what he's worked on, where, and with what.</div><div class=\"ds-sources\"><span class=\"ds-sources-label\">Sources</span><span class=\"ds-source\">felix</span><span class=\"ds-source\">edgevault</span></div></div></div></div>",
+      "css": ".ds-on-artifact{--ground:var(--artifact);--ink:var(--sheet);--well:#000c17;--ink-2:color-mix(in srgb,var(--ink) 72%,transparent);--ink-3:color-mix(in srgb,var(--ink) 55%,transparent);--hair:color-mix(in srgb,var(--ink) 18%,transparent);--hair-strong:color-mix(in srgb,var(--ink) 40%,transparent);--dot:color-mix(in srgb,var(--ink) 12%,transparent);--signal:var(--ink);--fill:color-mix(in srgb,var(--ink) 8%,var(--ground));--fill-lift:color-mix(in srgb,var(--ink) 22%,var(--ground));--chip:color-mix(in srgb,var(--ink) 12%,var(--ground));background-color:var(--ground);color:var(--ink);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:var(--dot-gap) var(--dot-gap);padding:24px}.ds-chat-frame{background-color:var(--well);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:var(--dot-gap) var(--dot-gap);border:1px solid var(--ink-3);padding:clamp(18px,2.6vw,26px);display:flex;flex-direction:column;min-height:340px}.ds-chat-msg{padding-block:12px}.ds-chat-msg+.ds-chat-msg{border-top:1px solid var(--hair)}.ds-who{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label);color:var(--ink-2);margin-bottom:8px}.ds-who-mark{width:7px;height:7px;background:var(--ink-2);flex:none}.ds-blake .ds-who-mark{background:var(--live)}.ds-time{font-family:var(--font-mono);font-size:var(--fs-code-s);color:var(--ink-2);margin-left:auto}.ds-text{font-size:var(--fs-body-s);line-height:var(--lh-prose);overflow-wrap:anywhere}.ds-sources{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:12px}.ds-sources-label{font-family:var(--font-mono);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label);color:var(--ink-2)}.ds-source{font-family:var(--font-mono);font-size:var(--fs-code-s);color:var(--ink-2);border:1px solid var(--ink-3);padding:3px 7px}"
     },
     {
       "name": "Figure Well",
       "kind": "card",
       "refersTo": "figure-well",
-      "description": "The case-study diagram container: the same well as the chat, without the dot grid, scrolling horizontally below a 660px floor. An ordinary node is filled with the ground itself, so it reads by its --ink-3 stroke alone (3.22:1).",
-      "html": "<figure class=\"ds-fig\"><div class=\"ds-fig-scroll\"><svg viewBox=\"0 0 320 96\" width=\"320\" height=\"96\"><rect x=\"8\" y=\"16\" width=\"140\" height=\"56\" fill=\"var(--well)\" stroke=\"var(--ink-3)\" stroke-width=\"1\"/><text x=\"22\" y=\"40\" fill=\"var(--ink)\" font-family=\"var(--font-display)\" font-size=\"14\" font-weight=\"500\">Worker</text><text x=\"22\" y=\"58\" fill=\"var(--ink-2)\" font-family=\"var(--font-mono)\" font-size=\"12\">workers/app.ts</text><line x1=\"148\" y1=\"44\" x2=\"196\" y2=\"44\" stroke=\"var(--ink-3)\"/><rect x=\"196\" y=\"16\" width=\"116\" height=\"56\" fill=\"var(--ember)\" stroke=\"var(--ember-lift)\" stroke-width=\"1\"/><text x=\"210\" y=\"49\" fill=\"var(--ink)\" font-family=\"var(--font-display)\" font-size=\"14\" font-weight=\"500\">Vectorize</text></svg></div><figcaption>Retrieval path, one hop.</figcaption></figure>",
-      "css": ".ds-fig{margin:0}.ds-fig-scroll{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--ink-3);background:var(--well);border-radius:0;padding:clamp(18px,3vw,30px)}.ds-fig figcaption{margin-top:14px;font-family:var(--font-display);font-size:var(--fs-label);font-weight:var(--wt);line-height:1.6;letter-spacing:var(--tr-ui);color:var(--ink-2);max-width:62ch}"
+      "description": "`.bb-figure-scroll`. The case-study diagram container on the sheet's well, with no dot grid, scrolling horizontally under a 660px floor. An ordinary node is filled with the well itself and reads by its ink-3 stroke; an emphasised node takes `--fill`, which this scope points at live, with an ink label.",
+      "html": "<figure class=\"ds-figure\"><div class=\"ds-figure-scroll\" tabindex=\"0\"><svg viewBox=\"0 0 320 96\" width=\"320\" height=\"96\" role=\"img\" aria-label=\"Worker to Vectorize\"><rect x=\"8\" y=\"16\" width=\"140\" height=\"56\" fill=\"var(--well)\" stroke=\"var(--ink-3)\" stroke-width=\"1\"/><text x=\"22\" y=\"40\" fill=\"var(--ink)\" font-family=\"var(--font-display)\" font-size=\"14\" font-weight=\"500\">Worker</text><text x=\"22\" y=\"58\" fill=\"var(--ink-2)\" font-family=\"var(--font-mono)\" font-size=\"12\">workers/app.ts</text><line x1=\"148\" y1=\"44\" x2=\"196\" y2=\"44\" stroke=\"var(--ink-3)\"/><rect x=\"196\" y=\"16\" width=\"116\" height=\"56\" fill=\"var(--fill)\" stroke=\"var(--fill-lift)\" stroke-width=\"1\"/><text x=\"210\" y=\"49\" fill=\"var(--ink)\" font-family=\"var(--font-display)\" font-size=\"14\" font-weight=\"500\">Vectorize</text></svg></div><figcaption>Retrieval path, one hop.</figcaption></figure>",
+      "css": ".ds-figure{margin:0}.ds-figure-scroll{--fill:var(--live);--fill-lift:color-mix(in srgb,var(--artifact) 40%,var(--live));overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--ink-3);background:var(--well);padding:clamp(18px,3vw,30px)}.ds-figure-scroll:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}.ds-figure-scroll svg{display:block}.ds-figure figcaption{margin-top:14px;font-family:var(--font-display);font-size:var(--fs-ui);font-weight:var(--wt);line-height:1.6;letter-spacing:var(--tr-ui);color:var(--ink-2);max-width:62ch}"
     },
     {
       "name": "Code Block",
       "kind": "custom",
       "refersTo": "code-well",
-      "description": "A case-study code block: ember header carrying a mono path and a label-stop tag, body on the same well as the figure beside it.",
-      "html": "<div class=\"ds-code\"><div class=\"ds-code-head\"><span class=\"ds-path\">app/lib/vectorize.ts</span><span class=\"ds-tag\">TypeScript</span></div><pre><code><span class=\"ds-key\">const</span> id = <span class=\"ds-str\">slugify</span>(name); <span class=\"ds-cmt\">// same value buildChunks writes</span></code></pre></div>",
-      "css": ".ds-code{border:1px solid var(--ink-3);background:var(--well);border-radius:0;overflow:hidden}.ds-code-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 16px;background:var(--ember);border-bottom:1px solid var(--ink-3)}.ds-path{font-family:var(--font-mono);font-size:var(--fs-label-s);font-weight:var(--wt);color:var(--ink)}.ds-tag{font-family:var(--font-display);font-stretch:var(--w-meta);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label-s);text-transform:uppercase;color:color-mix(in oklab,var(--ink) 78%,transparent)}.ds-code pre{margin:0;padding:18px;overflow-x:auto;font-family:var(--font-mono);font-size:var(--fs-code);line-height:1.7;color:var(--ink);tab-size:2}.ds-key{color:var(--red)}.ds-cmt{color:var(--ink-2)}.ds-str{color:color-mix(in oklab,var(--red) 55%,var(--ink))}"
+      "description": "`.bb-code`. A scope of its own: artifact values, the artifact well as ground, sheet type, an ink-3 stroke. The header is a `--fill` strip with the path in 13px mono and a mono tag. Keywords set in live (the one place a state colour sets type), comments in ink-2, strings in ink.",
+      "html": "<div class=\"ds-code\"><div class=\"ds-code-head\"><span class=\"ds-path\">app/lib/vectorize.ts</span><span class=\"ds-tag\">typescript</span></div><pre tabindex=\"0\"><code><span class=\"ds-c-key\">const</span> id = slugify(name, <span class=\"ds-c-str\">40</span>); <span class=\"ds-c-cmt\">// same value buildChunks writes</span></code></pre></div>",
+      "css": ".ds-code{--ground:var(--artifact);--ink:var(--sheet);--well:#000c17;--ink-2:color-mix(in srgb,var(--ink) 72%,transparent);--ink-3:color-mix(in srgb,var(--ink) 55%,transparent);--hair:color-mix(in srgb,var(--ink) 18%,transparent);--hair-strong:color-mix(in srgb,var(--ink) 40%,transparent);--dot:color-mix(in srgb,var(--ink) 12%,transparent);--signal:var(--ink);--fill:color-mix(in srgb,var(--ink) 8%,var(--ground));--fill-lift:color-mix(in srgb,var(--ink) 22%,var(--ground));--chip:color-mix(in srgb,var(--ink) 12%,var(--ground));margin:0;border:1px solid var(--ink-3);background:var(--well);overflow:hidden}.ds-code-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;padding:10px 16px;background:var(--fill);border-bottom:1px solid var(--ink-3)}.ds-path{min-width:0;overflow-wrap:anywhere;font-family:var(--font-mono);font-size:var(--fs-code-s);font-weight:var(--wt);color:var(--ink)}.ds-tag{font-family:var(--font-mono);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label);color:var(--ink-2)}.ds-code pre{margin:0;padding:18px;overflow-x:auto;font-family:var(--font-mono);font-size:var(--fs-code);line-height:1.7;color:var(--ink);tab-size:2}.ds-code pre:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}.ds-c-key{color:var(--live)}.ds-c-cmt{color:var(--ink-2)}.ds-c-str{color:var(--ink)}"
+    },
+    {
+      "name": "Live Band",
+      "kind": "custom",
+      "description": "`.bb-on-live`, as the Colophon uses it. A band is two re-declared tokens (`--ground`, `--ink`) plus its well; every derived token is re-declared on the scope, the muted ink steps up to 84%, and the dot grid is repainted in the band's ink. The primary button's label is pinned to the sheet colour here.",
+      "html": "<div class=\"ds-on-live\"><p class=\"ds-band-lede\">Built by hand on Cloudflare Workers.</p><p class=\"ds-band-secondary\">The record is also queryable by an agent.</p><div class=\"ds-band-cta\"><a class=\"ds-btn\" href=\"#\">Email me</a><button class=\"ds-btn-ghost\" type=\"button\">Print this record</button></div></div>",
+      "css": ".ds-on-live{--ground:var(--live);--ink:var(--artifact);--well:color-mix(in srgb,var(--artifact) 8%,var(--live));--ink-2:color-mix(in srgb,var(--ink) 72%,transparent);--ink-3:color-mix(in srgb,var(--ink) 55%,transparent);--hair:color-mix(in srgb,var(--ink) 18%,transparent);--hair-strong:color-mix(in srgb,var(--ink) 40%,transparent);--dot:color-mix(in srgb,var(--ink) 12%,transparent);--signal:var(--ink);--fill:color-mix(in srgb,var(--ink) 8%,var(--ground));--fill-lift:color-mix(in srgb,var(--ink) 22%,var(--ground));--chip:color-mix(in srgb,var(--ink) 12%,var(--ground));--ink-2:color-mix(in srgb,var(--ink) 84%,transparent);background-color:var(--ground);color:var(--ink);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:var(--dot-gap) var(--dot-gap);padding:24px}.ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 24px;font-family:var(--font-display);font-size:var(--fs-button);font-weight:var(--wt-head);letter-spacing:var(--tr-button);text-decoration:none;border-radius:0;cursor:pointer;background:var(--signal);color:var(--ground);border:1px solid var(--signal);transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}.ds-btn:hover{background:var(--ground);border-color:var(--ink);color:var(--ink)}.ds-btn:focus-visible{outline:2px solid var(--signal);outline-offset:3px}.ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 24px;font-family:var(--font-display);font-size:var(--fs-button);font-weight:var(--wt-head);letter-spacing:var(--tr-button);text-decoration:none;border-radius:0;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--ink-3);transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}.ds-btn-ghost:hover{background:var(--ink);color:var(--ground);border-color:var(--ink)}.ds-btn-ghost:focus-visible{outline:2px solid var(--signal);outline-offset:3px}.ds-on-live .ds-btn{color:var(--sheet)}.ds-on-live .ds-btn:hover{color:var(--ink)}.ds-band-lede{margin:0;font-size:var(--fs-lede);line-height:var(--lh-lede);max-width:34ch}.ds-band-secondary{margin:12px 0 0;font-size:var(--fs-sm);color:var(--ink-2);max-width:40ch}.ds-band-cta{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;margin-top:20px}"
+    },
+    {
+      "name": "Dither and Band Edge",
+      "kind": "custom",
+      "description": "The dither: one ink printed as 3px square dots on a 12px tile, in the element's text colour. The four swatches are `.dither-2`, `.dither-4`, `.dither-8` and `.dither-12`. Below them, the band edge: four rows (2, 4, 8, 12) of the band's own colour above an artifact band, so the ground above breaks up into it. Illustration only; it never sits behind running text.",
+      "html": "<div class=\"ds-dither-row\"><span class=\"ds-dither ds-dither-2\"></span><span class=\"ds-dither ds-dither-4\"></span><span class=\"ds-dither ds-dither-8\"></span><span class=\"ds-dither ds-dither-12\"></span></div><div class=\"ds-edge-above\"></div><div class=\"ds-on-artifact ds-edge-band\"><span class=\"ds-edge-stamp\">Ask the record</span></div>",
+      "css": ".ds-on-artifact{--ground:var(--artifact);--ink:var(--sheet);--well:#000c17;--ink-2:color-mix(in srgb,var(--ink) 72%,transparent);--ink-3:color-mix(in srgb,var(--ink) 55%,transparent);--hair:color-mix(in srgb,var(--ink) 18%,transparent);--hair-strong:color-mix(in srgb,var(--ink) 40%,transparent);--dot:color-mix(in srgb,var(--ink) 12%,transparent);--signal:var(--ink);--fill:color-mix(in srgb,var(--ink) 8%,var(--ground));--fill-lift:color-mix(in srgb,var(--ink) 22%,var(--ground));--chip:color-mix(in srgb,var(--ink) 12%,var(--ground));background-color:var(--ground);color:var(--ink);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:var(--dot-gap) var(--dot-gap);padding:24px}.ds-dither-row{display:flex;gap:12px;margin-bottom:24px}.ds-dither{display:block;width:96px;height:48px;color:var(--ink)}.ds-dither-2{background:var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile)}.ds-dither-4{background:var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 2) 0 / var(--dither-tile) var(--dither-tile),var(--dither-dot) 0 calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile)}.ds-dither-8{background:var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 2) 0 / var(--dither-tile) var(--dither-tile),var(--dither-dot) 0 calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile)}.ds-dither-12{background:var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 2) 0 / var(--dither-tile) var(--dither-tile),var(--dither-dot) 0 calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 1) 0 / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 3) 0 / var(--dither-tile) var(--dither-tile),var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile)}.ds-edge-above{height:72px}.ds-edge-band{position:relative}.ds-edge-band::before{position:absolute;right:0;bottom:100%;left:0;width:round(down,100%,var(--dither-tile));height:calc(var(--dither-tile) * 4);color:var(--ground);background:var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) 0 calc(var(--dither-cell) * 4) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 2) calc(calc(var(--dither-cell) * 2) + calc(var(--dither-cell) * 4)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 4) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) 0 calc(calc(var(--dither-cell) * 2) + calc(var(--dither-cell) * 4)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) 0 calc(var(--dither-cell) * 8) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 2) calc(calc(var(--dither-cell) * 2) + calc(var(--dither-cell) * 8)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 8) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) 0 calc(calc(var(--dither-cell) * 2) + calc(var(--dither-cell) * 8)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 1) calc(calc(var(--dither-cell) * 1) + calc(var(--dither-cell) * 8)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 3) calc(calc(var(--dither-cell) * 3) + calc(var(--dither-cell) * 8)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 3) calc(calc(var(--dither-cell) * 1) + calc(var(--dither-cell) * 8)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 1) calc(calc(var(--dither-cell) * 3) + calc(var(--dither-cell) * 8)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) 0 calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 2) calc(calc(var(--dither-cell) * 2) + calc(var(--dither-cell) * 12)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) 0 calc(calc(var(--dither-cell) * 2) + calc(var(--dither-cell) * 12)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 1) calc(calc(var(--dither-cell) * 1) + calc(var(--dither-cell) * 12)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 3) calc(calc(var(--dither-cell) * 3) + calc(var(--dither-cell) * 12)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 3) calc(calc(var(--dither-cell) * 1) + calc(var(--dither-cell) * 12)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 1) calc(calc(var(--dither-cell) * 3) + calc(var(--dither-cell) * 12)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 3) calc(calc(var(--dither-cell) * 2) + calc(var(--dither-cell) * 12)) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,var(--dither-dot) calc(var(--dither-cell) * 1) calc(calc(var(--dither-cell) * 2) + calc(var(--dither-cell) * 12)) / var(--dither-tile) var(--dither-tile) repeat-x;background-repeat:repeat-x;content:\"\";pointer-events:none}.ds-edge-stamp{font-family:var(--font-mono);font-size:var(--fs-label-s);font-weight:var(--wt);letter-spacing:var(--tr-label);color:var(--ink-2)}"
     }
   ],
   "narrative": {
-    "northStar": "The Plateau at Night",
-    "overview": "The page is a black field with very large type on it. One grotesque — Archivo — carries display, heading, UI and body alike, at a single weight, and rank is expressed by size, by width on the variable font's `wdth` axis, and by which column a thing occupies. There is no second family in the reading band, no case change inside prose, no shadow, no gradient, no rounded corner, and no accent but one red. Italic appears as one quiet voice in the same family. What remains has to do the work, which is the point: a record whose claim is that the implementation is part of the work cannot afford decoration standing in for structure.\n\nThe page is fluid. `--shell` is `100%` and the gutter (`clamp(20px, 4vw, 96px)`) is the margin, so the edge of the viewport is the edge of the sheet at every width rather than a fixed card floating in a dark room. Fluidity has exactly one cost — a row composed on twelve columns at 2560px puts a name at one edge and its action at the other with nothing trackable between — and the system pays it with `--row-max: 1240px`, the content width at 1440 where the composition was measured, so nothing at or below that width moves.\n\nBeneath that sits one twelve-column grid, and *one* is the load-bearing word. `--row-max` and `--cols` together define a single box — capped, anchored to the left gutter, twelve columns of `minmax(0, 1fr)` separated by `--col-gap` — and every composed region on the site is declared against it in one rule: the masthead, the lead and role rows, recognition, the two-up Position and Colophon sections, the chat section, the case-study meta strip, and the overlay itself. What differs between them is which columns a child takes. The columns never differ. Regions adopt the twelve at 900px and collapse to a single column below, because twelve columns at phone width is a grid you cannot compose in; the one-column state is the same declaration with `--cols` at 1, not a second layout.\n\nThe grid overlay (`app/components/grid.tsx`) draws that box as red hairlines on demand, and its state survives navigation and reload. It is the signature element and it is functional rather than decorative: a reader gets to check the structure instead of taking it on faith — which is why it has to be the *same* box. It sits in `.bb-cols`, the shared grid, so the columns it draws and the columns the page composes on cannot drift apart. They had: before this, seven regions carried their own split on their own breakpoint (`1.5fr/1fr`, `0.75fr/1.6fr`, a bare `132px` column) and half were uncapped, so at 1742px the page ran three right edges and the overlay's columns described nothing but the lead rows. Below 900px the overlay draws the single content column as its two edges rather than as a fill, because 14% red washed over a whole phone screen is a tint and not a ruler.\n\nTwo rules follow from this and both are easy to break. A full-width hairline — the section rules, the top bar, the footer — is a *page* rule and stays full-bleed; anything set in type sits in the columns. And a block that is a `.bb-wrap` as well as a grid (the masthead, the top bar) carries the gutter inside its own box, so its cap has to include it and its start margin has to be released, or the grid comes out two gutters short and centred against a page that is anchored left.",
+    "northStar": "The Sheet and the Artifact",
+    "overview": "The page is a near-white sheet with deep navy type on it, and it shares its look with the owner's other site, Fold. There are five colours. Two of them, sheet and artifact, are the only colours type is ever set in. The other three are state colours (live, preview, rollback) that fill a chip, a band or a block and say what state the thing is in. One sans, Inter Tight, carries display, UI and body; JetBrains Mono carries code and every piece of metadata. There is no shadow, no gradient surface and no rounded corner.\n\nA section can sit on a flat colour of its own. The Ask section and the footer sit on the artifact colour with sheet type; the Colophon sits on the live colour with artifact type. A band is made by re-declaring two tokens, `--ground` and `--ink`, on a scope class. Every other colour token is derived from those two, so a band needs no component rules of its own.\n\nThe page is fluid. `--shell` is `100%` and the gutter (`clamp(20px, 4vw, 96px)`) is the margin, so the edge of the viewport is the edge of the sheet. Fluid has one cost: a row composed on twelve columns across a very wide screen puts its name at one edge and its action at the other with nothing trackable between. `--row-max` (1240px, the content width at 1440) pays it. The page is fluid and the rows on it are capped.\n\nBeneath that sits one twelve-column grid. `--row-max` and `--cols` define a single box: capped, anchored to the left gutter, twelve columns of `minmax(0, 1fr)` separated by `--col-gap`. Every composed region is declared against it in one rule: the masthead, the lead and role rows, recognition, the Position, Ask and Colophon two-ups, and the overlay. Regions differ in which columns a child takes; the columns never differ. Below 900px `--cols` is 1 and the same declaration becomes a single column.\n\nThe grid overlay (`app/components/grid.tsx`) draws that box on demand and its state survives navigation and reload. It sits in `.bb-cols`, the shared grid, so the columns it draws are the columns the page composes on. Below 900px it draws the single content column as its two edges with no fill.\n\nTwo layout rules follow. A full-width hairline (section rules, the top bar, the footer) is a page rule and stays full-bleed; anything set in type sits in the columns. And a block that is a `.bb-wrap` as well as a grid (the masthead, the top bar) carries the gutter inside its own box, so its cap is `--row-max` plus two gutters and its start margin is released.",
     "keyCharacteristics": [
-      "Black ground (`#080A0F`), near-neutral, never warmed.",
-      "One face, one weight (500), four widths; size and width are the whole hierarchy.",
-      "Radius 0 everywhere; hairlines and fills instead of shadows.",
+      "Near-white ground (`--sheet`), deep navy ink (`--artifact`), light scheme only.",
+      "Three state colours that fill and mean their state; type is never set in them.",
+      "Flat colour bands made by re-declaring `--ground` and `--ink` on a scope.",
+      "One sans in three weights (400 reads, 500 heads and acts, 600 for `<strong>`) and a mono metadata voice at 13px, never uppercase.",
+      "Radius 0, no shadows; hairlines and fills instead.",
       "Fluid page, one capped twelve-column box (1240px) that every region composes on, revealed on demand.",
-      "One signal red, used for state and for exactly one structural rule.",
       "Motion is state transition only: 120ms and 220ms on one ease-out-quart curve."
     ],
     "rules": [
       {
-        "name": "The Chroma Discipline Rule",
+        "name": "The Sheet or Artifact Rule",
         "section": "colors",
-        "body": "Neutrals are near-neutral and stay there: night, basalt and the ink ramp all measure below 0.013 OKLCH chroma (night `C 0.0115` at hue 267, basalt `C 0.0129`, ink `C 0.0041`). That residual is the plateau's blue sky in the ground, not warmth — no beige, no brown, no \"touch of warmth\" in the near-black, and no neutral that reads as a hue. Measured from the shipped hexes; a repo note elsewhere states these are at chroma *exactly* 0, and the artifact does not support that figure."
+        "body": "Type is set in the sheet colour or the artifact colour, at full strength or at the two muted opacities, and in nothing else. State colours fill. The one deliberate exception is a code keyword (`.c-key`), which sets in `--live` on the artifact-scope code block."
       },
       {
-        "name": "The One Hue Rule",
+        "name": "The State Means State Rule",
         "section": "colors",
-        "body": "There is one chromatic hue in the system and it appears at two lightnesses: red signals, ember fills. Red marks state or a single structural rule and is never a surface; ember is never text. Nothing else is coloured — a second hue is what the sage was, and removing it is what made the palette one voice instead of two."
+        "body": "Live, preview and rollback say what state a thing is in: production work and the current role are live, a prototype is preview, a failure is rollback. A maturity value that is not a state of release (a reference, an archive) stays outlined. Do not reach for a state colour as decoration, and do not ask one to carry the signal; the signal is the ink."
       },
       {
-        "name": "The Unmeasurable Texture Rule",
+        "name": "The Declared Per Scope Rule",
         "section": "colors",
-        "body": "The contrast harness reads each element's resolved `background-color` and cannot see a `background-image`, so on the dotted well it reports the well every time and never measures a dot. Measured by hand, text sitting directly on a dot: ink 14.5:1, ink-2 5.9:1, red 4.7:1 — and `--ink-3` **2.7:1, under the 3:1 floor**. The chat renders only ink and ink-2 today (verified from computed styles), so nothing fails; `--ink-3` on the dotted well is the one combination in this system that passes the automated audit and fails the eye. Any new patterned ground inherits this: measure the composite by hand, because the audit will not."
+        "body": "A custom property that references another is resolved where it is declared and inherits as a finished value. So every derived token (`--ink-2`, `--ink-3`, `--hair`, `--hair-strong`, `--dot`, `--signal`, `--fill`, `--fill-lift`, `--chip`) is declared in one rule whose selector lists `:root` and every scope root. A new scope that re-declares `--ground` or `--ink` must be added to that selector, or it keeps the page's muted ink on its own ground and the build stays green."
       },
       {
         "name": "The Measured Contrast Rule",
         "section": "colors",
-        "body": "Every contrast figure in this document was measured against rendered sRGB, never reasoned from OKLCH lightness — OKLCH lightness is perceptual and estimating ratios from it produces wrong answers. Re-measure the whole table after any palette change. The audited state: 438 text elements across `/` and `/work/felix` at 1440 and 390, none below WCAG AA."
+        "body": "Contrast is measured against the rendered DOM, not reasoned from lightness. Re-measure after any palette change. The audit reads each element's resolved `background-color` in its resting state, so it has two blind spots that have to be checked by hand:\n- **A texture.** It cannot see a `background-image`. On the dotted chat well it reports the well and never measures text sitting on a dot.\n- **A state.** It does not hover. A control that changes its background on hover can lose its label colour to the global `a:hover` rule and pass the audit anyway."
       },
       {
-        "name": "The Width Ladder Rule",
+        "name": "The Three Devices Rule",
         "section": "typography",
-        "body": "Archivo's `wdth` axis encodes rank, and there are exactly four stops: 110% display, 104% heading, 100% UI, 88% metadata. No fifth value, no interpolation between them. This exists because size would otherwise be the only hierarchy device — one family, one weight, no case change in the reading band — and an audit of the previous build found nine of thirteen adjacent size steps too close to read apart. The ladder only exists if the Fontsource `wdth` entrypoint is imported (`@fontsource-variable/archivo/wdth.css`); import the `wght` entrypoint instead and every `font-stretch` in the sheet silently does nothing while the build stays green."
+        "body": "Rank is carried by size, weight and family, in that order. `--wt-head` (500) is for anything that heads or acts; `--wt` (400) is for anything that is read; the mono voice marks metadata. `--wt-strong` (600) is semantic, not hierarchical: it exists so `<strong>` is distinguishable from its own running text, and it is set explicitly because the browser's `bolder` resolves against the inherited weight."
+      },
+      {
+        "name": "The Lower Case Label Rule",
+        "section": "typography",
+        "body": "Metadata is mono at 13px and `0.04em`, in sentence or lower case. Never uppercase it. The family change is the signal; a case change on top of it is a second signal for the same fact."
       },
       {
         "name": "The One Italic Rule",
         "section": "typography",
-        "body": "Italic is a voice, not a rank. On a page of the site it appears once as display emphasis: one phrase in the masthead statement, or one pull line in a case study. It keeps the width and weight of the role it sits in, and a pull line repeats a sentence from its own section word for word. The `wdth-italic` entrypoint has to stay imported, or the browser fakes the slant and the build stays green."
-      },
-      {
-        "name": "The 1.15x Rule",
-        "section": "typography",
-        "body": "Adjacent stops on the type ramp are at least 1.15x apart. Two stops closer than that are two names for one role, not two roles; collapse the newer one onto the existing stop as an alias."
-      },
-      {
-        "name": "The Two Weights Rule",
-        "section": "typography",
-        "body": "500 for everything, 700 only for `<strong>`, which is semantic rather than hierarchical. Weight never carries rank — width and size do. Nine aliases once pointed at one weight value, which is a pretend axis; do not rebuild it."
+        "body": "Italic is a voice, not a rank. On a page it appears once as display emphasis: one phrase in the masthead statement, or one pull line in a case study. It keeps the size and weight of the role it sits in, and a pull line repeats a sentence from its own section word for word. The `wght-italic.css` entrypoint has to stay imported, or the browser fakes the slant and the build stays green. Blockquotes in a chat answer also set italic, in muted ink."
       },
       {
         "name": "The Flat Sheet Rule",
         "section": "elevation",
-        "body": "No shadow, no gradient, no radius, no glow. If something needs to separate from what is behind it, give it a hairline, a different material (the well or ember), or more space — never a lift."
+        "body": "No shadow, no gradient surface, no radius, no glow. If something needs to separate from what is behind it, give it a hairline, a different ground (a well, a fill or a band), or more space."
       },
       {
         "name": "The Contained Content Rule",
         "section": "elevation",
-        "body": "A container that holds its own content rather than carrying the page's — the conversation, a diagram, a code block — sits in `--well` on a 1px `--ink-3` stroke. One ground for all three is one fewer material to justify, and it is the darkest ground in the system, so every token gains contrast on the way in."
+        "body": "A container that holds its own content (the conversation, a diagram, a code block) sits on `--well` inside a 1px `--ink-3` stroke. The well is whatever one step off the current ground is, so the same rule works on the sheet and on a band."
       },
       {
         "name": "The Motion Budget Rule",
         "section": "elevation",
-        "body": "Motion is state transition only: `--t-fast` 120ms and `--t-mid` 220ms on `cubic-bezier(0.22, 1, 0.36, 1)`. No scroll choreography, no entrance animation, and nothing that gates content on an animation finishing. `prefers-reduced-motion` reduces everything to 0.01ms."
+        "body": "Motion is state transition only: `--t-fast` 120ms and `--t-mid` 220ms on `cubic-bezier(0.22, 1, 0.36, 1)`. No scroll choreography, no entrance animation, and nothing that gates content on an animation finishing. `prefers-reduced-motion` reduces every duration to 0.01ms and removes every delay, including the overlay's 12ms per-column stagger."
       }
     ],
     "dos": [
-      "Do set body copy in Archivo (`--font-body`, which aliases `--font-display`) at 500, 20px, 1.6, to a 65ch measure.",
-      "Do pick one of the four width stops — 110 / 104 / 100 / 88 — for anything new, and import `@fontsource-variable/archivo/wdth.css` or the stops do not exist.",
-      "Do express hierarchy with size, width and column position, in that order.",
-      "Do compose new rows on the twelve columns with metadata in 1–2, content in 3–9, action in 11–12, and cap them at `--row-max` (1240px).",
-      "Do add a new region to the shared grid rule rather than giving it a `grid-template-columns` of its own, and put every `grid-column` inside the `min-width: 900px` query — `--cols` is 1 below it, and a span of seven on a one-column grid generates six implicit columns.",
-      "Do give body copy that is not itself a grid child `--measure-cols` (seven columns, 62ch at 20px) or `--measure-cols-s` (six, 65ch at 17px) instead of `--measure`, so the line stops on a column the overlay draws. Both are shares of the box, not pixel figures, so they track the columns at every width.",
-      "Do use `--hair` (14%) for structure and `--hair-strong` (26%) for emphasis and resting interactive borders; those are the only two hairline weights.",
-      "Do keep type on night, the well or ember only; ink on all three measures 11:1 or better. Basalt carries one 11px label (the copy chip) and is not a surface for prose.",
-      "Do re-measure contrast against the rendered DOM after any palette change, and re-measure the Archivo/Arial fallback metrics, at every width stop, if the font package, the weight, the tracking or the width ladder moves.",
-      "Do set every stamp, key and chip at the 11px label stop, uppercase, `0.1em`, tabular numerals. Role years, figure captions and the chat's send button take `--fs-label`, an alias of the 14px UI stop, because they are read rather than scanned.",
-      "Do put any container that holds its own content — conversation, diagram, code — on `--well` with a 1px `--ink-3` stroke, and add the dot grid only on the chat surfaces.",
-      "Do give `.btn` and `.btn-ghost` the same box: `inline-flex`, centred, `min-height: 48px`, `padding: 13px 24px`. Agreement is declared, not inherited from whatever row happens to hold them.",
+      "Do set type in `--ink` or one of its two muted opacities, and let the scope decide whether that is sheet or artifact.",
+      "Do use a state colour only for the state it names: live for production and current, preview for prototype, rollback for failure.",
+      "Do make a new band by re-declaring `--ground`, `--ink` and `--well` on a scope class, and add that class to the derived-token rule in the same change.",
+      "Do express hierarchy with size, weight (400 reads, 500 heads and acts) and family (mono for metadata), then with column position.",
+      "Do set every stamp, key and chip in JetBrains Mono at 13px and `0.04em`, in sentence or lower case, with tabular numerals.",
+      "Do compose new rows on the twelve columns with metadata in 1 to 2, content from 3, action in 11 to 12, and cap them at `--row-max`.",
+      "Do add a new region to the shared grid rule instead of giving it a `grid-template-columns` of its own, and put every `grid-column` inside the `min-width: 900px` query. `--cols` is 1 below it, and a span of seven on a one-column grid generates six implicit columns.",
+      "Do give body copy that is not itself a grid child `--measure-cols` (six columns) or `--measure-cols-s` (five, for 16px type) from 900px, so the line stops on a column the overlay draws.",
+      "Do use `--hair` for structure and `--hair-strong` for a resting interactive edge; those are the only two hairline weights.",
+      "Do put any container that holds its own content on `--well` with a 1px `--ink-3` stroke. The dot grid belongs to the page, the bands and the chat surfaces, not to figures or code.",
       "Do re-declare `color` inside any rule that changes a control's background on hover.",
-      "Do name the action in a control's label — the mailto button reads \"Email me\", not \"Talk to me\".",
-      "Do keep tokens in the stylesheet; a renamed token must break visibly in one place rather than silently in five inline styles."
+      "Do make a hover state change something besides colour: links thicken their underline, the primary button inverts, the ghost fills.",
+      "Do re-measure contrast against the rendered DOM after any palette change, and check textures and hover states by hand.",
+      "Do re-measure the three fallback `size-adjust` values if the font package is upgraded or a weight moves.",
+      "Do keep tokens in the stylesheet. `scripts/og-image/card.html` is the one copy, and it has to be re-rendered after a palette change."
     ],
     "donts": [
-      "Don't introduce a serif, a second sans, or any third family. Mono is JetBrains Mono and is confined to code, paths, timestamps and readouts.",
-      "Don't warm the neutrals or push any neutral above ~0.013 OKLCH chroma. The residual blue in night is the world; beige is not.",
-      "Don't add a second accent hue. Red signals, ember fills, and they are one hue at two lightnesses; nothing else is coloured.",
-      "Don't set text on ember below large size — red on ember measures 3.7:1 — and don't set body-size text in `--ink-3` (3.2:1 on night); it is a border and decoration value.",
-      "Don't add a radius, a shadow, a gradient or a decorative blur. If separation is needed, use a hairline, a different material, or space.",
-      "Don't add a type stop within 1.15x of an existing one; alias onto the existing stop instead.",
-      "Don't use weight for hierarchy. 700 belongs to `<strong>` and nowhere else.",
-      "Don't put the masthead's red rule inside a column. It is a child of the masthead grid spanning `1 / -1`, so it ends on the same line as the section stamps, the row actions and the last footer stamp. The masthead is no longer exempt from `--row-max`: `--fs-display` clamps at 200px, the name sets 1692px and wraps to two lines at every width below that, so the exemption bought empty space rather than larger type.",
-      "Don't add scroll-triggered animation, entrance reveals, or any motion outside the 120ms/220ms state-transition budget.",
-      "Don't put `--ink-3` text — or any new colour — on the dotted well without measuring it against a dot by hand. Ink-3 on a dot is 2.7:1, under the 3:1 floor, and the contrast harness cannot see a `background-image`, so it will report the well and pass.",
-      "Don't cap the expanded chat at a fixed card width; it is `100%` x `100dvh` on purpose, because a fluid inline frame outgrows any cap.",
+      "Don't set type in live, preview or rollback. The code keyword is the one exception.",
+      "Don't add a sixth colour, or a grey that is not a mix of the ink and the ground.",
+      "Don't declare a derived token on `:root` alone. It resolves there and a band inherits the page's value.",
+      "Don't uppercase a label, and don't bring back a width axis or `font-stretch`. Inter Tight has no `wdth` axis.",
+      "Don't introduce a serif, a second sans, or any third family.",
+      "Don't use a weight other than 400, 500 and 600, and don't use 600 for anything but `<strong>`.",
+      "Don't add a radius, a shadow, a gradient surface or a decorative blur.",
+      "Don't add scroll-triggered animation, entrance reveals, or any motion outside the 120ms and 220ms state-transition budget.",
+      "Don't put the masthead rule inside a column. It is a child of the masthead grid spanning `1 / -1`, so it ends on the same line as the section stamps and the row actions.",
+      "Don't put a new text colour on the dotted well without checking it against a dot by hand; the audit cannot see a `background-image`.",
+      "Don't set body-size text in `--ink-3`. It is a stroke value, and on the live band it computes to 3.2:1.",
+      "Don't cap the expanded chat at a fixed card width; it is `100%` by `100dvh` because a fluid inline frame outgrows any cap.",
       "Don't let `.bb-shell` become a scroll container; it clips on x only, or the sticky top bar stops sticking.",
-      "Don't change a button's hover background without re-declaring its `color` in the same rule. The global `a:hover { color: var(--red) }` outranks `.btn`, which only declares its colour at rest: when the primary's hover became an `--ink` fill, the label went red on near-white at **3.05:1**, a real failure that the old transparent hover had hidden (red on night is 5.64:1). The automated contrast harness will not catch this — it measures the resting state only.",
-      "Don't move the figure ground without moving the diagram node default with it. `.bb-figure-scroll` is `--well` and `Box` in `app/content/case-studies.tsx` defaults `fill = 'var(--well)'` so an ordinary node sits flush and reads by its stroke; if the ground changes and the default does not, every unfilled node grows a panel behind it.",
-      "Don't treat `--basalt` as a surface material. It has exactly one use in the stylesheet — the copy chip on a chat code block — and reaching for it as a panel ground undoes the recession that makes containers read.",
-      "Don't set a case-study `<strong>` at `--wt`. It is identical to its parent and cancels the browser's bold, which made every term in a term/detail list invisible; `--wt-strong` (700) is what that second weight is for.",
-      "Don't leave a case-study block uncapped. Hero and body children take `--row-max` on the child, not on the centred wrapper, or the page grows a second and third right edge at wide viewports.",
-      "Don't reintroduce kickers or eyebrows above headings. The masthead subhead opens with the job title verbatim instead, and nothing in the build uses one."
+      "Don't move the figure ground without moving the diagram node default with it. `Box` in `app/content/case-studies.tsx` defaults `fill = 'var(--well)'`; if the ground changes and the default does not, every unfilled node grows a panel behind it.",
+      "Don't leave a case-study block uncapped. Hero and body children take `--row-max` on the child, not on the centred wrapper.",
+      "Don't add kickers or eyebrows above headings. The masthead subhead opens with the job title instead, and nothing in the build uses one."
     ]
   }
 }

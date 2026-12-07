@@ -109,7 +109,10 @@ export const HeroSchema = z.object({
  */
 export const CopySchema = z.object({
   subhead: z.string(),
-  positionFootnote: z.string(),
+  // The four layers the Position prose argues for, each naming the project
+  // that is that layer. Set as the section's margin column, so the argument can
+  // be scanned and each layer reached in one click.
+  positionLayers: z.array(z.object({ layer: z.string(), project: z.string() })),
   artifactHeading: z.string(),
   artifactSubhead: z.string(),
   colophon: z.string(),

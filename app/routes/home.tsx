@@ -1,4 +1,4 @@
-import archivoItalicWoff2 from '@fontsource-variable/archivo/files/archivo-latin-wdth-italic.woff2?url';
+import interTightItalicWoff2 from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-italic.woff2?url';
 import { Resume } from '../components/resume';
 import { chatGreetingFor, derivePersona, suggestedPromptsFor } from '../lib/persona';
 import { homeGraph, pageMeta } from '../lib/seo';
@@ -21,7 +21,7 @@ export function loader({ context, request }: Route.LoaderArgs) {
 export const links: Route.LinksFunction = () => [
   {
     rel: 'preload',
-    href: archivoItalicWoff2,
+    href: interTightItalicWoff2,
     as: 'font',
     type: 'font/woff2',
     crossOrigin: 'anonymous',
@@ -30,9 +30,9 @@ export const links: Route.LinksFunction = () => [
 
 export function meta(_: Route.MetaArgs) {
   return pageMeta({
-    title: 'Blake Bauman | Enterprise commerce and agent infrastructure',
+    title: 'Blake Bauman | Enterprise content & commerce and agent infrastructure',
     description:
-      'Principal Technical Architect at Adobe. Enterprise commerce on Adobe Commerce and AEM Edge Delivery Services, plus independent agent infrastructure: Felix, Memoturn, Fold.',
+      'Principal Technical Architect at Adobe. Enterprise content & commerce on Adobe Commerce and AEM Edge Delivery Services, plus independent agent infrastructure: Felix, Memoturn, Fold.',
     path: '/',
     type: 'website',
     jsonLd: homeGraph(),

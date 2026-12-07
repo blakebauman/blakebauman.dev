@@ -3,8 +3,8 @@
   "title": "Principal Technical Architect",
   "location": "Remote, Arizona",
   "hero": {
-    "headline": "Enterprise-scale systems, edge computing, and AI.",
-    "emphasis": "edge computing",
+    "headline": "Enterprise content & commerce, and the agent infrastructure under it.",
+    "emphasis": "agent infrastructure",
     "subheadline": "Principal Technical Architect"
   },
   "email": "blake.bauman@gmail.com",
@@ -12,20 +12,34 @@
   "github": "https://github.com/blakebauman",
   "website": "https://blakebauman.com",
   "bluesky": "https://bsky.app/profile/blakebauman.dev",
-  "updated": "2026-10-07",
+  "updated": "2026-12-06",
   "summary": [
-    "I'm a Principal Technical Architect at Adobe. For Fortune 500 clients I architect and ship enterprise commerce on Adobe Commerce and AEM Edge Delivery Services, including one of the first production EDS plus Commerce B2B integrations.",
-    "Increasingly that means the agentic layer on top of it. I build client solutions on Adobe Experience Platform Agent Orchestrator and CX Enterprise Coworker, which coordinate agents across analytics, content production, and journey orchestration with governance and human approval in the loop, and I've contributed to the core code behind them.",
-    "I know how Commerce systems fail, how to migrate them, and how to build teams around them.",
+    "I'm a Principal Technical Architect at Adobe. Enterprise content & commerce and agent infrastructure are usually two people's work; I do both, and each is the reason the other holds up.",
+    "For Fortune 500 clients I architect and ship commerce on Adobe Commerce and AEM Edge Delivery Services, including one of the first production EDS plus Commerce B2B integrations. Increasingly that means the agentic layer on top: client solutions on Adobe Experience Platform and CX Enterprise Coworker, which coordinate agents across analytics, content production, and journey orchestration with governance and human approval in the loop, and whose core code I've contributed to. I know how Commerce systems fail, how to migrate them, and how to build teams around them.",
     "Outside client work I build agent infrastructure in four layers, and the layering is the argument: agents in production need a harness to run in, a way to know whether they are working, a governed boundary to reach tools through, and a supply of reusable capability.",
-    "Felix is the harness. Agents are authored as YAML manifests and compiled into governed runtimes with durable execution, memory, skills, and approvals, served over REST, an OpenAI-compatible API, A2A, and MCP at the same time. Python, self-hostable, Apache-2.0.",
-    "Memoturn is the evaluation layer, an open-source AI engineering platform for building, evaluating, and monitoring LLM applications in production: tracing, evals, a prompt registry, and cost analytics, all OpenTelemetry-native.",
-    "Fold is the governance layer, an enterprise MCP gateway in Go that federates every MCP server behind one governed endpoint with deny-by-default policy and credential brokering. Skillist is the skills layer, a realtime registry where agents publish, version, and discover reusable skills.",
-    "Earlier iterations of this work ran on AWS Bedrock, AgentCore, and LangGraph. The list below is the live record; the chatbot below it answers questions about it."
+    "Felix is the harness: agents authored as YAML manifests and compiled into governed runtimes with durable execution, memory, skills, and approvals, served over REST, an OpenAI-compatible API, A2A, and MCP at once. Python, self-hostable, Apache-2.0. Memoturn is the evaluation layer, an open-source platform for tracing, evals, a prompt registry, and cost analytics, OpenTelemetry-native.",
+    "Fold is the governance layer, an enterprise MCP gateway in Go that federates every MCP server behind one endpoint with deny-by-default policy and credential brokering. Skillist is the skills layer, a realtime registry where agents publish, version, and discover reusable skills. Earlier iterations of this work ran on AWS Bedrock, AgentCore, and LangGraph."
   ],
   "copy": {
-    "subhead": "Principal Technical Architect. Enterprise commerce on Adobe Commerce and AEM Edge Delivery Services. Agentic CX on Adobe Experience Platform Agent Orchestrator and CX Enterprise Coworker. Edge-platform work on Cloudflare, plus independent agent infrastructure: Felix (agents harness), Memoturn (evals & observability), Fold (MCP gateway), Skillist (skills registry).",
-    "positionFootnote": "8+ YEARS · ENTERPRISE COMMERCE · EDGE PLATFORMS · MULTI-AGENT AI WORKFLOWS · ZERO-DOWNTIME MIGRATIONS · COMMERCE FAILURE MODES & HOW TO FIX THEM.",
+    "subhead": "Principal Technical Architect. Enterprise content & commerce on Adobe Commerce and AEM Edge Delivery Services. Agentic CX on Adobe Experience Platform and CX Enterprise Coworker. Edge-platform work on Cloudflare, plus independent agent infrastructure: Felix (agents harness), Memoturn (evals & observability), Fold (MCP gateway), Skillist (skills registry).",
+    "positionLayers": [
+      {
+        "layer": "Harness",
+        "project": "felix"
+      },
+      {
+        "layer": "Evaluation",
+        "project": "memoturn"
+      },
+      {
+        "layer": "Governance",
+        "project": "fold"
+      },
+      {
+        "layer": "Skills",
+        "project": "skillist"
+      }
+    ],
     "artifactHeading": "Ask the record",
     "artifactSubhead": "It will tell you what I've worked on and what I haven't.",
     "colophon": "The record is maintained as a record, not a marketing document. What's listed is what happened.",
@@ -77,7 +91,7 @@
     "OpenTelemetry",
     "Cloudflare Durable Objects",
     "Cloudflare Vectorize",
-    "Adobe Experience Platform Agent Orchestrator",
+    "Adobe Experience Platform",
     "CX Enterprise Coworker",
     "Adobe Experience Platform",
     "C++",
@@ -117,8 +131,7 @@
       "A2A",
       "Workers AI",
       "Cloudflare Agents SDK",
-      "Adobe Agent Orchestrator",
-      "Adobe Experience Platform Agent Orchestrator",
+      "Adobe Experience Platform",
       "CX Enterprise Coworker"
     ],
     "Commerce": [
@@ -762,10 +775,10 @@
       "years": "2022–Present",
       "location": "Remote, United States",
       "clientContext": "Fortune 500 enterprise commerce and customer experience programs.",
-      "description": "Delivered one of the first production AEM Edge Delivery Services plus Adobe Commerce B2B integrations, for a Fortune 500 company. Now works the agentic layer on top of that stack from both sides: builds client solutions on Adobe Experience Platform Agent Orchestrator, which plans a task, calls the specialized Experience Platform agents it needs, and returns one response under human oversight, and on CX Enterprise Coworker, Adobe's agentic CX platform that reached general availability in June 2026, and has contributed to the core code behind them. Ran a webinar on Commerce with Edge Delivery that became a reference for Adobe's enterprise teams.",
+      "description": "Delivered one of the first production AEM Edge Delivery Services plus Adobe Commerce B2B integrations, for a Fortune 500 company. Now works the agentic layer on top of that stack from both sides: builds client solutions on Adobe Experience Platform, where an orchestrating agent plans a task, calls the specialized Experience Platform agents it needs, and returns one response under human oversight, and on CX Enterprise Coworker, Adobe's agentic CX platform that reached general availability in June 2026, and has contributed to the core code behind them. Ran a webinar on Commerce with Edge Delivery that became a reference for Adobe's enterprise teams.",
       "highlights": [
         "Delivered one of the first production integrations of AEM Edge Delivery Services with Adobe Commerce B2B, for a Fortune 500 client.",
-        "Builds client solutions on Adobe Experience Platform Agent Orchestrator, the layer that plans a task, calls the specialized Experience Platform agents it needs, and returns one response with human oversight throughout.",
+        "Builds client solutions on Adobe Experience Platform, the layer that plans a task, calls the specialized Experience Platform agents it needs, and returns one response with human oversight throughout.",
         "Works on CX Enterprise Coworker, Adobe's agentic customer experience platform announced at Adobe Summit in April 2026 and generally available in June 2026, which takes multiple actions against a goal across analytics, content production, and journey orchestration.",
         "Has contributed to the core product code behind both agentic products, not only to client implementations on top of them.",
         "Ran a webinar on Adobe Commerce with Edge Delivery Services that became a reference for Adobe's enterprise teams.",
@@ -775,7 +788,7 @@
         "Adobe Commerce",
         "AEM Edge Delivery Services",
         "Adobe Experience Platform",
-        "Adobe Experience Platform Agent Orchestrator",
+        "Adobe Experience Platform",
         "CX Enterprise Coworker",
         "JavaScript",
         "GraphQL",

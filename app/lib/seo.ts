@@ -66,7 +66,7 @@ export function sameAs(): string[] {
 export function identitySentence(): string {
   const current = resumeData.experience[0];
   const where = resumeData.location.replace(/^Remote,\s*/i, '');
-  return `${resumeData.name} is a ${resumeData.title}${current ? ` at ${current.company}` : ''}, based in ${where}, who architects enterprise commerce and builds agent infrastructure.`;
+  return `${resumeData.name} is a ${resumeData.title}${current ? ` at ${current.company}` : ''}, based in ${where}, who architects enterprise content & commerce and builds agent infrastructure.`;
 }
 
 function person() {

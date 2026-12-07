@@ -25,6 +25,7 @@ interface Message {
   timestamp: number;
   sources?: ContextSource[];
   steps?: AgentStep[];
+  failed?: boolean;
 }
 
 // How many suggestions to show once the conversation is under way. Fewer than
@@ -96,7 +97,7 @@ interface ChatbotUIProps {
   onClearInput?: () => void;
   onSuggestedPrompt: (prompt: string) => void;
   onRetry?: () => void;
-  onDismissError?: () => void;
+  onEditFailed?: () => void;
   onToggleExpand: () => void;
 }
 
@@ -117,7 +118,7 @@ export default function ChatbotUI({
   onClearInput,
   onSuggestedPrompt,
   onRetry,
-  onDismissError,
+  onEditFailed,
   onToggleExpand,
 }: ChatbotUIProps) {
   const regionRef = useRef<HTMLDivElement>(null);
@@ -192,11 +193,12 @@ export default function ChatbotUI({
           return (
             <div
               key={msg.id}
-              className={`bb-chat-msg ${isYou ? 'you' : 'blake'}`}
+              className={`bb-chat-msg ${isYou ? 'you' : 'blake'}${msg.failed ? ' failed' : ''}`}
               style={{ marginBottom: 22 }}
             >
               <div className="who">
                 <span className="mark" aria-hidden="true" /> {isYou ? 'You' : 'Blake (the index)'}
+                {msg.failed && <span className="bb-chat-unanswered">Not answered</span>}
               </div>
               {/* What the assistant did to answer. Sits above the answer
                   because it happened before it, and because it is the one thing
@@ -245,17 +247,18 @@ export default function ChatbotUI({
         {error && (
           <div className="bb-chat-error" role="alert" aria-live="assertive">
             <span>{error}</span>
-            {/* The error used to sit there until the next send, with nothing to
-                act on and the question already lost from the input. */}
+            {/* The question stays in the transcript above, marked unanswered, so
+                both actions say what they do to it: send it again, or take it
+                back into the input. */}
             <span className="bb-chat-error-actions">
               {canRetry && onRetry && (
-                <button type="button" onClick={onRetry} disabled={isLoading}>
+                <button type="button" className="btn-ghost" onClick={onRetry} disabled={isLoading}>
                   Retry
                 </button>
               )}
-              {onDismissError && (
-                <button type="button" onClick={onDismissError}>
-                  Dismiss
+              {canRetry && onEditFailed && (
+                <button type="button" className="btn-ghost" onClick={onEditFailed}>
+                  Edit question
                 </button>
               )}
             </span>

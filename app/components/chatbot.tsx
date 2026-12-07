@@ -22,7 +22,18 @@ interface Message {
   sources?: ContextSource[];
   /** What the assistant did to find it, when the agent loop answered. */
   steps?: AgentStep[];
+  /** A question the index did not answer. It stays in the transcript, marked,
+   *  so the visitor can see what Retry will resend; it is never persisted and
+   *  never replayed to the model as history. */
+  failed?: boolean;
 }
+
+/** A failure whose message is written for the visitor. Anything else thrown in
+ *  the request path is plumbing ("No content received from stream") and is
+ *  replaced by the generic sentence rather than shown. */
+class VisibleChatError extends Error {}
+
+const GENERIC_FAILURE = "The index didn't answer.";
 
 interface ChatResponse {
   choices?: Array<{
@@ -109,7 +120,7 @@ function loadMessages(greeting: string = DEFAULT_GREETING): Message[] {
 function saveMessages(messages: Message[]): void {
   if (typeof window === 'undefined') return;
   try {
-    sessionStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(messages));
+    sessionStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(messages.filter(msg => !msg.failed)));
   } catch {
     // Ignore storage errors (e.g., quota exceeded)
   }
@@ -217,7 +228,8 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
       id: uuidv7(),
       timestamp: now,
     };
-    setMessages(prev => [...prev, newMessage]);
+    // A retry replaces the failed turn rather than stacking a second copy of it.
+    setMessages(prev => [...prev.filter(msg => !msg.failed), newMessage]);
     setInput('');
     setIsLoading(true);
     setError(null);
@@ -235,7 +247,7 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
 
     try {
       // Build conversation context from recent messages (last 6 exchanges max)
-      const recentMessages = [...messages, newMessage]
+      const recentMessages = [...messages.filter(msg => !msg.failed), newMessage]
         .slice(-12) // Last 12 messages (6 exchanges)
         .map(m => ({ role: m.role, content: m.content }));
 
@@ -253,12 +265,9 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
 
       if (!res.ok) {
         if (res.status === 429) {
-          throw new Error('Rate limit reached. Wait a minute and try again.');
+          throw new VisibleChatError('Rate limit reached. Wait a minute, then retry.');
         }
-        if (res.status >= 500) {
-          throw new Error('The index is unreachable. Try again in a moment.');
-        }
-        throw new Error(`Request failed (${res.status}).`);
+        throw new VisibleChatError(GENERIC_FAILURE);
       }
 
       // Check if response is streaming
@@ -376,21 +385,25 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
         }
       }
     } catch (err) {
+      // One sentence, written for the visitor. It used to prefix "The index
+      // couldn't answer." onto a message that said the same thing again.
       let errorMessage: string;
-      if (err instanceof TypeError) {
-        // Fetch network failure (offline, DNS, CORS, etc.)
-        errorMessage = 'No network. Check your connection.';
-      } else if (err instanceof Error) {
+      if (err instanceof VisibleChatError) {
         errorMessage = err.message;
+      } else if (err instanceof TypeError) {
+        // Fetch network failure (offline, DNS, CORS, etc.)
+        errorMessage = 'No network connection.';
       } else {
-        errorMessage = 'Unknown error.';
+        errorMessage = GENERIC_FAILURE;
       }
-      setError(`The index couldn't answer. ${errorMessage}`);
+      setError(errorMessage);
       setFailedPrompt(messageText);
-      // Remove the placeholder and the user turn that produced it, so a retry
-      // does not stack a duplicate question in the transcript.
+      // Drop the placeholder but keep the question, marked, so it does not
+      // vanish from both the transcript and the input at once.
       setMessages(prev =>
-        prev.filter(msg => msg.id !== assistantMessageId && msg.id !== newMessage.id)
+        prev
+          .filter(msg => msg.id !== assistantMessageId)
+          .map(msg => (msg.id === newMessage.id ? { ...msg, failed: true } : msg))
       );
       console.error('Chat error:', err);
     } finally {
@@ -419,10 +432,16 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
     if (failedPrompt) sendMessage(failedPrompt);
   };
 
-  const handleDismissError = useCallback(() => {
+  // Hands the failed question back to the input to be reworded or sent later,
+  // and takes it out of the transcript, where it would otherwise sit as an
+  // unanswered turn.
+  const handleEditFailed = useCallback(() => {
+    if (failedPrompt) setInput(failedPrompt);
+    setMessages(prev => prev.filter(msg => !msg.failed));
     setError(null);
     setFailedPrompt(null);
-  }, []);
+    inputRef.current?.focus();
+  }, [failedPrompt]);
 
   const handleToggleExpand = useCallback(() => {
     setIsExpanded(prev => !prev);
@@ -455,7 +474,7 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
         onClearInput={handleClearInput}
         onSuggestedPrompt={handleSuggestedPrompt}
         onRetry={handleRetry}
-        onDismissError={handleDismissError}
+        onEditFailed={handleEditFailed}
         onToggleExpand={handleToggleExpand}
       />
     </Suspense>

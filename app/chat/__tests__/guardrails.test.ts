@@ -41,7 +41,7 @@ describe('checkTopicRelevance', () => {
     it.each([
       'What is CX Enterprise Coworker?',
       'What is CX Enterprise Coworker and how is it used?',
-      'Explain Adobe Experience Platform Agent Orchestrator',
+      'Explain Adobe Experience Platform',
       'What agent orchestration platforms has been used here?',
       'Has any agentic AI shipped to production?',
       'What is the MCP gateway for?',

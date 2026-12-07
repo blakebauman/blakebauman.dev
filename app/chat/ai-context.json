@@ -5,14 +5,14 @@
       "title": "What Blake actually does at Adobe",
       "kind": "background",
       "topics": ["adobe", "principal technical architect", "role", "current job", "client work"],
-      "text": "Blake is a Principal Technical Architect at Adobe, where he has worked since 2019 and in the principal role since 2022. He works both sides of Adobe's agentic products: he architects and delivers client solutions on them for Fortune 500 deployments, and he has contributed to the core product code behind them. That combination is unusual and it is the thing worth knowing about him: most people at his level do one or the other. Underneath the agentic work is the enterprise commerce stack he has been shipping since 2022: Adobe Commerce and AEM Edge Delivery Services, including one of the first production integrations of Edge Delivery Services with Adobe Commerce B2B."
+      "text": "Blake is a Principal Technical Architect at Adobe, where he has worked since 2019 and in the principal role since 2022. He works both sides of Adobe's agentic products: he architects and delivers client solutions on them for Fortune 500 deployments, and he has contributed to the core product code behind them. That combination is unusual and it is the thing worth knowing about him: most people at his level do one or the other. Underneath the agentic work is the enterprise content & commerce stack he has been shipping since 2022: Adobe Commerce and AEM Edge Delivery Services, including one of the first production integrations of Edge Delivery Services with Adobe Commerce B2B."
     },
     {
       "id": "adobe-agent-orchestrator",
-      "title": "Adobe Experience Platform Agent Orchestrator",
+      "title": "Adobe Experience Platform",
       "kind": "background",
       "topics": ["agent orchestrator", "experience platform", "adobe", "orchestration", "agentic"],
-      "text": "Adobe Experience Platform Agent Orchestrator is the orchestration layer behind Experience Platform Agents, and one of the two Adobe products Blake works on. Given a request, it plans the work that request implies, calls the specialized agents needed to carry it out, and returns a single unified response, with human oversight throughout rather than bolted on at the end. Blake builds client solutions on it for Fortune 500 customers and has contributed to its core code. It is the enterprise-scale version of the same orchestration problem he works on independently in Felix."
+      "text": "Adobe Experience Platform is the orchestration layer behind Experience Platform Agents, and one of the two Adobe products Blake works on. Given a request, it plans the work that request implies, calls the specialized agents needed to carry it out, and returns a single unified response, with human oversight throughout rather than bolted on at the end. Blake builds client solutions on it for Fortune 500 customers and has contributed to its core code. It is the enterprise-scale version of the same orchestration problem he works on independently in Felix."
     },
     {
       "id": "adobe-cx-coworker",
@@ -253,7 +253,7 @@
         "job history",
         "previous roles"
       ],
-      "text": "Blake has worked at two companies. Lyons Consulting Group (Capgemini) from 2017 to 2019, as a Technical Architect leading Adobe Commerce design and implementation for a leading activewear brand and an Adobe Scene7 integration. Adobe from 2019 to now: first as a Technical Architect, leading a global beverage company's zero-downtime migration from Adobe Commerce on-premise to Cloud and building the architectural review process for enterprise Commerce implementations, then as Principal Technical Architect since 2022, delivering Edge Delivery Services and Commerce B2B work and then the agentic layer on top of it. The through-line across both employers is enterprise commerce, then the platforms underneath it, then the agents on top. That is roughly nine years of enterprise architecture."
+      "text": "Blake has worked at two companies. Lyons Consulting Group (Capgemini) from 2017 to 2019, as a Technical Architect leading Adobe Commerce design and implementation for a leading activewear brand and an Adobe Scene7 integration. Adobe from 2019 to now: first as a Technical Architect, leading a global beverage company's zero-downtime migration from Adobe Commerce on-premise to Cloud and building the architectural review process for enterprise Commerce implementations, then as Principal Technical Architect since 2022, delivering Edge Delivery Services and Commerce B2B work and then the agentic layer on top of it. The through-line across both employers is enterprise content & commerce, then the platforms underneath it, then the agents on top. That is roughly nine years of enterprise architecture."
     },
     {
       "id": "work-style",
@@ -299,7 +299,7 @@
         "contributed",
         "both sides"
       ],
-      "text": "Both, and that is the unusual part. Most architects at Blake's level do one or the other: either they implement a vendor's product for clients, or they build the product. He does both on the same products. For Adobe Experience Platform Agent Orchestrator and CX Enterprise Coworker he architects and delivers Fortune 500 client solutions built on them, and he has also contributed to the core product code behind them. Outside Adobe, everything in the projects list is product work he owns end to end rather than client delivery: Felix, Memoturn, Fold, Skillist, edgevault and the rest are his own. So the honest answer to \"is he a consultant or an engineer\" is that the record shows both, consistently, at the same time."
+      "text": "Both, and that is the unusual part. Most architects at Blake's level do one or the other: either they implement a vendor's product for clients, or they build the product. He does both on the same products. For Adobe Experience Platform and CX Enterprise Coworker he architects and delivers Fortune 500 client solutions built on them, and he has also contributed to the core product code behind them. Outside Adobe, everything in the projects list is product work he owns end to end rather than client delivery: Felix, Memoturn, Fold, Skillist, edgevault and the rest are his own. So the honest answer to \"is he a consultant or an engineer\" is that the record shows both, consistently, at the same time."
     },
     {
       "id": "faq-years-of-experience",
@@ -379,14 +379,14 @@
         "overview",
         "which blake bauman"
       ],
-      "text": "Blake Bauman is a Principal Technical Architect at Adobe, based in Arizona and working remotely. At Adobe he architects and ships enterprise commerce for Fortune 500 clients on Adobe Commerce and AEM Edge Delivery Services, and delivers solutions on Adobe Experience Platform Agent Orchestrator and CX Enterprise Coworker. Independently he builds agent infrastructure: Felix, a self-hostable agents harness; Memoturn, an evaluation and observability layer; and Fold, an MCP governance gateway. His public work is at blakebauman.com and github.com/blakebauman. Other people share the name; this record describes only Blake Bauman the software architect, and says nothing about anyone else called Blake Bauman."
+      "text": "Blake Bauman is a Principal Technical Architect at Adobe, based in Arizona and working remotely. At Adobe he architects and ships enterprise content & commerce for Fortune 500 clients on Adobe Commerce and AEM Edge Delivery Services, and delivers solutions on Adobe Experience Platform and CX Enterprise Coworker. Independently he builds agent infrastructure: Felix, a self-hostable agents harness; Memoturn, an evaluation and observability layer; and Fold, an MCP governance gateway. His public work is at blakebauman.com and github.com/blakebauman. Other people share the name; this record describes only Blake Bauman the software architect, and says nothing about anyone else called Blake Bauman."
     },
     {
       "id": "faq-current-work",
       "title": "FAQ: what is Blake working on right now",
       "kind": "faq",
       "topics": ["current work", "now", "latest", "recent", "working on"],
-      "text": "Two things at once. At Adobe, the agentic layer for enterprise customer experience: Adobe Experience Platform Agent Orchestrator and CX Enterprise Coworker, both building client solutions on them for Fortune 500 deployments and contributing to their core code. Independently, agent infrastructure in four layers: Felix, the harness, now a self-hostable Python system rewritten from an earlier TypeScript one; Memoturn, the evaluation and observability platform; Fold, the MCP governance gateway; and Skillist, the agent skills registry. His most recently active repositories in August 2026 were felix, fold, skillist, memoturn, timetracker and edgevault. If someone asks what he is working on now, this is the answer."
+      "text": "Two things at once. At Adobe, the agentic layer for enterprise customer experience: Adobe Experience Platform and CX Enterprise Coworker, both building client solutions on them for Fortune 500 deployments and contributing to their core code. Independently, agent infrastructure in four layers: Felix, the harness, now a self-hostable Python system rewritten from an earlier TypeScript one; Memoturn, the evaluation and observability platform; Fold, the MCP governance gateway; and Skillist, the agent skills registry. His most recently active repositories in August 2026 were felix, fold, skillist, memoturn, timetracker and edgevault. If someone asks what he is working on now, this is the answer."
     },
     {
       "id": "faq-strengths",

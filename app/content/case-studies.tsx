@@ -179,13 +179,13 @@ const felixDiagram = (
           width={200}
           height={34}
           fill="none"
-          stroke="var(--red)"
+          stroke="var(--signal)"
           strokeWidth="1"
         />
         <text
           x={i * 218 + 100}
           y={48}
-          fill="var(--red)"
+          fill="var(--signal)"
           fontFamily={F_MONO}
           fontSize="12.5"
           textAnchor="middle"
@@ -208,8 +208,8 @@ const felixDiagram = (
       h={58}
       label="packages/harness"
       sub="manifests · patterns · governance"
-      fill="var(--ember)"
-      stroke="var(--ember-lift)"
+      fill="var(--fill)"
+      stroke="var(--fill-lift)"
     />
     {/* The model layer may not import the harness; the arrow only runs one way. */}
     <Arrow x1={360} y1={207} x2={370} y2={207} />
@@ -302,14 +302,22 @@ const memoturnDiagram = (
       h={52}
       label="apps/api"
       sub="Hono on Bun · validate"
-      fill="var(--ember)"
-      stroke="var(--ember-lift)"
+      fill="var(--fill)"
+      stroke="var(--fill-lift)"
     />
 
     {/* The early acknowledgement. This is the whole argument of the design. */}
     <Arrow x1={400} y1={120} x2={498} y2={120} />
-    <rect x={500} y={98} width={380} height={44} fill="none" stroke="var(--red)" strokeWidth="1" />
-    <text x={514} y={116} fill="var(--red)" fontFamily={F_MONO} fontSize="12.5">
+    <rect
+      x={500}
+      y={98}
+      width={380}
+      height={44}
+      fill="none"
+      stroke="var(--signal)"
+      strokeWidth="1"
+    />
+    <text x={514} y={116} fill="var(--signal)" fontFamily={F_MONO} fontSize="12.5">
       207 ack, returned here
     </text>
     <text x={514} y={132} fill="var(--ink-2)" fontFamily={F_MONO} fontSize="12.5">
@@ -380,8 +388,8 @@ const foldDiagram = (
     </desc>
     <Defs />
 
-    <rect x="0" y="0" width="240" height="34" fill="none" stroke="var(--red)" strokeWidth="1" />
-    <text x="16" y="22" fill="var(--red)" fontFamily={F_MONO} fontSize="12">
+    <rect x="0" y="0" width="240" height="34" fill="none" stroke="var(--signal)" strokeWidth="1" />
+    <text x="16" y="22" fill="var(--signal)" fontFamily={F_MONO} fontSize="12">
       POST /mcp
     </text>
 
@@ -391,7 +399,7 @@ const foldDiagram = (
       const y = 56 + i * 52;
       return (
         <g key={name}>
-          <rect x="14" y={y + 6} width="13" height="13" fill="var(--ember-lift)" />
+          <rect x="14" y={y + 6} width="13" height="13" fill="var(--fill-lift)" />
           <text
             x="46"
             y={y + 17}
@@ -414,11 +422,11 @@ const foldDiagram = (
       y="548"
       width="880"
       height="46"
-      fill="var(--ember)"
-      stroke="var(--ember-lift)"
+      fill="var(--fill)"
+      stroke="var(--fill-lift)"
       strokeWidth="1"
     />
-    <rect x="14" y="564" width="13" height="13" fill="var(--red)" />
+    <rect x="14" y="564" width="13" height="13" fill="var(--signal)" />
     <text x="46" y={576} fill="var(--ink)" fontFamily={F_DISPLAY} fontSize="15" fontWeight="500">
       audit
     </text>

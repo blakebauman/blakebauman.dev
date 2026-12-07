@@ -25,7 +25,7 @@ The site is a calling card for inbound conversations: the next role, advisory wo
 
 ## Product Purpose
 
-A personal portfolio that cements Blake Bauman as the person to talk to about enterprise commerce and agent infrastructure — and demonstrates the level of craft implied by that claim through the site itself.
+A personal portfolio that cements Blake Bauman as the person to talk to about enterprise content & commerce and agent infrastructure — and demonstrates the level of craft implied by that claim through the site itself.
 
 It exists to:
 
@@ -37,9 +37,9 @@ Success at six months: niche-aligned inbound (advisory, talks, role conversation
 
 ## Positioning
 
-**Enterprise commerce and agent infrastructure, by someone who has shipped
+**Enterprise content & commerce and agent infrastructure, by someone who has shipped
 both.** The two halves are usually different people: the architect who knows
-Adobe Commerce, AEM Edge Delivery Services and AEP Agent Orchestrator at
+Adobe Commerce, AEM Edge Delivery Services and Adobe Experience Platform at
 enterprise scale, and the engineer who builds agent runtimes, MCP gateways and
 evaluation harnesses from scratch. Blake does both, and each one is the reason
 the other is credible — the platform work supplies the constraints that make the
@@ -84,7 +84,8 @@ one, and name both with versions and failure modes.
   paraphrases.
 - Runs on Cloudflare Workers. Rate limited at 20 req/min per IP, shared between
   the chat and `/mcp` because both spend an embedding.
-- One committed look for every visitor: no light theme and no theme toggle.
+- One committed look for every visitor: a light sheet with bands of flat
+  colour, and no theme toggle.
   Print resets to ink on white.
 
 ## Evidence on Hand
@@ -97,7 +98,7 @@ Real, in the repository:
 - `app/content/case-studies.tsx` — three long-form case studies (felix,
   memoturn, fold), written from the repositories themselves rather than from
   resume.json, with hand-authored inline SVG diagrams.
-- `app/chat/ai-context.json` — 41 chat-only entries (28 background, 10 FAQ,
+- `app/chat/ai-context.json` — 42 chat-only entries (28 background, 11 FAQ,
   3 scope).
 - Live systems named with versions: fold at v1.15.0 with a frozen API and 40/40
   MCP conformance; edgevault at edgevault.io; this site.
@@ -166,8 +167,8 @@ Watch list — second-order reflexes that are easy to slip into when the first s
 ## Design Principles
 
 *(Legacy section, kept as written. Principles 1, 4 and 5 are visual and are now
-implemented and enforced in `docs/DESIGN.md` — the One Hue
-Rule, the width ladder and the motion budget. Treat DESIGN.md as authoritative
+implemented and enforced in `docs/DESIGN.md`: the palette rules, the type ramp
+and the motion budget. Treat DESIGN.md as authoritative
 where the two overlap; the strategic half has moved up into Product Principles.)*
 
 1. **Type carries it; color punctuates.** Hierarchy and rhythm come from typography first. Color appears where it does work — never decoratively. A near-monochromatic palette with one earned accent is more on-brand than a five-role system used because it exists.
@@ -187,14 +188,14 @@ read "deferred"; it is not deferred any more, and the bar does not move back.
 
 Verified and recorded in `docs/DESIGN.md`:
 
-- An automated contrast audit over the rendered DOM (106 text elements on the
-  home page, 70 on a case study) returns zero failures. Every ratio in DESIGN.md
-  was computed from rendered sRGB values.
+- An automated contrast audit over the rendered DOM (115 text elements on the
+  home page, 83 on a case study) returns zero failures, with a lowest ratio of
+  4.78:1.
 - Pointer targets meet 2.5.8 where the inline-link exception does not apply.
-- `prefers-reduced-motion` removes the motion budget entirely, and the width-axis
-  signature falls back to weight and colour rather than being gutted.
-- Type floors at 11px and body copy sets at 20px at weight 500. Every size is
-  a rem token, so zoom and the reader's browser font size are both honoured.
+- `prefers-reduced-motion` removes the motion budget entirely.
+- Type floors at 13px and body copy sets at 18 to 20px at weight 400. Every
+  size is a rem token, so zoom and the reader's browser font size are both
+  honoured.
 - Diagrams carry `<title>` and `<desc>`, scroll rather than scaling below 660px,
   and the chat frame is a labelled region.
 

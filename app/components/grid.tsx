@@ -69,6 +69,7 @@ export function GridToggle() {
       type="button"
       className="bb-grid-toggle print:hidden"
       aria-pressed={on}
+      aria-label="Column grid"
       onClick={toggle}
       title="Show the column grid this page is set on"
     >
@@ -78,7 +79,6 @@ export function GridToggle() {
         <i />
         <i />
       </span>
-      Grid
     </button>
   );
 }

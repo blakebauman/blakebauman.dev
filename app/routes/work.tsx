@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Sky } from '@/components/sky';
 import resumeData from '../chat/resume.json';
 import { GridOverlay, GridToggle } from '../components/grid';
 import { type CaseStudySection, caseStudyFor } from '../content/case-studies';
@@ -110,6 +111,7 @@ export default function Work({ loaderData }: Route.ComponentProps) {
       </header>
 
       <main id="main" tabIndex={-1}>
+        <Sky variant="short" />
         <div className="bb-wrap bb-cs-hero">
           <Link className="bb-back" to="/#work">
             ← The record
@@ -158,9 +160,10 @@ export default function Work({ loaderData }: Route.ComponentProps) {
         </div>
       </main>
 
-      <footer className="bb-wrap bb-stamps">
+      <footer className="bb-wrap bb-stamps bb-on-artifact">
+        <Sky variant="foot" />
         <div className="bb-stamps-row">
-          <span>Set in Archivo</span>
+          <span>Set in Inter Tight</span>
           <span>Built on Cloudflare Workers</span>
           <span>
             © {new Date().getFullYear()} {resumeData.name}

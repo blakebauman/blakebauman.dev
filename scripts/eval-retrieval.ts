@@ -46,7 +46,7 @@ const GOLDEN_SET: GoldenCase[] = [
   },
   { question: 'What is CX Enterprise Coworker?', expect: ['ai_context_adobe-cx-coworker'] },
   {
-    question: 'Explain Adobe Experience Platform Agent Orchestrator',
+    question: 'Explain Adobe Experience Platform',
     expect: ['ai_context_adobe-agent-orchestrator'],
   },
   {

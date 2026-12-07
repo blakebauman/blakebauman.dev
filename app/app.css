@@ -1,282 +1,240 @@
-/* Archivo carries display, UI and body alike, at one weight and four widths.
-   It is self-hosted, which removes the split Helvetica Neue forced: that face
-   is Monotype-licensed and resolves only on macOS and iOS, so every other
-   visitor was served Arial — a different face AND a different weight, since
-   Arial has no 500.
+/* Inter Tight carries display, UI and body alike: 500 for anything that heads,
+   400 for anything that is read. It is self-hosted, so every visitor gets the
+   same face rather than whatever grotesque their platform resolves.
 
-   Measured with fontTools against the shipped woff2: at wght 500 / wdth 100
-   Archivo is 0.66% wider than Helvetica and Arial over a representative
-   sample, and its x-height is 0.526 against Helvetica's 0.523. The fallback is
-   therefore near-exact and the size ramp needed no retuning.
+   JetBrains Mono is the second self-hosted family. It sets code, and it is the
+   metadata voice: stamps, keys, chips, years and readouts. */
 
-   JetBrains Mono is the second self-hosted family, confined to code and
-   readouts. */
-
-@import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource-variable/archivo/wdth-italic.css";
+@import "@fontsource-variable/inter-tight/wght.css";
+@import "@fontsource-variable/inter-tight/wght-italic.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 
 @import "tailwindcss";
 
 @theme {
-  /* Only what Tailwind actually needs to generate. The colour tokens that used
-     to sit here (`--color-black: #040404`, `--color-gold`, `--color-ox`) were
-     the original system's palette, two replacements out of date, and nothing in
-     the source ever referenced a generated colour utility — the only Tailwind
-     classes this project uses are `print:hidden` and `sr-only`. The palette
-     lives in `:root` as custom properties, which is where the stylesheet reads
-     it from. */
-  --font-display: "Archivo Variable", "Archivo Fallback", Helvetica, Arial, sans-serif;
+  /* Only what Tailwind actually needs to generate. The only Tailwind classes
+     this project uses are `print:hidden` and `sr-only`; the palette lives in
+     `:root` as custom properties, which is where the stylesheet reads it from. */
+  --font-display: "Inter Tight Variable", "Inter Tight Fallback", "Helvetica Neue", Arial, sans-serif;
   --font-body: var(--font-display);
   --font-sans: var(--font-display);
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 /* ---------------------------------------------------------------------------
-   Palette — the Colorado Plateau at night
+   Palette
 
-   Night is the plateau's dark sky, a hair blue rather than neutral. Juniper is
-   one accent hue used at two lightnesses: the signal red, and a deep ember of
-   the same hue that fills.
+   A sheet and an artifact: near-white ground, deep navy ink. Text is always
+   one of those two. Three state colours fill and never set type: live (teal),
+   preview (orange) and rollback (red). They mean what they say. Production
+   work and the current role are live, prototypes are preview, and a failure
+   is rollback.
 
-   The signal is Adobe Spectrum red-900 (dark theme), which replaced a sampled
-   Vermilion Cliffs red. It is the whole signal and needs only one value,
-   because it measures 5.64:1 against night in BOTH directions — it sets type on
-   the ground and takes type on a fill. Juniper is structural, never text.
+   A section can sit on a flat colour of its own. It does that by re-declaring
+   two tokens, --ground and --ink; every other token is derived from those two
+   in the scope rule below, so a band needs no rules of its own.
 
-   The neutrals are near-neutral, not neutral: night measures OKLCH chroma
-   0.0115 at hue 267 and basalt 0.0129 — a hair blue, deliberately, as the note
-   above says. Nothing here sits at chroma exactly 0, and a rule demanding that
-   would ban the tint this palette is built on.
-
-   Measured from rendered sRGB, not estimated:
-     ink   on night   17.2:1     ink   on ember       11.4:1
-     ink-2 on night    7.0:1     ink   on ember-lift    8.6:1
-     red   on night    5.6:1     ink-2 on ember         4.6:1
-     ink   on basalt  15.6:1     ember vs night         1.5:1  -> a tint
-     ink   on well    17.5:1     night on red           5.6:1  -> ::selection
-     ink-3 on night    3.2:1  -> decoration and large type only
-     red   on ember    3.7:1  -> large only; no small label sits there
+   Measured from rendered sRGB, not estimated. Re-measure after any change.
 --------------------------------------------------------------------------- */
 /* ---------------------------------------------------------------------------
    Metric-compatible fallback
 
-   Measured, not estimated: Archivo at wght 500 against the system Helvetica
-   and Arial. Re-measure if the package is upgraded or the weight moves.
+   Arial stands in until Inter Tight arrives, scaled so a line sets the same
+   width in both and the swap does not rewrap the page. Each size-adjust is
+   Inter Tight's advance over Arial's, measured in the browser on the page's
+   own text; the overrides are Inter Tight's own vertical metrics divided by
+   that size-adjust, so the line box is identical before and after.
 
-   One face per stop on the width ladder. Helvetica has no wdth axis, so a
-   single face ignores `font-stretch` and every display and heading line sets
-   narrow until Archivo arrives, then widens: the name measured 16% narrower in
-   fallback at 1440px, the statement 5%, and the swap rewrapped both. Each face
-   declares the stretch it stands in for, so font matching picks it exactly,
-   and its size-adjust is Archivo's advance at that stop over Arial's,
-   measured on the page's own text in the browser. The 104% and 110% stops sit
-   2-3% above the bare glyph ratio: they carry negative tracking, which is in
-   em of the font size and so is not scaled by size-adjust. They are fitted to
-   the rendered name and statement, which are the lines that have to hold.
-
-   Arial comes first in src on purpose. Helvetica Neue, which used to lead,
-   sets lowercase 4% wider than Helvetica and Arial, which agree with each
-   other to 0.03%; leading with Arial makes one calibration hold on macOS,
-   Windows and (through Liberation Sans) Linux. Italic needs no face of its own: the slant
-   changes the ratio by under 0.4%, and the synthesized oblique keeps widths.
-
-   The overrides are scaled by size-adjust, so each is Archivo's own vertical
-   metric (ascender 0.878, descender 0.210) divided by that face's size-adjust.
-   That keeps the line box identical at every stop.
+   Arial leads the src list: Helvetica Neue sets lowercase 4% wider than
+   Helvetica and Arial, which agree with each other, so leading with Arial
+   makes one calibration hold on macOS, Windows and (through Liberation Sans)
+   Linux. Re-measure if the package is upgraded or a weight moves.
 --------------------------------------------------------------------------- */
 @font-face {
-  font-family: "Archivo Fallback";
+  font-family: "Inter Tight Fallback";
   src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
-  font-stretch: 88%;
-  size-adjust: 89.2%;
-  ascent-override: 98.44%;
-  descent-override: 23.54%;
+  font-weight: 400;
+  size-adjust: 96.05%;
+  ascent-override: 100.88%;
+  descent-override: 25.09%;
+  line-gap-override: 0%;
+}
+
+/* Arial has no 500, so the regular stands in again at the wider adjust the
+   medium needs. */
+@font-face {
+  font-family: "Inter Tight Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
+  font-weight: 500;
+  size-adjust: 98.3%;
+  ascent-override: 98.58%;
+  descent-override: 24.52%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Archivo Fallback";
-  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
-  font-stretch: 100%;
-  size-adjust: 100.1%;
-  ascent-override: 87.72%;
-  descent-override: 20.98%;
-  line-gap-override: 0%;
-}
-
-/* `--wt-strong`. Without a real bold face the browser synthesizes one from the
-   regular, which barely widens it, and every <strong> in a case-study list set
-   6% narrow and rewrapped its item on swap. Measured on the strongs the case
-   studies actually carry. */
-@font-face {
-  font-family: "Archivo Fallback";
+  font-family: "Inter Tight Fallback";
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"),
     local("Liberation Sans Bold");
-  font-stretch: 100%;
-  font-weight: 700;
-  size-adjust: 97.9%;
-  ascent-override: 89.69%;
-  descent-override: 21.45%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "Archivo Fallback";
-  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
-  font-stretch: 104%;
-  size-adjust: 106.8%;
-  ascent-override: 82.22%;
-  descent-override: 19.66%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "Archivo Fallback";
-  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
-  font-stretch: 110%;
-  size-adjust: 114.3%;
-  ascent-override: 76.82%;
-  descent-override: 18.37%;
+  font-weight: 600 700;
+  size-adjust: 93.45%;
+  ascent-override: 103.69%;
+  descent-override: 25.79%;
   line-gap-override: 0%;
 }
 
 :root {
-  --night: #080a0f;
-  --basalt: #14171d;
-  --ink: #f0efec;
-  --ink-2: #9a9a94;
-  --ink-3: #5f6066;
-  /* Adobe Spectrum red-900, dark theme. Chosen by the user over the sampled
-     Vermilion Cliffs red it replaces. It is the token Spectrum specifies
-     for a red accent on a dark UI rather than the logo mark red (#FA0F00),
-     which measures 4.8:1 here against this one's 5.6:1. */
-  --red: #fc432e;
-  /* The structural fill, in the accent's own hue. It was a sage green sampled
-     from pinyon-juniper, which left the palette with two unrelated colours
-     doing two jobs. Derived rather than picked: the same OKLCH lightness as the
-     sage it replaces, at the red's hue (30) and twice the chroma, because at
-     the sage's chroma the same hue reads brown rather than red. Same lightness
-     means the contrast it was carrying is unchanged — ink on ember is 11.4:1
-     where ink on juniper was 11.0:1. */
-  --ember: #4e251e;
-  --ember-lift: #603932;
+  /* The five colours. Everything below is one of these or a mix of two. */
+  /* Trial palette: the grey ramp f8f9fa ... 212529. Earlier sets, to restore:
+     Fold   sheet #fdfffc, artifact #011627, live #2ec4b6, preview #ff9f1c,
+            rollback #e71d36
+     warm   sheet #e2e8c0, artifact #443742, live #edd9a3, preview #cea07e,
+            rollback #846c5b (needs --ink-2 at 88%, 92% on the live band) */
+  --sheet: #f8f9fa;
+  --artifact: #212529;
+  --live: #ced4da;
+  --preview: #adb5bd;
+  --rollback: #6c757d;
 
-  /* One step below the page ground, for the chat. The conversation is the one
-     surface here you work *in* rather than read, so it sits in a well rather
-     than on the sheet. Measured: OKLCH L 0.128 C 0.0108 h 260 — the same blue
-     family as night and inside the same near-neutral band, and every text
-     ratio against it is higher than against night (ink 17.5:1, ink-2 7.1:1). */
-  --well: #05070b;
-
-  /* The dot grid that fills the well. It marks the chat as a place with its own
-     ground without adding a panel, a shadow or a second colour — the two things
-     it needs are a pitch and an ink, and both are tokens so the pattern cannot
-     drift between the inline view and the expanded one. */
-  --dot: color-mix(in oklab, var(--ink) 10%, transparent);
+  --ground: var(--sheet);
+  --ink: var(--artifact);
+  /* One step off the ground, for a container that holds its own content: the
+     figure scroller on the sheet, the chat frame on the artifact band. */
+  --well: color-mix(in srgb, var(--artifact) 5%, var(--sheet));
   --dot-gap: 22px;
+}
 
-  /* A dot composites to #1D1E22 over the well, which is 1.21:1 against it —
-     texture rather than an edge. But it is a background-image, so the contrast
-     harness cannot see it: that measures text against the resolved
-     background-color and would report the well every time. Measured by hand,
-     text sitting directly on a dot: ink 14.5:1, ink-2 5.9:1, red 4.7:1 — and
-     ink-3 2.7:1, which is under the 3:1 floor. The chat sets only ink and
-     ink-2, so nothing fails today. Do not put --ink-3 text on the dotted well;
-     it is the one combination here that passes the audit and fails the eye. */
+/* A band of artifact colour: the chat section, code blocks, the footer. */
+.bb-on-artifact,
+.bb-code,
+.bb-chat-modal {
+  --ground: var(--artifact);
+  --ink: var(--sheet);
+  --well: color-mix(in srgb, #000 28%, var(--artifact));
+}
 
-  --hair: color-mix(in oklab, var(--ink) 14%, transparent);
-  --hair-strong: color-mix(in oklab, var(--ink) 26%, transparent);
-  /* The width ladder. Archivo's wdth axis encodes rank, and these are the only
-     four stops in the system. Wider means more important.
+/* A band of the live colour. */
+.bb-on-live {
+  --ground: var(--live);
+  --ink: var(--artifact);
+  --well: color-mix(in srgb, var(--artifact) 8%, var(--live));
+}
 
-     This exists because size is otherwise the ONLY hierarchy device here — one
-     family, one weight, no case change in the reading band — and a system with
-     a single device collapses: an audit of the previous build found nine of
-     thirteen adjacent size steps too close to read apart. Width is the second
-     device, and it is the one the references pinned in this brief actually use
-     (Akzidenz-Grotesk's condensed and extended cuts are how Swiss sheets rank
-     a label against a heading). Measured spread at wght 500: average advance
-     0.413 at 88%, 0.458 at 100%, 0.500 at 108%. */
-  --w-display: 110%;
-  --w-head: 104%;
-  --w-ui: 100%;
-  --w-meta: 88%;
+.bb-on-artifact,
+.bb-on-live {
+  background-color: var(--ground);
+  color: var(--ink);
+}
 
+/* The dot grid runs under the whole page, and each band repaints it in its own
+   ink. One pitch and one ink token, so the page, the bands and the chat frame
+   cannot drift apart. */
+body,
+.bb-on-artifact,
+.bb-on-live {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: var(--dot-gap) var(--dot-gap);
+}
 
+/* Every derived token, declared on each scope root. A custom property that
+   references another is resolved where it is declared and inherits as a
+   finished value, so these have to be re-declared wherever --ground or --ink
+   changes; declared on :root alone, a band would keep the page's muted ink.
+
+   The muted inks are the ink at an opacity, not a grey, so they hold on any
+   ground a band can take. */
+:root,
+.bb-on-artifact,
+.bb-on-live,
+.bb-code,
+.bb-chat-modal {
+  --ink-2: color-mix(in srgb, var(--ink) 72%, transparent);
+  --ink-3: color-mix(in srgb, var(--ink) 55%, transparent);
+  --hair: color-mix(in srgb, var(--ink) 18%, transparent);
+  --hair-strong: color-mix(in srgb, var(--ink) 40%, transparent);
+  --dot: color-mix(in srgb, var(--ink) 12%, transparent);
+  /* The signal is the ink itself: links, focus, the current nav item, the one
+     button. State colours are never asked to carry it. */
+  --signal: var(--ink);
+  /* The structural fill: a tint of the ink over the ground. */
+  --fill: color-mix(in srgb, var(--ink) 8%, var(--ground));
+  --fill-lift: color-mix(in srgb, var(--ink) 22%, var(--ground));
+  --chip: color-mix(in srgb, var(--ink) 12%, var(--ground));
+}
+
+/* On the live band the muted ink steps up. At 72% it clears the band colour
+   but not a dot of the grid painted on it; at 84% it clears both. */
+.bb-on-live {
+  --ink-2: color-mix(in srgb, var(--ink) 84%, transparent);
+}
+
+:root {
   /* -------------------------------------------------------------------------
      The type ramp
 
-     Stops are named for the job they do. Adjacent steps are at least 1.15x
-     apart, which is not a preference but a consequence: with one family and one
-     weight, size and width are the only hierarchy devices, so two stops a pixel
-     apart are two names for one role. An audit of an earlier build found nine
-     of thirteen adjacent pairs failing that, a near-continuum from 11 to 26px;
-     `--fs-button`, `--fs-sm`, `--fs-title-s`, `--fs-title-xs` and `--fs-role`
+     Stops are named for the job they do. Rank is carried by three devices:
+     size, weight (500 heads, 400 reads) and family (the mono metadata voice).
+     `--fs-sm`, `--fs-title-s`, `--fs-title-xs` and `--fs-role`
      are aliases onto real stops rather than stops of their own.
 
      All in rem, so a reader's browser font size reaches them; the ramp below is
      in px at the default 16px root.
 
-     Painted text ramp: 11 / 14 / 17 / 20 / 24 / 29 / 40 / 68 / 116 / 170 / 200.
+     Painted text ramp: 13 / 14 / 16 / 17 / 18-20 / 24 / 26 / 40 / 64 / 80 / 96 / 112.
   ------------------------------------------------------------------------- */
-  /* The floors are capped by the row as well as set in rem. "BAUMAN" runs 4.71em
-     and "memoturn" 4.92em, neither can break, and at a fixed floor of 72px the
-     name was cut off past the screen edge on a 320px phone. The same cap is what
-     lets these scale with the reader's font size without running off a phone. */
-  --fs-display: clamp(min(4.5rem, (100vw - 2 * var(--gutter)) / 4.75), 13vw, 12.5rem);
-  --fs-display-long: clamp(min(3.75rem, (100vw - 2 * var(--gutter)) / 5), 11vw, 10.625rem);
-  --fs-lead: clamp(min(2.75rem, 13.75vw), 8vw, 7.25rem);
-  --fs-head: clamp(min(2.125rem, 10.6vw), 5vw, 4.25rem);
-  --fs-sub: clamp(min(1.625rem, 8.1vw), 3.2vw, 2.5rem);
-  --fs-title: 1.8125rem;
-  --fs-lede: clamp(1.25rem, 2.4vw, 1.5rem);
-  --fs-body: 1.25rem;
-  --fs-body-s: 1.0625rem;
+  /* The floors are capped by the row as well as set in rem, so a name or a
+     project title that cannot break is never wider than a 320px phone, and the
+     stops can still scale with the reader's font size. */
+  --fs-display: clamp(min(2.875rem, (100vw - 2 * var(--gutter)) / 6.2), 7.8vw, 7rem);
+  --fs-display-long: clamp(min(2.875rem, (100vw - 2 * var(--gutter)) / 5), 6.6vw, 6rem);
+  --fs-lead: clamp(min(2.5rem, 12.5vw), 5.6vw, 5rem);
+  --fs-head: clamp(min(2.125rem, 10.6vw), 4.4vw, 4rem);
+  --fs-sub: clamp(min(1.75rem, 8.1vw), 3vw, 2.5rem);
+  --fs-title: 1.625rem;
+  --fs-lede: clamp(1.25rem, 1.9vw, 1.5rem);
+  --fs-body: clamp(1.125rem, 1.4vw, 1.25rem);
+  --fs-body-s: 1rem;
   --fs-ui: 0.875rem;
-  --fs-label-s: 0.6875rem;
-  --fs-code: 0.8125rem;
+  --fs-button: 1.0625rem;
+  --fs-label-s: 0.8125rem;
+  --fs-code: 0.875rem;
 
-  /* Aliases, not stops. Each collapsed onto a real step because the gap it used
-     to hold was smaller than the eye can use. */
+  /* Aliases, not stops. */
   --fs-role: var(--fs-title);
   --fs-title-s: var(--fs-body);
   --fs-title-xs: var(--fs-body-s);
   --fs-sm: var(--fs-body-s);
-  --fs-button: var(--fs-ui);
-  --fs-label: var(--fs-ui);
-  /* Mono shares the label stop: the family is the differentiator, not a
-     half-pixel. Inline mono in prose sets at 0.92em so it tracks its context. */
+  /* The mono metadata voice sets at 13px, and at 14px where it is read rather
+     than scanned. Inline mono in prose sets at 0.92em so it tracks its context. */
+  --fs-label: var(--fs-code);
   --fs-code-s: var(--fs-label-s);
 
-  /* Weight. Two names, and neither carries hierarchy — width and size do that.
-     Nine names once aliased this same value, which is a pretend axis: a reader
-     of the sheet sees `--wt-display` beside `--wt-label-s` and assumes they
-     differ. `--wt-strong` is semantic, not hierarchical: `<strong>` has to be
-     distinguishable from its own running text. Print resets it. */
-  --wt: 500;
-  --wt-strong: 700;
+  /* Weight carries rank: 500 for anything that heads or acts, 400 for anything
+     that is read. `--wt-strong` is semantic, not hierarchical: `<strong>` has
+     to be distinguishable from its own running text. */
+  --wt: 400;
+  --wt-head: 500;
+  --wt-strong: 600;
 
-  /* Tracking. Negative in the display band and tighter as type grows; positive
-     in the uppercase band and looser as type shrinks, because tracked caps need
-     more air the smaller they set. */
+  /* Tracking. Negative in the display band; a little positive on mono and on
+     the small sans, which set tight by design. */
   --tr-display: -0.03em;
-  --tr-head: -0.02em;
-  --tr-sub: -0.014em;
-  --tr-role: -0.012em;
-  --tr-title: -0.008em;
+  --tr-head: -0.03em;
+  --tr-sub: -0.02em;
+  --tr-role: -0.015em;
+  --tr-title: -0.015em;
   --tr-body: 0;
-  --tr-ui: 0.02em;
-  --tr-button: 0.08em;
-  --tr-label: 0.08em;
-  --tr-label-s: 0.1em;
+  --tr-ui: 0.01em;
+  --tr-button: 0.02em;
+  --tr-label: 0.04em;
+  --tr-label-s: 0.04em;
 
-  /* Leading, tuned to measure: prose runs to 65ch and needs the most, ledes are
-     capped short and need less, titles and headings set tight. */
-  --lh-prose: 1.6;
-  --lh-lede: 1.38;
-  --lh-title: 1.2;
-  --lh-head: 1;
+  /* Leading. Display and headings set tight enough to read as blocks; prose
+     takes the most because it runs the longest lines. */
+  --lh-prose: 1.5;
+  --lh-lede: 1.35;
+  --lh-title: 1.1;
+  --lh-head: 0.94;
 
   /* The grid. Twelve columns inside a box capped at --row-max and held to the
      left gutter: one structure that the masthead, every composed row, both
@@ -286,20 +244,20 @@
   --cols: 12;
   --col-gap: clamp(12px, 1.6vw, 24px);
 
-  --measure: 65ch;
-  /* Seven columns wide, for body copy that is not itself a grid child — the
+  /* 58ch, not 65: `ch` is the width of "0", and Inter Tight's lowercase sets
+     well inside its figures, so 58 of them hold about 72 characters. */
+  --measure: 58ch;
+  /* Six columns wide, for body copy that is not itself a grid child — the
      case-study prose, which sits in a plain capped block rather than on the
      twelve. Expressed as a share rather than a pixel figure so it tracks the
-     columns at every width: seven columns and the six gaps between them is
-     7/12 of the box less five twelfths of a gap. At the cap that is 714px,
-     62 characters at 20px and so inside the measure; below the cap it shrinks
-     with the columns, which a ch value does not. Only above 900px — below it
-     there is one column and seven twelfths of it is nothing. */
-  --measure-cols: calc(58.3333% - var(--col-gap) * 5 / 12);
-  /* Six columns, for the 17px band. Half the box less half a gap, which lands
-     at 608px — 65 characters at 17px, so it is the measure and a column line at
-     the same time rather than a choice between them. */
-  --measure-cols-s: calc(50% - var(--col-gap) / 2);
+     columns at every width: six columns and the five gaps between them is half
+     the box less half a gap. At the cap that is 608px, about 68 characters at
+     20px; below the cap it shrinks with the columns, which a ch value does
+     not. Only above 900px — below it there is one column. */
+  --measure-cols: calc(50% - var(--col-gap) / 2);
+  /* Five columns, for the 16px band: 5/12 of the box less 7/12 of a gap, which
+     lands at 502px and about 70 characters. */
+  --measure-cols-s: calc(41.6667% - var(--col-gap) * 7 / 12);
   /* Fluid. The page is the viewport, not a 1120px card centred on it; the
      gutter is the margin and grows with the width so the edge stays an edge.
      `--measure` is what keeps prose readable, not the shell. */
@@ -313,14 +271,8 @@
      where the composition was measured, so nothing at or below that width
      moves.
 
-     The masthead used to be exempt, on the grounds that its display type is
-     what the full width is for. Measured, that stopped being true above about
-     1540px: --fs-display clamps at 200px, the name sets 1692px on one line and
-     wraps to two at every width below that, so the exemption bought empty
-     space rather than larger type — and it put the one red rule on the page
-     350px past every edge under it. Capping the masthead makes the 1440
-     composition the composition at every width, which is what this token was
-     for. */
+     The masthead is capped with everything else, so the rule under the name
+     ends on the same edge as every row beneath it. */
   --row-max: 1240px;
 
   /* Semantic z-index scale. No arbitrary 999. */
@@ -333,7 +285,7 @@
   --t-fast: 120ms;
   --t-mid: 220ms;
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 /* ---------------------------------------------------------------------------
@@ -356,28 +308,26 @@ html {
 
 body {
   margin: 0;
-  background: var(--night);
+  background-color: var(--ground);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--fs-body);
   line-height: var(--lh-prose);
   font-weight: var(--wt);
   letter-spacing: var(--tr-body);
-  font-variation-settings: "opsz" 16;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* The highlight is the accent. It was the structural fill, which is why
-   selecting text on this page came back sage. */
+/* The highlight inverts the page: ink ground, ground-coloured type. */
 ::selection {
-  background: var(--red);
-  color: var(--night);
+  background: var(--signal);
+  color: var(--ground);
 }
 
 :focus-visible {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--signal);
   outline-offset: 3px;
 }
 
@@ -390,9 +340,12 @@ a {
     text-decoration-color var(--t-fast) var(--ease);
 }
 
+/* Hover thickens the line as well as colouring it, so the state does not rest
+   on colour alone. */
 a:hover {
-  color: var(--red);
-  text-decoration-color: var(--red);
+  color: var(--signal);
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 3px;
 }
 
 h1,
@@ -410,8 +363,8 @@ p {
   text-wrap: pretty;
 }
 
-/* The UA default for `bolder` resolves against the inherited weight, which is
-   420 here, so left alone the same tag set differently in prose and in chat. */
+/* The UA default for `bolder` resolves against the inherited weight, so left
+   alone the same tag set differently under a 400 parent and a 500 one. */
 strong,
 b {
   font-weight: var(--wt-strong);
@@ -427,39 +380,34 @@ svg {
 --------------------------------------------------------------------------- */
 .t-display {
   font-family: var(--font-display);
-  font-stretch: var(--w-display);
   font-size: var(--fs-display);
-  font-weight: var(--wt);
-  line-height: 0.86;
+  font-weight: var(--wt-head);
+  line-height: 0.88;
   letter-spacing: var(--tr-display);
 }
 
 .t-head {
   font-family: var(--font-display);
-  font-stretch: var(--w-head);
   font-size: var(--fs-head);
-  font-weight: var(--wt);
-  line-height: 1.06;
+  font-weight: var(--wt-head);
+  line-height: var(--lh-head);
   letter-spacing: var(--tr-head);
 }
 
 .t-title {
   font-family: var(--font-display);
-  font-stretch: var(--w-head);
   font-size: var(--fs-title);
-  font-weight: var(--wt);
-  line-height: 1.25;
+  font-weight: var(--wt-head);
+  line-height: var(--lh-title);
   letter-spacing: var(--tr-title);
 }
 
 .t-meta {
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--wt);
   line-height: 1.1;
   letter-spacing: var(--tr-label);
-  text-transform: uppercase;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -468,7 +416,6 @@ svg {
   font-size: var(--fs-lede);
   line-height: var(--lh-lede);
   max-width: 58ch;
-  font-variation-settings: "opsz" 24;
 }
 
 /* ---------------------------------------------------------------------------
@@ -567,8 +514,8 @@ svg {
      the plain page could only resolve half the columns, which is a fair proxy
      for a reader failing to. A structure you have to squint at does not
      discharge the claim the control makes. */
-  background: color-mix(in srgb, var(--red) 14%, transparent);
-  border-inline: 1px solid color-mix(in srgb, var(--red) 80%, transparent);
+  background: color-mix(in srgb, var(--rollback) 12%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--rollback) 80%, transparent);
   transform: scaleY(0);
   transform-origin: top;
 }
@@ -586,7 +533,7 @@ svg {
 
 /* Below 900px every composed row on the page collapses to a single column, so
    that is what the overlay draws: one column, as its two edges rather than as a
-   fill, because 14% red washed over a whole phone screen is a tint and not a
+   fill, because a wash over a whole phone screen is a tint and not a
    ruler. Six columns used to be drawn here, which was the same lie the full
    width version told above 1240 — a grid nothing on the page composes on. */
 @media (max-width: 899px) {
@@ -615,36 +562,37 @@ svg {
   align-items: center;
   gap: 7px;
   flex: none;
-  font-family: inherit;
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
-  font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
-  color: var(--ink-2);
-  background: transparent;
-  border: 1px solid var(--hair-strong);
-  padding: 5px 9px;
+  font-weight: var(--wt-head);
+  letter-spacing: var(--tr-label);
+  color: var(--ink);
+  background: var(--ground);
+  /* Icon only: a box of the ground like the labels beside it, with a
+     transparent border so the pressed fill does not change its size. */
+  border: 1px solid transparent;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 5px 8px;
   cursor: pointer;
   transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
     background var(--t-fast) var(--ease);
 }
 
+/* The same hover as the nav labels beside it: an underline, no box. */
 .bb-grid-toggle:hover {
-  color: var(--ink);
-  border-color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 
 .bb-grid-toggle[aria-pressed="true"] {
-  background: var(--red);
-  border-color: var(--red);
-  color: var(--night);
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--ground);
 }
 
-/* Pressed, this control is a red fill, and the focus ring is red: offset it
-   sits on night and is legible, but it reads as a soft second border around
-   the chip. Ink separates from the fill and from the ground, which is the same
-   fix `.btn` already carries for the same reason. */
+/* Pressed, this control is an ink fill and the focus ring is the same ink,
+   which is why the ring sits offset from the box rather than on it. */
 .bb-grid-toggle[aria-pressed="true"]:focus-visible {
   outline-color: var(--ink);
 }
@@ -667,7 +615,7 @@ svg {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
-  background: color-mix(in oklab, var(--night) 92%, transparent);
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
   backdrop-filter: saturate(140%) blur(8px);
   border-bottom: 1px solid var(--hair);
 }
@@ -689,18 +637,21 @@ svg {
   align-items: center;
   min-height: 24px;
   font-family: var(--font-display);
-  font-stretch: var(--w-meta);
-  font-size: var(--fs-button);
-  font-weight: var(--wt);
+  font-size: var(--fs-body-s);
+  font-weight: var(--wt-strong);
   letter-spacing: var(--tr-button);
-  text-transform: uppercase;
   text-decoration: none;
   color: var(--ink);
+  /* A box of the ground behind each header label, so it stays in front of
+     the sky's dither rather than tangled in it. */
+  background: var(--ground);
+  padding-inline: 8px;
+  margin-inline-start: -8px;
   white-space: nowrap;
 }
 
 .bb-top-name:hover {
-  color: var(--red);
+  color: var(--signal);
 }
 
 .bb-top-nav {
@@ -729,15 +680,17 @@ svg {
      exception does not apply. */
   flex: 0 0 auto;
   min-width: 24px;
-  padding-inline: 2px;
+  padding-inline: 8px;
+  background: var(--ground);
   text-align: center;
   font-family: var(--font-display);
-  font-stretch: var(--w-meta);
-  font-size: var(--fs-label-s);
-  font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
-  color: var(--ink-2);
+  font-size: var(--fs-ui);
+  /* Strong and in full ink: the bar is clear over the sky, and a muted,
+     translucent label there reads as sitting behind the dither. The current
+     section is marked by its underline, not by a step in colour. */
+  font-weight: var(--wt-strong);
+  letter-spacing: var(--tr-button);
+  color: var(--ink);
   text-decoration: none;
   padding-block: 4px;
   border-bottom: 1px solid transparent;
@@ -751,8 +704,66 @@ svg {
 }
 
 .bb-top-nav a.current {
-  color: var(--red);
-  border-bottom-color: var(--red);
+  color: var(--signal);
+  border-bottom-color: var(--signal);
+}
+
+/* Inset, because the nav is a scroller: `overflow-x: auto` clips anything
+   painted outside it, and the global 3px offset left only a 2px sliver of the
+   ring visible on each item's right edge. Inside the box it is whole. */
+.bb-top-nav a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The bar's height, which in-page links clear. One token, because the phone
+   layout below adds a row and every scroll margin has to know. */
+:root {
+  --top-h: 54px;
+}
+
+/* On a phone the five sections get a row of their own. Sharing one with the
+   name and the toggle, the nav was a 131px scroller showing two of them, the
+   rest discoverable only by a fade. On its own row all five fit at 390px. */
+@media (max-width: 719px) {
+  :root {
+    --top-h: 86px;
+  }
+
+  .bb-top-in {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 0;
+    padding-block: 9px 4px;
+  }
+
+  .bb-top-name {
+    min-height: 36px;
+  }
+
+  .bb-top-right {
+    display: contents;
+  }
+
+  .bb-top-nav {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+    padding-block: 2px 4px;
+    /* Nothing is hidden now, so nothing should fade: the mask was dimming the
+       last item of a row that fits. */
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* Five boxed labels have to fit one row at 360px. */
+  .bb-top-nav a {
+    padding-inline: 4px;
+  }
+
+  .bb-top-name {
+    min-height: 28px;
+    margin-block: 4px;
+  }
 }
 
 /* Off-screen until a keyboard reaches it, then the first thing on the page. */
@@ -769,7 +780,7 @@ svg {
 }
 
 main {
-  scroll-margin-top: 54px;
+  scroll-margin-top: var(--top-h);
 }
 
 main:focus {
@@ -783,14 +794,18 @@ main:focus {
   padding-block: clamp(56px, 9vh, 104px);
   border-top: 1px solid var(--hair);
   /* Clear the sticky bar when an in-page link lands here. */
-  scroll-margin-top: 54px;
+  scroll-margin-top: var(--top-h);
 }
 
 .bb-masthead {
-  scroll-margin-top: 54px;
+  scroll-margin-top: var(--top-h);
 }
 
-.bb-sec:first-of-type {
+.bb-sec:first-of-type,
+.bb-sec.bb-on-artifact,
+.bb-sec.bb-on-live,
+.bb-sec.bb-on-artifact + .bb-sec,
+.bb-sec.bb-on-live + .bb-sec {
   border-top: 0;
 }
 
@@ -829,20 +844,17 @@ main:focus {
 
 .bb-sec-head h2 {
   font-family: var(--font-display);
-  font-stretch: var(--w-head);
   font-size: var(--fs-head);
-  font-weight: var(--wt);
+  font-weight: var(--wt-head);
   line-height: var(--lh-head);
   letter-spacing: var(--tr-head);
 }
 
 .bb-sec-head .stamp {
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  letter-spacing: var(--tr-label);
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -901,12 +913,10 @@ main:focus {
 }
 
 .bb-masthead-meta dt {
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  letter-spacing: var(--tr-label);
   color: var(--ink-2);
 }
 
@@ -933,7 +943,7 @@ main:focus {
 }
 
 .bb-masthead-meta dd a:hover {
-  color: var(--red);
+  color: var(--signal);
 }
 
 
@@ -949,37 +959,35 @@ main:focus {
 /* Tight to the name it belongs to; the space below it is the grid's row gap. */
 .bb-masthead .bb-rule {
   height: 3px;
-  background: var(--red);
+  background: var(--signal);
 }
 
 .bb-masthead h1 {
   font-size: var(--fs-display);
-  font-stretch: var(--w-display);
-  font-weight: var(--wt);
-  line-height: 0.86;
+  font-weight: var(--wt-head);
+  line-height: 0.88;
   letter-spacing: var(--tr-display);
   margin-top: clamp(16px, 2.4vh, 26px);
-  /* Measured from the baseline rather than from this box, which ends 0.096em
-     under the letters at this line-height: stacked on that and the row gap, the
-     rule sat 52px off at 200px and, because the row gap does not scale with the
-     name, over 0.4em off on a phone. This cancels both and leaves 0.1em of clear
+  /* Measured from the baseline rather than from this box, which ends 0.076em
+     under the letters at this line-height (Inter Tight's descender, 0.241, less
+     the half-leading 0.88 takes back). Stacked on that and the row gap the rule
+     drifts off the name, and because the row gap does not scale with the name
+     it drifts furthest on a phone. This cancels both and leaves 0.16em of clear
      space, floored so the rule does not touch a small name. It has to be this
      margin and not one on the rule: a grid track cannot go negative, so the
      rule's own margin just collapses its row and moves nothing. */
   margin-bottom: calc(
-    max(10px, var(--fs-display) * 0.1) - var(--fs-display) * 0.096 - var(--mast-gap)
+    max(10px, var(--fs-display) * 0.16) - var(--fs-display) * 0.076 - var(--mast-gap)
   );
-  text-transform: uppercase;
 }
 
 /* What the name is known for, at the headline stop. The <em> inside it is the
-   page's one italic: the italic file carries the same wdth axis, so it holds the
-   104% stop and only the slant changes. */
+   page's one italic: the italic file carries the same weight axis, so it holds
+   500 and only the slant changes. */
 .bb-masthead .statement {
   font-family: var(--font-display);
-  font-stretch: var(--w-head);
   font-size: var(--fs-head);
-  font-weight: var(--wt);
+  font-weight: var(--wt-head);
   line-height: var(--lh-head);
   letter-spacing: var(--tr-head);
   max-width: 17em;
@@ -1034,16 +1042,30 @@ main:focus {
   line-height: var(--lh-lede);
   max-width: 56ch;
   margin-top: clamp(20px, 3vh, 30px);
-  font-variation-settings: "opsz" 24;
+}
+
+/* A step down on a phone. At lede scale the subhead ran nine lines before any
+   work appeared; at body scale it is the same paragraph at reading size, and
+   the statement above it keeps the job of being large. */
+@media (max-width: 599px) {
+  .bb-masthead .subhead {
+    font-size: var(--fs-body);
+    line-height: var(--lh-prose);
+  }
 }
 
 .bb-masthead .subhead a {
   color: var(--ink);
-  text-decoration-color: var(--red);
+  /* The line has to be declared. Tailwind's preflight sets
+     `text-decoration: inherit` on every link, so the colour below was
+     colouring an underline that never rendered, and these links were the same
+     ink as the sentence around them with nothing else to tell them apart. */
+  text-decoration-line: underline;
+  text-decoration-color: var(--signal);
 }
 
 .bb-masthead .subhead a:hover {
-  color: var(--red);
+  color: var(--signal);
 }
 
 .bb-contact {
@@ -1053,11 +1075,9 @@ main:focus {
   gap: 8px 18px;
   margin-top: clamp(24px, 3.4vh, 36px);
   font-family: var(--font-display);
-  font-stretch: var(--w-meta);
-  font-size: var(--fs-button);
-  font-weight: var(--wt);
+  font-size: var(--fs-ui);
+  font-weight: var(--wt-head);
   letter-spacing: var(--tr-button);
-  text-transform: uppercase;
 }
 
 /* A repository URL has nowhere to break, and at a larger reader font on a phone
@@ -1077,8 +1097,8 @@ main:focus {
 }
 
 .bb-contact a:hover {
-  color: var(--red);
-  border-bottom-color: var(--red);
+  color: var(--signal);
+  border-bottom-color: var(--signal);
 }
 
 .bb-contact .sep {
@@ -1126,16 +1146,16 @@ main:focus {
   grid-column: 1;
   grid-row: 1;
   font-family: var(--font-display);
-  font-stretch: var(--w-head);
   font-size: var(--fs-lead);
-  font-weight: var(--wt);
-  line-height: 0.96;
+  font-weight: var(--wt-head);
+  line-height: 0.92;
   letter-spacing: var(--tr-display);
 }
 
 .bb-lead:hover .nm,
 .bb-lead:focus-visible .nm {
-  color: var(--red);
+  text-decoration: underline 0.05em;
+  text-underline-offset: 0.1em;
 }
 
 .bb-lead .kind {
@@ -1145,8 +1165,7 @@ main:focus {
   font-size: var(--fs-body-s);
   line-height: var(--lh-lede);
   color: var(--ink-2);
-  /* Was 70ch. This is the lowest-contrast prose on the page (muted sans on
-     black) and it had the widest measure of any block, which is backwards. */
+  /* Was 70ch. This is the lowest-contrast prose on the page (muted ink) and it had the widest measure of any block, which is backwards. */
   max-width: var(--measure);
   text-wrap: pretty;
 }
@@ -1162,11 +1181,9 @@ main:focus {
   align-self: end;
   justify-self: end;
   font-family: var(--font-display);
-  font-stretch: var(--w-meta);
-  font-size: var(--fs-label-s);
-  font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  font-size: var(--fs-ui);
+  font-weight: var(--wt-head);
+  letter-spacing: var(--tr-button);
   color: var(--ink-2);
   white-space: nowrap;
   transition: color var(--t-fast) var(--ease);
@@ -1174,7 +1191,7 @@ main:focus {
 
 .bb-lead:hover .go,
 .bb-lead:focus-visible .go {
-  color: var(--red);
+  color: var(--signal);
 }
 
 @media (max-width: 560px) {
@@ -1200,11 +1217,10 @@ main:focus {
   justify-self: start;
   align-self: start;
   font-size: var(--fs-label-s);
-  font-stretch: var(--w-meta);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  letter-spacing: var(--tr-label);
   color: var(--ink-2);
-  border: 1px solid var(--hair-strong);
+  border: 1px solid var(--ink-3);
   padding: 4px 8px;
   white-space: nowrap;
 }
@@ -1279,12 +1295,12 @@ main:focus {
 }
 
 .bb-index a:hover {
-  color: var(--red);
+  color: var(--signal);
 }
 
 .bb-index .sep {
-  /* --ink-3 is 3.2:1 and documented as decoration only; these are rendered
-     text even though they are aria-hidden, so they take the readable value. */
+  /* --ink-3 is a border value; these are rendered text even though they are
+     aria-hidden, so they take the readable one. */
   color: var(--ink-2);
   padding-inline: 11px;
   user-select: none;
@@ -1321,15 +1337,14 @@ main:focus {
 }
 
 @media (min-width: 900px) {
-  /* Seven columns of prose, four of marginalia — the same split the masthead
-     takes, so the two long blocks on the page share one shape. Seven columns
-     is 62ch at the cap, just inside the measure, which is what puts the prose
-     on a line the overlay draws instead of ending wherever 65 characters do. */
+  /* Six columns of prose, four of marginalia. Six columns is about 68
+     characters at the cap, inside the measure, which is what puts the prose on
+     a line the overlay draws instead of ending wherever the measure does. */
   .bb-position .lede-set {
-    grid-column: 1 / span 7;
+    grid-column: 1 / span 6;
   }
 
-  .bb-position .footnote {
+  .bb-position .bb-layers {
     grid-column: 9 / span 4;
   }
 }
@@ -1348,22 +1363,28 @@ main:focus {
 
 /* The way into the section. Set at lede scale so the paragraphs below have
    something to be subordinate to. Size does that alone: the masthead's is the
-   one structural red rule, and a second here spent it on a line that already
+   one heavy rule, and a second here would spend it on a line that already
    sits under the section head's hairline. */
 .bb-position .lede-open {
   font-size: var(--fs-lede);
   line-height: var(--lh-lede);
 }
 
-.bb-position .footnote {
-  font-family: var(--font-display);
-  font-size: var(--fs-ui);
-  font-weight: var(--wt);
-  line-height: 1.7;
-  letter-spacing: var(--tr-ui);
+/* The layer stack. It borrows the masthead meta's shape — key in the label
+   voice, value in UI type, one hairline above — because it is the same kind of
+   thing: marginalia that indexes the prose beside it. It replaced a strip of
+   uppercase keywords, which read as a résumé scanner rather than the record. */
+.bb-position .bb-layers dd {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bb-layers .layer-mat {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label-s);
+  letter-spacing: var(--tr-label);
   color: var(--ink-2);
-  border-top: 1px solid var(--hair);
-  padding-top: 16px;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1414,12 +1435,10 @@ main:focus {
 
 .bb-role .term,
 .bb-rec-block .term {
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--wt);
   letter-spacing: var(--tr-label);
-  text-transform: uppercase;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1427,21 +1446,17 @@ main:focus {
 
 .bb-role .role {
   font-family: var(--font-display);
-  font-stretch: var(--w-head);
   font-size: var(--fs-role);
-  font-weight: var(--wt);
-  line-height: 1.2;
+  font-weight: var(--wt-head);
+  line-height: var(--lh-title);
   letter-spacing: var(--tr-role);
 }
 
 .bb-role .company {
   display: block;
   font-family: var(--font-display);
-  font-size: var(--fs-button);
+  font-size: var(--fs-ui);
   font-weight: var(--wt);
-  /* Not uppercase. Company names run long ("Lyons Consulting Group
-     (Capgemini)" is 34 characters) and tracked caps at that length stop being
-     a label and start being hard-to-read body text. */
   letter-spacing: var(--tr-ui);
   color: var(--ink-2);
   margin-top: 6px;
@@ -1488,9 +1503,8 @@ main:focus {
 
 .bb-rec-block .title {
   font-family: var(--font-display);
-  font-stretch: var(--w-head);
   font-size: var(--fs-title-s);
-  font-weight: var(--wt);
+  font-weight: var(--wt-head);
 }
 
 .bb-rec-block .desc {
@@ -1505,12 +1519,10 @@ main:focus {
 --------------------------------------------------------------------------- */
 .status {
   display: inline-block;
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  letter-spacing: var(--tr-label);
   padding: 5px 9px;
   border: 1px solid var(--ink-3);
   color: var(--ink-2);
@@ -1518,9 +1530,23 @@ main:focus {
 }
 
 .status.active {
-  background: var(--red);
-  border-color: var(--red);
-  color: var(--night);
+  background: var(--live);
+  border-color: var(--live);
+  color: var(--artifact);
+}
+
+/* Maturity takes its state colour. The other two values stay outlined: a
+   reference and an archive are not states of release. */
+.bb-lead .mat[data-state="production"] {
+  background: var(--live);
+  border-color: var(--live);
+  color: var(--artifact);
+}
+
+.bb-lead .mat[data-state="prototype"] {
+  background: var(--preview);
+  border-color: var(--preview);
+  color: var(--artifact);
 }
 
 
@@ -1540,57 +1566,50 @@ main:focus {
   min-height: 48px;
   padding: 13px 24px;
   font-family: var(--font-display);
-  font-stretch: var(--w-meta);
   font-size: var(--fs-button);
-  font-weight: var(--wt);
+  font-weight: var(--wt-head);
   letter-spacing: var(--tr-button);
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
 }
 
 .btn {
-  background: var(--red);
-  color: var(--night);
-  border: 1px solid var(--red);
-  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  background: var(--signal);
+  color: var(--ground);
+  border: 1px solid var(--signal);
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
 }
 
-/* Hover keeps the weight. Inverting to a transparent fill made the primary
-   action LIGHTER on hover than at rest, and left it near-identical to the ghost
-   beside it — the one moment the two most need to stay distinct. */
+/* On the live band the label stays the sheet colour rather than taking the
+   band's own. */
+.bb-on-live .btn {
+  color: var(--sheet);
+}
+
+/* Hover inverts to an outline in the same ink. The colour is re-declared here
+   because the global `a:hover` would otherwise win it. */
 .btn:hover {
-  background: var(--ink);
+  background: var(--ground);
   border-color: var(--ink);
-  /* Explicit, and load-bearing. The global `a:hover` sets --red and outranks
-     `.btn`, which only declares its colour in the resting rule — so the label
-     went red on the hover fill at 3.05:1. The old transparent hover hid it
-     (red on night is 5.64:1); a filled hover does not. */
-  color: var(--night);
+  color: var(--ink);
 }
 
-/* A red ring on a red fill reads as a soft double border. Ink separates from
-   both the fill and the ground. */
-.btn:focus-visible {
-  outline-color: var(--ink);
-}
-
-/* Secondary, not disabled. At --ink-2 (7:1) beside a solid red fill it read as
-   unavailable rather than as the quieter of two live choices. */
+/* Secondary, not disabled: full ink on an outline, so beside a solid fill it
+   reads as the quieter of two live choices rather than as unavailable. */
 .btn-ghost {
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--ink-3);
-  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
 }
 
-/* --hair-strong is 26% ink and --ink-3 is denser than that, so hovering used to
-   make the border fainter than it was at rest. */
-/* The whole control takes the accent, rather than an ink border around red
-   text. Red on night is 5.64:1. */
+/* The ghost fills on hover: the opposite move to the primary beside it. */
 .btn-ghost:hover {
-  color: var(--red);
-  border-color: var(--red);
+  background: var(--ink);
+  color: var(--ground);
+  border-color: var(--ink);
 }
 
 /* ---------------------------------------------------------------------------
@@ -1624,7 +1643,6 @@ main:focus {
   font-size: var(--fs-lede);
   line-height: var(--lh-lede);
   max-width: 34ch;
-  font-variation-settings: "opsz" 28;
 }
 
 /* An endpoint to paste into a client config, set as a value rather than as
@@ -1660,6 +1678,11 @@ main:focus {
   margin-top: clamp(20px, 4vh, 40px);
 }
 
+.bb-stamps.bb-on-artifact {
+  border-top: 0;
+  margin-top: 0;
+}
+
 /* Capped and split, so the footer has two edges instead of one. Left to the
    fluid width its three stamps huddled at the far left of a 2560px page with
    nothing holding the other side; capped at --row-max the last one lands on the
@@ -1670,12 +1693,10 @@ main:focus {
   align-items: baseline;
   gap: 8px 22px;
   max-width: var(--row-max);
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  letter-spacing: var(--tr-label);
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -1717,13 +1738,12 @@ main:focus {
 }
 
 .bb-back:hover {
-  color: var(--red);
+  color: var(--signal);
 }
 
 .bb-cs-hero h1 {
   font-size: var(--fs-display-long);
-  font-stretch: var(--w-display);
-  font-weight: var(--wt);
+  font-weight: var(--wt-head);
   line-height: 0.88;
   letter-spacing: var(--tr-display);
   margin-top: 22px;
@@ -1734,7 +1754,6 @@ main:focus {
   line-height: var(--lh-lede);
   max-width: 48ch;
   margin-top: 20px;
-  font-variation-settings: "opsz" 28;
 }
 
 .bb-cs-meta {
@@ -1754,12 +1773,10 @@ main:focus {
 
 .bb-cs-meta dt,
 .bb-cs-meta .k {
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  letter-spacing: var(--tr-label);
   color: var(--ink-2);
 }
 
@@ -1779,10 +1796,9 @@ main:focus {
 
 .bb-cs-sec h2 {
   font-family: var(--font-display);
-  font-stretch: var(--w-head);
   font-size: var(--fs-sub);
-  font-weight: var(--wt);
-  line-height: 1.12;
+  font-weight: var(--wt-head);
+  line-height: 1.05;
   letter-spacing: var(--tr-sub);
   margin-bottom: 18px;
 }
@@ -1795,21 +1811,18 @@ main:focus {
   overflow-wrap: break-word;
 }
 
-/* The measure stops the line 31px short of the column it sits in, which is
+/* Prose ends on a column line rather than wherever the measure does, which is
    invisible until the reader turns the grid on and finds the one long block on
-   the page ending nowhere. Seven columns is the narrower of the two anywhere
-   the cap applies, so this tightens the measure rather than loosening it. */
+   the page ending nowhere. */
 @media (min-width: 900px) {
   .bb-cs-sec p {
     max-width: var(--measure-cols);
   }
 
-  /* The list sets 17px, so it takes the six-column stop rather than the seven
-     the prose takes: at seven it would run 76 characters, past the measure, in
-     smaller type than the prose above it. Its hairlines are the visible edge
-     here, which is why a list that stops short of any line reads worse than a
-     paragraph that does. */
-  .bb-cs-list {
+  /* The list sets 16px, so it takes the five-column stop rather than the six
+     the prose takes. Its hairlines are the visible edge here, which is why a
+     list that stops short of any line reads worse than a paragraph that does. */
+  .bb-cs-body .bb-cs-list {
     max-width: var(--measure-cols-s);
   }
 }
@@ -1821,7 +1834,6 @@ main:focus {
 /* One sentence per case study, lifted verbatim from the prose around it. */
 .bb-cs-sec .bb-cs-pull {
   font-family: var(--font-display);
-  font-stretch: var(--w-head);
   font-size: var(--fs-sub);
   font-style: italic;
   line-height: 1.2;
@@ -1847,10 +1859,9 @@ main:focus {
   }
 }
 
-/* `--measure` is 65ch, and `ch` resolves against the element's own font size.
-   Inheriting 20px prose the list capped at 746px, which its own 17px type ran
-   to 76ch — past the measure, in the smallest text on the page. Declaring the
-   size here makes the cap mean 65 characters again. */
+/* `ch` resolves against the element's own font size, so the size is declared
+   here: inheriting the prose size, the cap would be computed at 20px and the
+   list's own 16px type would run well past the measure. */
 .bb-cs-list {
   list-style: none;
   padding: 0;
@@ -1866,13 +1877,8 @@ main:focus {
   line-height: var(--lh-prose);
 }
 
-/* The term. This rule used to read `font-family: var(--font-display)`, which
-   set it as a sans against a serif body — a real distinction when the body face
-   was Literata. `--font-body` now aliases `--font-display`, so that line became
-   a no-op and the explicit `--wt` actively cancelled the browser's bold: every
-   <strong> here rendered byte-identical to the sentence around it, and the
-   term/detail structure the content carries was invisible. `--wt-strong` is the
-   system's second weight and this is what it is for. */
+/* The term. It takes `--wt-strong`, not `--wt`: at the weight of its own
+   sentence the term/detail structure the content carries is invisible. */
 .bb-cs-list li strong {
   font-weight: var(--wt-strong);
   letter-spacing: var(--tr-title);
@@ -1910,13 +1916,8 @@ main:focus {
   min-width: 660px;
 }
 
-/* The figure ground is the well, the same as the chat. A diagram is read
-   rather than worked in, but it is the other place on the site where a surface
-   holds its own content instead of carrying the page's, and one ground for both
-   is one fewer material to justify. Every value in a figure improved on the
-   move: labels 15.6:1 -> 17.5:1, sub-labels 6.3:1 -> 7.1:1, and the node stroke
-   2.86:1 -> 3.22:1, which is the 3:1 floor for a UI boundary that it had been
-   sitting under on basalt. */
+/* The figure ground is the well: a surface that holds its own content instead
+   of carrying the page's sits one step off the ground it is on. */
 /* Inset, because these scrollers clip anything outside their own box and the
    global ring sits 3px out. */
 .bb-figure-scroll:focus-visible,
@@ -1925,6 +1926,9 @@ main:focus {
 }
 
 .bb-figure-scroll {
+  /* An emphasised node fills with the live colour; its label stays ink. */
+  --fill: var(--live);
+  --fill-lift: color-mix(in srgb, var(--artifact) 40%, var(--live));
   overflow-x: auto;
   overscroll-behavior-x: contain;
   border: 1px solid var(--ink-3);
@@ -1935,7 +1939,7 @@ main:focus {
 .bb-figure figcaption {
   margin-top: 14px;
   font-family: var(--font-display);
-  font-size: var(--fs-label);
+  font-size: var(--fs-ui);
   font-weight: var(--wt);
   line-height: 1.6;
   letter-spacing: var(--tr-ui);
@@ -1943,11 +1947,8 @@ main:focus {
   max-width: 62ch;
 }
 
-/* Same ground as the figure beside it. A code block and a diagram are the same
-   kind of object — a bordered container holding its own content inside a
-   section — and leaving one on basalt made it read as a lighter panel against
-   everything around it. Every token gained on the move: ink 15.6:1 -> 17.5:1,
-   the red 5.1:1 -> 5.7:1, the string colour 8.8:1 -> 9.9:1. */
+/* A code block is a band of its own: artifact ground, sheet type. The scope
+   is declared with the palette. */
 .bb-code {
   margin: 0;
   border: 1px solid var(--ink-3);
@@ -1955,7 +1956,7 @@ main:focus {
   overflow: hidden;
 }
 
-/* Ember is the structural fill, so it fills things. Ink on ember is 11.4:1. */
+/* The structural fill: a tint of the ink over the block's own ground. */
 .bb-code-head {
   display: flex;
   align-items: center;
@@ -1965,7 +1966,7 @@ main:focus {
   flex-wrap: wrap;
   gap: 4px 16px;
   padding: 10px 16px;
-  background: var(--ember);
+  background: var(--fill);
   border-bottom: 1px solid var(--ink-3);
 }
 
@@ -1979,13 +1980,11 @@ main:focus {
 }
 
 .bb-code-head .tag {
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
-  color: color-mix(in oklab, var(--ink) 78%, transparent);
+  letter-spacing: var(--tr-label);
+  color: var(--ink-2);
 }
 
 .bb-code pre {
@@ -2000,7 +1999,7 @@ main:focus {
 }
 
 .bb-code .c-key {
-  color: var(--red);
+  color: var(--live);
 }
 
 .bb-code .c-cmt {
@@ -2008,7 +2007,7 @@ main:focus {
 }
 
 .bb-code .c-str {
-  color: color-mix(in oklab, var(--red) 55%, var(--ink));
+  color: var(--ink);
 }
 
 /* ---------------------------------------------------------------------------
@@ -2080,12 +2079,10 @@ main:focus {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  letter-spacing: var(--tr-label);
   color: var(--ink-2);
   margin-bottom: 8px;
 }
@@ -2093,17 +2090,20 @@ main:focus {
 .bb-chat-msg .who .mark {
   width: 7px;
   height: 7px;
-  background: var(--ember-lift);
+  background: var(--ink-2);
   flex: none;
 }
 
 .bb-chat-msg.blake .who .mark {
-  background: var(--red);
+  background: var(--live);
 }
 
 .bb-chat-msg .text {
   font-size: var(--fs-body-s);
   line-height: var(--lh-prose);
+  /* A reading measure. Uncapped, an answer ran about 95 characters a line in
+     the frame and past 150 in the expanded chat. */
+  max-width: 72ch;
   /* Model output carries URLs, package names and identifiers that no soft
      break point falls inside. In a fixed-width panel they would push the
      column instead of wrapping. */
@@ -2118,10 +2118,9 @@ main:focus {
   font-family: var(--font-mono);
   font-size: var(--fs-code-s);
   color: var(--ink-2);
-  margin-left: auto;
-  letter-spacing: 0;
-  text-transform: none;
-  font-weight: 400;
+  /* It closes the turn, so it stands off the answer rather than reading as
+     its last line. */
+  margin-top: 8px;
 }
 
 .bb-chat-sources {
@@ -2135,26 +2134,22 @@ main:focus {
 /* What the assistant did to reach the answer, when the agent loop ran.
    The same metadata treatment as the source chips below it — this is the other
    half of one claim (what it did, then what it read), not a new kind of thing,
-   so it takes the same width stop and the same muted ink rather than inventing
+   so it takes the same mono voice and the same muted ink rather than inventing
    a voice of its own. */
 .bb-chat-steps {
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  letter-spacing: var(--tr-label);
   color: var(--ink-2);
   margin-bottom: 10px;
 }
 
 .bb-chat-sources-label {
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  letter-spacing: var(--tr-label);
   color: var(--ink-2);
 }
 
@@ -2175,7 +2170,7 @@ main:focus {
 
 .bb-chat-prompt {
   font-family: var(--font-display);
-  font-size: var(--fs-label);
+  font-size: var(--fs-ui);
   font-weight: var(--wt);
   letter-spacing: var(--tr-ui);
   color: var(--ink-2);
@@ -2189,8 +2184,8 @@ main:focus {
 }
 
 .bb-chat-prompt:hover {
-  color: var(--red);
-  border-color: var(--red);
+  color: var(--signal);
+  border-color: var(--signal);
 }
 
 .bb-chat-input {
@@ -2203,7 +2198,7 @@ main:focus {
 .bb-chat-input textarea {
   flex: 1;
   min-width: 0;
-  background: var(--night);
+  background: var(--ground);
   border: 0;
   color: var(--ink);
   font-family: var(--font-body);
@@ -2227,26 +2222,40 @@ main:focus {
 }
 
 .bb-chat-input:focus-within {
-  border-color: var(--red);
+  border-color: var(--signal);
+}
+
+/* On a phone the example question has to fit the field whole. */
+@media (max-width: 479px) {
+  .bb-chat-input input,
+  .bb-chat-input textarea {
+    padding-inline: 12px 6px;
+  }
+
+  .bb-chat-input button[type="submit"] {
+    padding-inline: 15px;
+  }
 }
 
 .bb-chat-input button {
   font-family: var(--font-display);
-  font-stretch: var(--w-meta);
-  font-size: var(--fs-label);
-  font-weight: var(--wt);
-  letter-spacing: var(--tr-label);
-  text-transform: uppercase;
-  background: var(--red);
-  color: var(--night);
+  font-size: var(--fs-ui);
+  font-weight: var(--wt-head);
+  letter-spacing: var(--tr-button);
+  background: var(--signal);
+  color: var(--ground);
   border: 0;
   padding-inline: 20px;
   cursor: pointer;
+  /* The pulsing mark and "Sending" sit on one centred line. */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   transition: background var(--t-fast) var(--ease);
 }
 
 .bb-chat-input button:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--red) 82%, var(--ink));
+  background: var(--ink-2);
 }
 
 /* Disabled controls go ghost rather than dimming a bright fill, which would
@@ -2266,12 +2275,10 @@ main:focus {
 }
 
 .bb-chat-action {
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  letter-spacing: var(--tr-label);
   background: transparent;
   border: 1px solid var(--ink-3);
   color: var(--ink-2);
@@ -2299,10 +2306,14 @@ main:focus {
 /* The stream scrolls inside the frame rather than growing the page. */
 .bb-chat-stream {
   flex: 1;
-  min-height: 190px;
+  min-height: 132px;
   max-height: 46vh;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* The transcript's own scrollbar, in the ink of the band it sits on rather
+     than the browser's light default on a dark well. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-3) transparent;
 }
 
 .bb-chat-stream.expanded {
@@ -2310,8 +2321,8 @@ main:focus {
 }
 
 .bb-chat-error {
-  border: 1px solid var(--ember-lift);
-  background: var(--ember);
+  border: 1px solid var(--rollback);
+  background: color-mix(in srgb, var(--rollback) 16%, var(--ground));
   color: var(--ink);
   font-size: var(--fs-sm);
   line-height: var(--lh-lede);
@@ -2321,15 +2332,34 @@ main:focus {
 
 .bb-chat-error-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
+}
+
+/* A smaller pair inside the error block. */
+.bb-chat-error .btn-ghost {
+  min-height: 40px;
+  padding: 9px 18px;
+  border-color: var(--ink-2);
+}
+
+/* A question the index did not answer, kept so Retry has something visible
+   to resend. The marker sits in the speaker row, in the label voice. */
+.bb-chat-unanswered {
+  margin-left: auto;
+  color: var(--signal);
+}
+
+.bb-chat-msg.failed .text {
+  color: var(--ink-2);
 }
 
 .bb-chat-cursor {
   display: inline-block;
   width: 8px;
   height: 1em;
-  background: var(--red);
+  background: var(--signal);
   vertical-align: text-bottom;
   animation: bb-blink 1s steps(2, start) infinite;
 }
@@ -2372,19 +2402,13 @@ main:focus {
   }
 }
 
+/* The same square as the speaker marks, pulsing: a round spinner was the one
+   radius on a page that has none. */
 .bb-chat-spinner {
-  width: 13px;
-  height: 13px;
-  border: 2px solid var(--ink-3);
-  border-top-color: var(--red);
-  border-radius: 50%;
-  animation: bb-spin 0.7s linear infinite;
-}
-
-@keyframes bb-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  animation: bb-bob 1.1s var(--ease) infinite;
 }
 
 /* The expanded chat.
@@ -2446,12 +2470,10 @@ html:has(.bb-chat-modal[open]) {
 }
 
 .bb-chat-modal-title {
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--wt);
   letter-spacing: var(--tr-label);
-  text-transform: uppercase;
   color: var(--ink);
 }
 
@@ -2501,24 +2523,22 @@ html:has(.bb-chat-modal[open]) {
 
 .bb-md-h1 {
   font-size: var(--fs-title-s);
-  font-stretch: var(--w-head);
-  font-weight: var(--wt);
-  line-height: var(--lh-title);
+  font-weight: var(--wt-head);
+  line-height: 1.25;
   margin: 1em 0 0.4em;
 }
 
 .bb-md-h2 {
   font-size: var(--fs-title-xs);
-  font-stretch: var(--w-head);
-  font-weight: var(--wt);
-  line-height: var(--lh-title);
+  font-weight: var(--wt-head);
+  line-height: 1.25;
   margin: 1em 0 0.4em;
 }
 
 .bb-md-h3 {
   font-size: var(--fs-ui);
-  font-weight: var(--wt);
-  line-height: var(--lh-title);
+  font-weight: var(--wt-head);
+  line-height: 1.25;
   margin: 0.9em 0 0.3em;
 }
 
@@ -2530,7 +2550,7 @@ html:has(.bb-chat-modal[open]) {
   position: relative;
   margin: 0.9em 0;
   padding-left: 15px;
-  border-left: 1px solid var(--ember-lift);
+  border-left: 1px solid var(--fill-lift);
   color: var(--ink-2);
   font-style: italic;
 }
@@ -2551,18 +2571,16 @@ html:has(.bb-chat-modal[open]) {
 }
 
 .bb-md-table thead {
-  background: var(--ember);
+  background: var(--fill);
 }
 
 .bb-md-table th {
   padding: 7px 11px;
   text-align: left;
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
+  letter-spacing: var(--tr-label);
   color: var(--ink);
   white-space: nowrap;
 }
@@ -2611,8 +2629,8 @@ html:has(.bb-chat-modal[open]) {
 }
 
 .bb-chat-msg .text a {
-  color: var(--red);
-  text-decoration-color: color-mix(in oklab, var(--red) 45%, transparent);
+  color: var(--signal);
+  text-decoration-color: color-mix(in oklab, var(--signal) 45%, transparent);
 }
 
 /* Copy affordance on a fenced code block in an answer */
@@ -2621,13 +2639,11 @@ html:has(.bb-chat-modal[open]) {
   top: 6px;
   right: 6px;
   padding: 5px 9px;
-  font-family: var(--font-display);
-  font-stretch: var(--w-meta);
+  font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
-  letter-spacing: var(--tr-label-s);
-  text-transform: uppercase;
-  background: var(--basalt);
+  letter-spacing: var(--tr-label);
+  background: var(--chip);
   border: 1px solid var(--ink-3);
   color: var(--ink-2);
   cursor: pointer;
@@ -2641,8 +2657,8 @@ html:has(.bb-chat-modal[open]) {
 }
 
 .bb-copy-btn.is-copied {
-  color: var(--red);
-  border-color: var(--red);
+  color: var(--signal);
+  border-color: var(--signal);
 }
 
 /* The modal title marker reuses the assistant's square. */
@@ -2650,7 +2666,7 @@ html:has(.bb-chat-modal[open]) {
   display: inline-block;
   width: 7px;
   height: 7px;
-  background: var(--red);
+  background: var(--live);
   margin-right: 10px;
 }
 
@@ -2663,7 +2679,7 @@ html:has(.bb-chat-modal[open]) {
 }
 
 .bb-chat-msg pre {
-  background: var(--night);
+  background: var(--ground);
   border: 1px solid var(--ink-3);
   padding: 13px 15px;
   overflow-x: auto;
@@ -2675,6 +2691,234 @@ html:has(.bb-chat-modal[open]) {
   padding: 0;
   font-size: var(--fs-code-s);
   line-height: 1.65;
+}
+
+/* ---------------------------------------------------------------------------
+   Dither
+
+   One ink printed as square dots on the ground behind it, in the element's
+   text colour. The number is how many of a tile's sixteen cells are inked. It
+   is illustration: it never sits behind running text.
+--------------------------------------------------------------------------- */
+:root {
+  --dither-cell: 3px;
+  --dither-tile: calc(var(--dither-cell) * 4);
+  --dither-dot: conic-gradient(
+    at var(--dither-cell) var(--dither-cell),
+    transparent 75%,
+    currentcolor 0
+  );
+}
+
+.dither-2 {
+  background:
+    var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile);
+}
+
+.dither-4 {
+  background:
+    var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 2) 0 / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) 0 calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile);
+}
+
+.dither-8 {
+  background:
+    var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 2) 0 / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) 0 calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile);
+}
+
+.dither-12 {
+  background:
+    var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 2) 0 / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) 0 calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 1) 0 / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 3) 0 / var(--dither-tile) var(--dither-tile),
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile);
+}
+
+/* Sky: a band of dither in the live and preview colours behind the top of the
+   home page, whole behind the bar and breaking up before the name. It is drawn
+   at a fixed scale, so every cell stays a square at any width, and it repeats
+   across a very wide screen. */
+main:has(> .bb-sky) {
+  position: relative;
+  isolation: isolate;
+}
+
+.bb-sky {
+  position: absolute;
+  z-index: -1;
+  /* Up behind the sticky bar, which sits above <main>. */
+  top: calc(var(--top-h) * -1);
+  right: 0;
+  left: 0;
+  height: 340px;
+  overflow: hidden;
+  pointer-events: none;
+  /* The scene is a rectangle; the mask lets it run out into the sheet. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+
+/* Multiply, so a scene's white takes the ground and
+   only its ink lands on the page. */
+.bb-sky img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  image-rendering: pixelated;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity var(--t-mid) var(--ease);
+}
+
+.bb-sky img.on {
+  opacity: 0.55;
+}
+
+@media (min-width: 900px) {
+  .bb-sky {
+    height: 480px;
+  }
+}
+
+/* The footer's scene: the same band at the other end of the page, on the
+   artifact. Screen instead of multiply, so the scene's light lands on the dark
+   ground, and it rises in from the top rather than running out at the bottom.
+   `isolation` keeps the negative layer above the footer's own ground. */
+.bb-stamps.bb-on-artifact:has(.bb-sky) {
+  isolation: isolate;
+  padding-top: clamp(150px, 24vh, 240px);
+}
+
+.bb-stamps.bb-on-artifact:has(.bb-sky) .bb-stamps-row {
+  color: var(--ink);
+}
+
+.bb-sky.foot {
+  top: 0;
+  bottom: 0;
+  height: auto;
+  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
+  mask-image: linear-gradient(to top, #000 35%, transparent);
+}
+
+.bb-sky.foot img {
+  object-position: center 70%;
+  mix-blend-mode: screen;
+}
+
+.bb-sky.foot img.on {
+  opacity: 0.25;
+}
+
+/* A case study is for reading, so its sky stays short at every width. */
+.bb-sky.short {
+  height: 300px;
+}
+
+.bb-sky + .bb-cs-hero {
+  padding-top: clamp(120px, 18vh, 170px);
+}
+
+/* The name starts under the sky rather than in it. */
+.bb-sky + .bb-masthead {
+  padding-top: clamp(150px, 24vh, 240px);
+}
+
+@media (max-width: 899px) {
+  .bb-sky + .bb-masthead {
+    padding-top: 120px;
+  }
+}
+
+/* Over the sky the bar is clear, and it takes its wash as the page scrolls
+   under it. Where scroll timelines are not supported the bar keeps its wash. */
+@supports (animation-timeline: scroll()) {
+  body:has(.bb-sky) .bb-top {
+    animation: bb-top-wash linear both;
+    animation-timeline: scroll();
+    animation-range: 0 160px;
+  }
+}
+
+@keyframes bb-top-wash {
+  from {
+    background-color: transparent;
+    border-bottom-color: transparent;
+    backdrop-filter: none;
+  }
+}
+
+/* The edge of a band: four rows of the band's own colour, each denser than
+   the one above, so whatever is above breaks up into it. The rows sit in the
+   padding of the section above, where there is no text. */
+.bb-sec.bb-on-artifact,
+.bb-sec.bb-on-live,
+.bb-stamps.bb-on-artifact {
+  position: relative;
+}
+
+.bb-sec.bb-on-artifact::before,
+.bb-sec.bb-on-live::before,
+.bb-stamps.bb-on-artifact::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  /* Whole tiles only, so no dot is cut at the right edge. */
+  width: round(down, 100%, var(--dither-tile));
+  height: calc(var(--dither-tile) * 4);
+  color: var(--ground);
+  background:
+    var(--dither-dot) 0 calc(var(--dither-cell) * 0) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) 0 calc(var(--dither-cell) * 4) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 6) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 4) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) 0 calc(var(--dither-cell) * 6) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) 0 calc(var(--dither-cell) * 8) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 10) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 8) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) 0 calc(var(--dither-cell) * 10) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 9) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 11) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 9) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 11) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) 0 calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 14) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) 0 calc(var(--dither-cell) * 14) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 13) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 15) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 13) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 15) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 14) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,
+    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 14) / var(--dither-tile) var(--dither-tile) repeat-x;
+  background-repeat: repeat-x;
+  content: "";
+  pointer-events: none;
 }
 
 /* ---------------------------------------------------------------------------
@@ -2702,8 +2946,8 @@ html:has(.bb-chat-modal[open]) {
 --------------------------------------------------------------------------- */
 @media print {
   :root {
-    --night: #fff;
-    --basalt: #fff;
+    --ground: #fff;
+    --chip: #fff;
     /* The chat is hidden in print, but the ground tokens are flattened as a
        set — a token left dark here is a black rectangle waiting for the first
        element that uses it. */
@@ -2711,24 +2955,36 @@ html:has(.bb-chat-modal[open]) {
     --dot: transparent;
     --ink: #111;
     --ink-2: #555;
-    /* Not #fff: ember fills carry diagram nodes and the code-block header,
+    /* Not #fff: the fills carry diagram nodes and the code-block header,
        and flattening them to the page colour would erase those boxes. */
-    --ember: #f0f0f0;
-    --ember-lift: #999;
-    --red: #111;
-    --sep: #777;
+    --fill: #f0f0f0;
+    --fill-lift: #999;
+    --signal: #111;
     --hair: #ddd;
     --hair-strong: #999;
+  }
+
+  /* Bands are a screen device. On paper every scope goes back to ink on
+     white, and the derived tokens follow because they are declared per scope. */
+  .bb-on-artifact,
+  .bb-on-live,
+  .bb-code,
+  .bb-figure-scroll {
+    --ground: #fff;
+    --ink: #111;
+    --well: #fff;
+    --fill: #f0f0f0;
+    --fill-lift: #999;
+    --live: #111;
+    --dot: transparent;
+    background: #fff;
+    color: #111;
   }
 
   body {
     background: #fff;
     color: #111;
     font-size: 11pt;
-    /* The screen weight carries a step of dark-ground compensation that ink
-       on white does not need, and the screen tracking the halation relief that
-       goes with it. */
-    font-weight: 400;
     letter-spacing: normal;
   }
 
@@ -2736,11 +2992,24 @@ html:has(.bb-chat-modal[open]) {
      a reader who left it on and hit Print would otherwise get twelve grey
      columns ruled over every page of the record. */
   .bb-grid-overlay,
+  .bb-sky,
+  .bb-on-artifact::before,
+  .bb-on-live::before,
   .bb-top,
   .bb-ask-grid,
   .bb-chat-frame,
   .bb-index-note {
     display: none !important;
+  }
+
+  /* The sky does not print, so the room made for it goes too. */
+  .bb-sky + .bb-masthead,
+  .bb-sky + .bb-cs-hero {
+    padding-top: 0;
+  }
+
+  .bb-stamps.bb-on-artifact:has(.bb-sky) {
+    padding-top: 12pt;
   }
 
   .bb-sec {
@@ -2756,7 +3025,8 @@ html:has(.bb-chat-modal[open]) {
     font-size: 20pt;
   }
 
-  .status.active {
+  .status.active,
+  .bb-lead .mat[data-state] {
     background: transparent;
     color: #111;
     border-color: #111;

@@ -1,4 +1,4 @@
-import archivoWoff2 from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import interTightWoff2 from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
 import {
   isRouteErrorResponse,
   Links,
@@ -12,7 +12,7 @@ import resumeData from './chat/resume.json';
 import { GRID_INIT_SCRIPT } from './components/grid';
 import './app.css';
 
-// Archivo is self-hosted and carries the whole type system, so its latin roman
+// Inter Tight is self-hosted and carries the whole type system, so its latin roman
 // is preloaded on every page. The italic is preloaded by the home route alone,
 // the one page that sets it above the fold. JetBrains Mono sits below the fold,
 // inside code blocks, and is left to load on demand. Vite bundles every woff2
@@ -21,7 +21,13 @@ export const links: Route.LinksFunction = () => [
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
   // Starts downloading with the HTML rather than after the CSS is parsed. Font preloads require
   // crossOrigin even same-origin.
-  { rel: 'preload', href: archivoWoff2, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+  {
+    rel: 'preload',
+    href: interTightWoff2,
+    as: 'font',
+    type: 'font/woff2',
+    crossOrigin: 'anonymous',
+  },
   { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
 ];
 
@@ -32,7 +38,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* One committed look regardless of scheme, so one theme-color. */}
-        <meta name="theme-color" content="#080a0f" />
+        <meta name="theme-color" content="#f8f9fa" />
         <script dangerouslySetInnerHTML={{ __html: GRID_INIT_SCRIPT }} />
         {/*
           Title, description, canonical, Open Graph and JSON-LD are per route
@@ -119,9 +125,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         </div>
       </main>
 
-      <footer className="bb-wrap bb-stamps" style={{ marginTop: 'auto' }}>
+      <footer className="bb-wrap bb-stamps bb-on-artifact" style={{ marginTop: 'auto' }}>
         <div className="bb-stamps-row">
-          <span>Set in Archivo</span>
+          <span>Set in Inter Tight</span>
           <span>
             © {new Date().getFullYear()} {resumeData.name}
           </span>
