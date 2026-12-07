@@ -107,7 +107,6 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
   );
 
   const todayYear = new Date().getFullYear();
-  const mcpEndpoint = `${resumeData.website.replace(/\/$/, '')}/mcp`;
 
   const sections = useMemo(
     () => [
@@ -390,12 +389,16 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
             <div>
               <p>{resumeData.copy.colophon}</p>
               {resumeData.copy.mcp && (
-                <p className="secondary" style={{ marginTop: 18 }}>
-                  {resumeData.copy.mcp}{' '}
-                  {/* Not a link. This is a value to paste into a client config,
-                      so it is set as one. The footer's MCP stamp is the link. */}
-                  <span className="bb-endpoint">{mcpEndpoint}</span>
-                </p>
+                <>
+                  <p className="secondary" style={{ marginTop: 18 }}>
+                    {resumeData.copy.mcp}
+                  </p>
+                  {/* The value to paste into a client config, on its own line
+                      so it can be picked out and copied whole. */}
+                  <p className="bb-colophon-endpoint">
+                    <McpStamp full />
+                  </p>
+                </>
               )}
             </div>
             <div className="cta">
