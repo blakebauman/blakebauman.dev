@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo } from 'react';
+import { McpStamp } from '@/components/mcp-stamp';
 import { Sky } from '@/components/sky';
 import resumeData from '../chat/resume.json';
 import { LEAD_SLUGS, leadCopyFor } from '../content/case-studies';
@@ -425,6 +426,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
         <div className="bb-stamps-row">
           <span>Set in Inter Tight</span>
           <span>Built on Cloudflare Workers</span>
+          <McpStamp />
           <span>
             © {todayYear} {resumeData.name}
           </span>
