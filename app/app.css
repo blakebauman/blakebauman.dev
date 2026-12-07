@@ -2752,10 +2752,9 @@ html:has(.bb-chat-modal[open]) {
     var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile);
 }
 
-/* Sky: a band of dither in the live and preview colours behind the top of the
-   home page, whole behind the bar and breaking up before the name. It is drawn
-   at a fixed scale, so every cell stays a square at any width, and it repeats
-   across a very wide screen. */
+/* Sky: a dithered desert scene behind the top of a page, whole behind the bar
+   and running out before the name. See app/components/sky.tsx for which scene
+   is shown. */
 main:has(> .bb-sky) {
   position: relative;
   isolation: isolate;
@@ -2801,12 +2800,41 @@ main:has(> .bb-sky) {
   }
 }
 
-/* The footer's scene: the same band at the other end of the page, on the
-   artifact. Screen instead of multiply, so the scene's light lands on the dark
-   ground, and it rises in from the top rather than running out at the bottom.
-   `isolation` keeps the negative layer above the footer's own ground. */
-.bb-stamps.bb-on-artifact:has(.bb-sky) {
+/* The scene on the artifact, behind the footer.
+   Screen instead of multiply, so the scene's light lands on the dark ground.
+   `isolation` keeps the negative layer above the band's own ground.
+
+   Drawn at exactly two device pixels per source pixel rather than stretched to
+   cover. Scaled by 1.2 to fit a 1440px page, the one-pixel dither blurred into
+   a grey photograph; at 2x every cell is a crisp 2px square and it reads as
+   dither. Past 2400px it grows with the page so it never tiles or runs out. */
+.bb-on-artifact:has(> .bb-sky) {
   isolation: isolate;
+}
+
+.bb-sky.foot {
+  --scene-w: max(100vw, 2400px);
+  top: 0;
+  bottom: 0;
+  height: auto;
+}
+
+.bb-sky.foot img {
+  inset: auto;
+  left: 50%;
+  /* Where the horizon sits in most of the scenes, so the band shows land and
+     sky rather than one or the other. */
+  top: calc((100% - var(--scene-w) / 2) * 0.62);
+  width: var(--scene-w);
+  max-width: none;
+  height: calc(var(--scene-w) / 2);
+  translate: -50% 0;
+  object-fit: fill;
+  mix-blend-mode: screen;
+}
+
+/* The footer: rises in from the top, and takes room to be seen. */
+.bb-stamps.bb-on-artifact:has(.bb-sky) {
   padding-top: clamp(150px, 24vh, 240px);
 }
 
@@ -2815,20 +2843,20 @@ main:has(> .bb-sky) {
 }
 
 .bb-sky.foot {
-  top: 0;
-  bottom: 0;
-  height: auto;
   -webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
   mask-image: linear-gradient(to top, #000 35%, transparent);
 }
 
-.bb-sky.foot img {
-  object-position: center 70%;
-  mix-blend-mode: screen;
+.bb-sky.foot img.on {
+  opacity: 0.28;
 }
 
-.bb-sky.foot img.on {
-  opacity: 0.25;
+/* The four dithered rows sit in the bottom padding of whatever is above a
+   band, so that padding grows by their height and text keeps its distance. */
+.bb-sec:has(+ .bb-on-artifact),
+.bb-sec:has(+ .bb-on-live),
+main:has(+ .bb-stamps.bb-on-artifact) > .bb-sec:last-child {
+  padding-bottom: calc(clamp(56px, 9vh, 104px) + var(--dither-tile) * 4);
 }
 
 /* A case study is for reading, so its sky stays short at every width. */
@@ -2885,8 +2913,8 @@ main:has(> .bb-sky) {
   right: 0;
   bottom: 100%;
   left: 0;
-  /* Whole tiles only, so no dot is cut at the right edge. */
-  width: round(down, 100%, var(--dither-tile));
+  /* Edge to edge. Rounding the width down to whole tiles left a notch of the
+     band above at the right end on most viewports. */
   height: calc(var(--dither-tile) * 4);
   color: var(--ground);
   background:
@@ -3010,6 +3038,12 @@ main:has(> .bb-sky) {
 
   .bb-stamps.bb-on-artifact:has(.bb-sky) {
     padding-top: 12pt;
+  }
+
+  .bb-sec:has(+ .bb-on-artifact),
+  .bb-sec:has(+ .bb-on-live),
+  main:has(+ .bb-stamps.bb-on-artifact) > .bb-sec:last-child {
+    padding-bottom: 18pt;
   }
 
   .bb-sec {
