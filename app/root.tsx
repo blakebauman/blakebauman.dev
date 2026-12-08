@@ -38,7 +38,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* One committed look regardless of scheme, so one theme-color. */}
-        <meta name="theme-color" content="#f8f9fa" />
+        <meta name="theme-color" content="#fdfffc" />
         <script dangerouslySetInnerHTML={{ __html: GRID_INIT_SCRIPT }} />
         {/*
           Title, description, canonical, Open Graph and JSON-LD are per route

@@ -85,16 +85,16 @@
 
 :root {
   /* The five colours. Everything below is one of these or a mix of two. */
-  /* Trial palette: the grey ramp f8f9fa ... 212529. Earlier sets, to restore:
-     Fold   sheet #fdfffc, artifact #011627, live #2ec4b6, preview #ff9f1c,
-            rollback #e71d36
+  /* The Fold palette, as in fold-next-template. An earlier trial set, to restore:
+     grey   sheet #f8f9fa, artifact #212529, live #ced4da, preview #adb5bd,
+            rollback #6c757d
      warm   sheet #e2e8c0, artifact #443742, live #edd9a3, preview #cea07e,
             rollback #846c5b (needs --ink-2 at 88%, 92% on the live band) */
-  --sheet: #f8f9fa;
-  --artifact: #212529;
-  --live: #ced4da;
-  --preview: #adb5bd;
-  --rollback: #6c757d;
+  --sheet: #fdfffc;
+  --artifact: #011627;
+  --live: #2ec4b6;
+  --preview: #ff9f1c;
+  --rollback: #e71d36;
 
   --ground: var(--sheet);
   --ink: var(--artifact);
@@ -281,7 +281,7 @@ body,
   --z-sticky: 100;
   --z-modal: 300;
 
-  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out-quart */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1); /* ease-out-expo, as in Fold */
   --t-fast: 120ms;
   --t-mid: 220ms;
 

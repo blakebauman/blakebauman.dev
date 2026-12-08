@@ -20,9 +20,10 @@
     font-weight: 100 800;
   }
   :root {
-    --sheet: #f8f9fa;
-    --artifact: #212529;
-    --ink-2: color-mix(in srgb, #212529 72%, transparent);
+    --sheet: #fdfffc;
+    --artifact: #011627;
+    --live: #2ec4b6;
+    --ink-2: color-mix(in srgb, #011627 72%, transparent);
   }
   html, body { margin: 0; }
   body {
@@ -52,8 +53,8 @@
     align-items: center;
     gap: 14px;
   }
-  /* In ink: the palette's live colour is a pale grey that vanishes on the sheet. */
-  .dot { width: 14px; height: 14px; background: var(--artifact); }
+  /* The live square: the site's state colour for current work. */
+  .dot { width: 14px; height: 14px; background: var(--live); }
   h1 {
     margin: 0;
     font-weight: 500;
