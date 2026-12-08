@@ -268,9 +268,32 @@ directly. A search hit is an inference, so it still goes through
 are never cited, because citing them reproduces exactly the failure that
 function exists to fix.
 
-The MCP server is stateless and hand-written: every tool is read-only and every
-call independent, so there is no session to keep and no Durable Object to hold
-it. `MCP_ENABLED` gates it, mirroring `CHAT_ENABLED`, and absent means off. It
+The MCP server is the official TypeScript SDK (`@modelcontextprotocol/server`),
+run stateless: every tool is read-only and every call independent, so there is
+no session to keep and no Durable Object to hold it. `createMcpHandler` builds a
+fresh server per request and serves both eras from one factory — the 2026-07-28
+per-request protocol, and the `initialize` handshake of the 2025 revisions for
+clients that have not moved. A new spec revision is a dependency bump, not an
+edit to `mcp.ts`.
+
+Four things the SDK does not do, or does differently from what this server
+needs, all in `app/agent/mcp.ts`:
+
+- **It returns a thrown error's message to the caller as tool content.** The
+  tool callback catches everything and answers with a request id instead; the
+  failure-disclosure test fails if that catch is removed.
+- **It advertises `tools.listChanged: true` unless told otherwise.** Set to
+  `false` explicitly — the record ships with the Worker.
+- **It sets no CORS headers and validates no Origin.** `handleMcpRequest` adds
+  them to every response, refusals included.
+- **Its defaults are sized for a trusted client**: a 4 MiB body and 1024
+  subscription streams. Both are lowered, since the endpoint is unauthenticated.
+
+2025-era requests are answered as `text/event-stream` and need an `Accept`
+naming both it and `application/json` (406 otherwise); 2026-07-28 requests come
+back as plain JSON. A `curl` against the endpoint has to send that header.
+
+`MCP_ENABLED` gates it, mirroring `CHAT_ENABLED`, and absent means off. It
 is unauthenticated — everything it returns is already on the page — but shares
 the chat rate limiter, because `search_record` spends an embedding per call.
 It is also the one endpoint here deliberately not origin-locked: MCP clients
