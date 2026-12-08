@@ -547,8 +547,18 @@ export function listTools(): ToolDescriptor[] {
   }));
 }
 
-export function hasTool(name: string): boolean {
-  return BY_NAME.has(name);
+/**
+ * The registry itself, for a surface that registers tools with a framework
+ * rather than dispatching by name: the MCP server hands each Zod schema to the
+ * SDK, which derives the advertised JSON Schema from it. Execution still goes
+ * through `callTool`, so the cap and the fence-strip are not bypassed.
+ */
+export function toolDefinitions(): ReadonlyArray<{
+  name: string;
+  description: string;
+  schema: z.ZodType;
+}> {
+  return TOOLS;
 }
 
 function truncate(text: string): string {
