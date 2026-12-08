@@ -14,8 +14,8 @@ import { listTools } from './tools';
  * tokens copied from app.css; re-copy them after a palette change.
  */
 
-const SHEET = '#f8f9fa';
-const ARTIFACT = '#212529';
+const SHEET = '#fdfffc';
+const ARTIFACT = '#011627';
 
 function escapeHtml(value: string): string {
   return value
