@@ -5,6 +5,7 @@ import { CASE_STUDIES, caseStudyFor } from '../content/case-studies';
 import { normalizeForMatch, stripFenceMarkers } from '../lib/text';
 import { SLUG_MAX, slugify } from '../lib/vectorize';
 import type { Env, Project } from '../types';
+import { skillSummaries } from './skills';
 
 /**
  * The tool layer.
@@ -248,39 +249,52 @@ const searchRecord = defineTool({
   },
 });
 
+export const listProjectsSchema = z.object({
+  tech: z
+    .string()
+    .max(60)
+    .optional()
+    .describe('Filter to projects using this technology or language, matched loosely.'),
+  maturity: z
+    .enum(['production', 'prototype', 'reference', 'archived'])
+    .optional()
+    .describe('Filter by how far along the project is.'),
+  includeUnlisted: z
+    .boolean()
+    .optional()
+    .describe(
+      'Include projects kept off the rendered page. They are part of the record and safe to discuss. Defaults to true.'
+    ),
+});
+
+/**
+ * The projects `list_projects` returns, in its order. Exported so the MCP App
+ * view (`apps/projects.ts`) renders exactly the rows the text result lists,
+ * rather than a second filter that drifts from this one.
+ */
+export function filterProjects({
+  tech,
+  maturity,
+  includeUnlisted = true,
+}: z.infer<typeof listProjectsSchema>): Project[] {
+  const needle = tech ? normalizeForMatch(tech) : null;
+  return resumeData.projects
+    .filter(p => (includeUnlisted ? true : p.listed !== false))
+    .filter(p => (maturity ? p.maturity === maturity : true))
+    .filter(p =>
+      needle ? [...p.tech, p.language ?? ''].some(t => normalizeForMatch(t).includes(needle)) : true
+    )
+    .sort((a, b) => (b.lastActivity ?? '').localeCompare(a.lastActivity ?? ''));
+}
+
 const listProjects = defineTool({
   name: 'list_projects',
   description:
     'Enumerate Blake\'s projects, newest repository activity first. Use this for questions about what he has built overall, what is most recent, or what uses a given technology — semantic search flattens on questions like these because every project is about Blake, so a list beats a similarity ranking. For what he has shipped or what is live, pass maturity "production" rather than filtering the full list by eye.',
-  schema: z.object({
-    tech: z
-      .string()
-      .max(60)
-      .optional()
-      .describe('Filter to projects using this technology or language, matched loosely.'),
-    maturity: z
-      .enum(['production', 'prototype', 'reference', 'archived'])
-      .optional()
-      .describe('Filter by how far along the project is.'),
-    includeUnlisted: z
-      .boolean()
-      .optional()
-      .describe(
-        'Include projects kept off the rendered page. They are part of the record and safe to discuss. Defaults to true.'
-      ),
-  }),
-  run({ tech, maturity, includeUnlisted = true }) {
-    const needle = tech ? normalizeForMatch(tech) : null;
-
-    const projects = resumeData.projects
-      .filter(p => (includeUnlisted ? true : p.listed !== false))
-      .filter(p => (maturity ? p.maturity === maturity : true))
-      .filter(p =>
-        needle
-          ? [...p.tech, p.language ?? ''].some(t => normalizeForMatch(t).includes(needle))
-          : true
-      )
-      .sort((a, b) => (b.lastActivity ?? '').localeCompare(a.lastActivity ?? ''));
+  schema: listProjectsSchema,
+  run(args) {
+    const { tech, maturity } = args;
+    const projects = filterProjects(args);
 
     if (!projects.length) {
       return join([
@@ -476,6 +490,12 @@ const getProfile = defineTool({
       // over MCP is reading this redundantly, which costs a line and tells it
       // nothing false.
       `\nQuerying this record programmatically: ${MCP_ENDPOINT} is a Model Context Protocol server — JSON-RPC over POST, unauthenticated, read-only, exposing the same tools used to answer here. ${LLMS_TXT_URL} is a plain-text index of the same material.`,
+      // Descriptive, like the line above: what exists, never what to do.
+      `The server also publishes MCP skills, procedures an agent can load: ${skillSummaries()
+        .map(skill => skill.name)
+        .join(
+          ', '
+        )}. In clients that support MCP Apps, its project list opens as an interactive view.`,
       // The scope entries exist to give a model explicit language for what is a
       // prototype, what is unquantified and what is outside the record. An
       // external agent gets no system prompt from us, so this is the only place

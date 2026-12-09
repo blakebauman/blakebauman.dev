@@ -1,6 +1,16 @@
+import projectsViewHtml from 'virtual:mcp-app/projects';
+import {
+  EXTENSION_ID as APPS_EXTENSION_ID,
+  RESOURCE_MIME_TYPE,
+  registerAppResource,
+  registerAppTool,
+} from '@modelcontextprotocol/ext-apps/server';
 import { createMcpHandler, type McpHttpHandler, McpServer } from '@modelcontextprotocol/server';
+import { resumeData } from '../chat/data';
 import type { Env } from '../types';
+import { PROJECTS_VIEW_URI, projectsViewData } from './apps/projects';
 import { mcpPageResponse, wantsMcpPage } from './mcp-page';
+import { skillCatalog } from './skills';
 import { callTool, toolDefinitions } from './tools';
 
 /**
@@ -25,6 +35,16 @@ import { callTool, toolDefinitions } from './tools';
  * - **Unauthenticated on purpose**: everything it returns is already published
  *   on the page. What it does spend is Workers AI credit on `search_record`, so
  *   the caller must be rate limited — see the /mcp branch in workers/app.ts.
+ *
+ * Two extensions ride on top of the tools, both opt-in for the client and
+ * invisible to one that does not speak them:
+ *
+ * - **Skills** (`io.modelcontextprotocol/skills`, see `skills.ts`): procedures
+ *   an agent can load, such as assessing role fit against the record.
+ * - **Apps** (`io.modelcontextprotocol/ui`, see `apps/projects.ts`):
+ *   `list_projects` links an interactive view that a host renders beside the
+ *   text result. The text is still the answer; the view is built from
+ *   `structuredContent` carrying the same rows.
  */
 
 const SERVER_INFO = {
@@ -53,6 +73,11 @@ const TOOLS_LIST_TTL_MS = 5 * 60 * 1000;
 // it, and nothing here ever publishes to one. The SDK allows 1024 at once.
 const MAX_SUBSCRIPTIONS = 16;
 
+const SITE_ORIGIN = resumeData.website.replace(/\/$/, '');
+
+/** Tools whose result a host can render as an MCP App, and the view each links. */
+const APP_VIEWS: Record<string, string> = { list_projects: PROJECTS_VIEW_URI };
+
 export const MCP_CORS_HEADERS: Record<string, string> = {
   // Public read-only data, and MCP clients arrive from every origin there is —
   // including browser-based ones, which cannot reach this without it. This is
@@ -68,49 +93,109 @@ export const MCP_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Max-Age': '86400',
 };
 
+/**
+ * Runs a tool through `callTool` and shapes the result for MCP. The cause of an
+ * unexpected failure goes to the log with an id; the caller gets the id and
+ * nothing that names a binding.
+ *
+ * Caught here and not left to the SDK, which turns whatever a tool throws into
+ * tool content carrying `error.message` verbatim.
+ */
+async function runTool(name: string, args: unknown, env: Env) {
+  try {
+    const { text, isError } = await callTool(name, args, { env });
+    return { content: [{ type: 'text' as const, text }], isError };
+  } catch (error) {
+    // callTool throws only for the unexpected; anything a caller could act on
+    // already came back as `isError` text.
+    const requestId = crypto.randomUUID();
+    console.error(`[mcp] ${name} failed (request id ${requestId}):`, error);
+    return {
+      content: [{ type: 'text' as const, text: `Internal error (request id ${requestId}).` }],
+      isError: true,
+    };
+  }
+}
+
 function buildServer(env: Env): McpServer {
   const server = new McpServer(SERVER_INFO, {
-    // Said explicitly, because the SDK advertises `listChanged: true` when it
-    // is left unset. The list cannot change — see TOOLS_LIST_TTL_MS — and a
-    // client told otherwise holds a subscription stream open waiting for a
-    // notification that never comes.
-    capabilities: { tools: { listChanged: false } },
+    capabilities: {
+      // Said explicitly, because the SDK advertises `listChanged: true` when it
+      // is left unset. The list cannot change — see TOOLS_LIST_TTL_MS — and a
+      // client told otherwise holds a subscription stream open waiting for a
+      // notification that never comes.
+      tools: { listChanged: false },
+      // Same reasoning: the view and the skills ship with the Worker.
+      resources: { listChanged: false },
+      extensions: { [APPS_EXTENSION_ID]: {} },
+    },
     instructions: INSTRUCTIONS,
     cacheHints: { 'tools/list': { ttlMs: TOOLS_LIST_TTL_MS, cacheScope: 'public' } },
   });
 
   for (const tool of toolDefinitions()) {
-    server.registerTool(
+    const config = {
+      description: tool.description,
+      inputSchema: tool.schema,
+      // True of every tool: each reads the record and none reaches past it.
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    };
+    const viewUri = APP_VIEWS[tool.name];
+
+    if (!viewUri) {
+      server.registerTool(tool.name, config, (args: unknown) => runTool(tool.name, args, env));
+      continue;
+    }
+
+    registerAppTool(
+      server,
       tool.name,
-      {
-        description: tool.description,
-        inputSchema: tool.schema,
-        // True of every tool: each reads the record and none reaches past it.
-        annotations: { readOnlyHint: true, openWorldHint: false },
-      },
+      { ...config, _meta: { ui: { resourceUri: viewUri } } },
       async (args: unknown) => {
-        try {
-          const { text, isError } = await callTool(tool.name, args, { env });
-          return { content: [{ type: 'text' as const, text }], isError };
-        } catch (error) {
-          // callTool throws only for the unexpected; anything a caller could
-          // act on already came back as `isError` text. Same discipline as
-          // every other handler here: the cause goes to the log with an id,
-          // and the caller gets the id and nothing that names a binding.
-          //
-          // Caught here and not left to the SDK, which turns whatever a tool
-          // throws into tool content carrying `error.message` verbatim.
-          const requestId = crypto.randomUUID();
-          console.error(`[mcp] ${tool.name} failed (request id ${requestId}):`, error);
-          return {
-            content: [{ type: 'text' as const, text: `Internal error (request id ${requestId}).` }],
-            isError: true,
-          };
-        }
+        const result = await runTool(tool.name, args, env);
+        const data = result.isError ? null : projectsViewData(args, SITE_ORIGIN);
+        return data ? { ...result, structuredContent: data } : result;
       }
     );
   }
 
+  registerAppResource(
+    server,
+    'Projects view',
+    PROJECTS_VIEW_URI,
+    {
+      description: "An interactive list of Blake Bauman's projects, filterable by maturity.",
+      mimeType: RESOURCE_MIME_TYPE,
+    },
+    async () => ({
+      contents: [
+        {
+          uri: PROJECTS_VIEW_URI,
+          mimeType: RESOURCE_MIME_TYPE,
+          text: projectsViewHtml,
+          // An empty CSP is the deny-all default: the view makes no network
+          // request of its own, and links leave through the host's openLink.
+          _meta: { ui: { csp: {}, prefersBorder: true } },
+        },
+      ],
+    })
+  );
+
+  return server;
+}
+
+/**
+ * A server with the skills attached. A catalog that fails to build costs the
+ * skills, not the endpoint: the tools are the record, and they still answer.
+ * (`strict` makes that failure loud in the tests, before it can ship.)
+ */
+async function buildServerWithSkills(env: Env): Promise<McpServer> {
+  const server = buildServer(env);
+  try {
+    (await skillCatalog()).attach(server);
+  } catch (error) {
+    console.error('[mcp] skill catalog failed to build; serving without skills:', error);
+  }
   return server;
 }
 
@@ -123,7 +208,7 @@ const handlers = new WeakMap<Env, McpHttpHandler>();
 function handlerFor(env: Env): McpHttpHandler {
   let handler = handlers.get(env);
   if (!handler) {
-    handler = createMcpHandler(() => buildServer(env), {
+    handler = createMcpHandler(() => buildServerWithSkills(env), {
       maxRequestBodySize: MAX_REQUEST_BODY_BYTES,
       maxSubscriptions: MAX_SUBSCRIPTIONS,
       // Mostly requests the SDK refused — a malformed body, a revision it does
