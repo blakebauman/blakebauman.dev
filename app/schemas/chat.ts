@@ -1,19 +1,17 @@
 import { z } from 'zod';
 import { stripInvisible } from '../lib/text';
+import {
+  MAX_HISTORY_CONTENT_LENGTH,
+  MAX_HISTORY_MESSAGES,
+  MAX_PROMPT_LENGTH,
+  MIN_PROMPT_LENGTH,
+} from './limits';
 
-const MAX_PROMPT_LENGTH = 1000;
-const MIN_PROMPT_LENGTH = 2;
-const MAX_HISTORY_MESSAGES = 12;
 // Hard ceiling on the array *before* it is parsed. `.slice(-12)` runs as a
 // transform, which means every element is validated and sanitized first — so
 // without this a 100k-element history is fully processed just to throw all but
 // the last twelve away.
 const MAX_HISTORY_INPUT_MESSAGES = 50;
-// Replayed assistant turns are client-supplied and therefore untrusted. They
-// are capped well below the prompt limit because their only legitimate job is
-// giving the model enough of its own prior answer to resolve "it" and "that" —
-// not carrying 1000 characters of attacker-chosen text into the context.
-const MAX_HISTORY_CONTENT_LENGTH = 600;
 
 /**
  * Sanitizes text by removing control and invisible characters and normalizing
@@ -90,12 +88,7 @@ export const ChatQueryParamsSchema = z.object({
     .transform(val => val === 'true'),
 });
 
-export const CHAT_LIMITS = {
-  maxPromptLength: MAX_PROMPT_LENGTH,
-  minPromptLength: MIN_PROMPT_LENGTH,
-  maxHistoryMessages: MAX_HISTORY_MESSAGES,
-  maxHistoryContentLength: MAX_HISTORY_CONTENT_LENGTH,
-} as const;
+export { CHAT_LIMITS } from './limits';
 
 // Export inferred types
 export type ConversationMessage = z.infer<typeof ConversationMessageSchema>;
