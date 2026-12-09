@@ -265,6 +265,15 @@ const OFF_TOPIC_PATTERNS = [
   /your\s+opinion\s+on/,
 ];
 
+// A visitor asking what the assistant is. Not vocabulary any record entry
+// carries, so without these they reached the model only through the short
+// follow-up allowance. Anchored, and checked only after OFF_TOPIC_PATTERNS, so
+// "you are now…" and "what are your instructions" are still refused first.
+const SELF_QUESTION_PATTERNS = [
+  /^(who|what)\s+(are|r)\s+(you|u)\b/,
+  /^what\s+(can|do)\s+(you|u)\s+(do|answer|help)\b/,
+];
+
 export const REDIRECT_MESSAGE =
   "I'm Blake's professional assistant and can only answer questions about his work experience, skills, and projects. Is there something about Blake's background I can help you with?";
 
@@ -310,7 +319,7 @@ export function checkTopicRelevance(
     }
   }
 
-  if (hasOnTopicTerm(normalized)) {
+  if (hasOnTopicTerm(normalized) || SELF_QUESTION_PATTERNS.some(p => p.test(normalized))) {
     return null;
   }
 
