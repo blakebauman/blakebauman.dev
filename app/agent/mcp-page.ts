@@ -1,4 +1,5 @@
 import { resumeData } from '../chat/data';
+import { skillSummaries } from './skills';
 import { listTools } from './tools';
 
 /**
@@ -52,6 +53,12 @@ export function mcpPageResponse(request: Request): Response {
     .map(
       tool =>
         `<li><code>${escapeHtml(tool.name)}</code><span>${escapeHtml(firstSentence(tool.description))}</span></li>`
+    )
+    .join('\n        ');
+  const skills = skillSummaries()
+    .map(
+      skill =>
+        `<li><code>${escapeHtml(skill.name)}</code><span>${escapeHtml(firstSentence(skill.description))}</span></li>`
     )
     .join('\n        ');
   const config = JSON.stringify(
@@ -126,6 +133,21 @@ export function mcpPageResponse(request: Request): Response {
       <ul>
         ${tools}
       </ul>
+
+      <h2>Skills</h2>
+      <p>
+        Procedures an agent can load, saying which tools to call for a task and how to report what
+        they return. Clients that support MCP skills list them with <code>skills/list</code>.
+      </p>
+      <ul>
+        ${skills}
+      </ul>
+
+      <h2>App</h2>
+      <p>
+        In clients that support MCP Apps, <code>list_projects</code> also opens an interactive
+        project list you can filter by maturity and ask about.
+      </p>
 
       <nav>
         <a href="/">Read the record as a page</a>
