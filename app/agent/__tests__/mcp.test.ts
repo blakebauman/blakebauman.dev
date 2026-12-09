@@ -292,7 +292,7 @@ describe('transport', () => {
   });
 
   it('reports an unknown method', async () => {
-    const { body } = await legacy(8, 'resources/list');
+    const { body } = await legacy(8, 'prompts/list');
     expect(body?.error?.code).toBe(-32601);
   });
 

@@ -1,3 +1,4 @@
+import { skillSummaries } from '../agent/skills';
 import { listTools } from '../agent/tools';
 import { resumeData } from '../chat/data';
 import { CASE_STUDIES } from '../content/case-studies';
@@ -18,14 +19,19 @@ import { identitySentence, SITE_URL as ORIGIN } from '../lib/seo';
  * first sentence of a source more than any other, and the job of that
  * sentence is to say which Blake Bauman this is.
  *
- * Generated from resume.json, CASE_STUDIES and the tool registry rather than
- * written out, so it cannot describe a set of tools the server does not have.
+ * Generated from resume.json, CASE_STUDIES, the tool registry and the skill
+ * files rather than written out, so it cannot describe a tool or a skill the
+ * server does not have.
  */
 export function loader() {
   const tools = listTools()
     // First sentence only. This is an index, and a caller that wants the full
     // contract gets it from tools/list, which is authoritative.
     .map(tool => `- \`${tool.name}\` — ${tool.description.split('. ')[0]}.`)
+    .join('\n');
+
+  const skills = skillSummaries()
+    .map(skill => `- \`${skill.uri}\` — ${skill.description.split('. ')[0]}.`)
     .join('\n');
 
   const projects = resumeData.projects
@@ -63,6 +69,15 @@ Tools:
 ${tools}
 
 Call \`initialize\`, then \`tools/list\` for the full JSON Schema of each.
+
+Skills (the MCP Skills extension, \`io.modelcontextprotocol/skills\`): procedures
+an agent can load that say which tools to call for a task and how to report
+what they return. List them with \`skills/list\`; read each with \`resources/read\`.
+
+${skills}
+
+\`list_projects\` also links an MCP App (\`io.modelcontextprotocol/ui\`): hosts that
+support it render an interactive, filterable project list beside the result.
 
 ## Case studies
 
