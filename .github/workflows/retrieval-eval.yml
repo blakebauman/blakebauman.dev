@@ -124,7 +124,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          set -uo pipefail
+          # +e, not just "no -e": GitHub runs `shell: bash` as `bash -e`, so
+          # without it the step dies on the script's own exit code before the
+          # status below is read — and exit 2, ordinary drift, failed nightly.
+          set +e -uo pipefail
           pnpm run sync:github -- --check | tee sync-output.txt
           status=${PIPESTATUS[0]}
 
