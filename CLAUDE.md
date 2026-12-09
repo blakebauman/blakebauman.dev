@@ -234,6 +234,16 @@ answering call carries no `tools`: the loop is over, and a model that could
 still emit a tool call there would stream a JSON blob at the reader with nothing
 left to run it.
 
+- **The answer is not generated from the loop's transcript.** Withholding
+  `tools` stops a real call, not an imitation of one: `run.messages` replays
+  each call as an assistant turn of JSON and each result as a fenced `tool`
+  turn, and a model continuing it copies that shape. Production logged both —
+  a visitor answered with `{"name":"list_projects",…}`, and another with
+  get_profile's output verbatim, fence included — at about one run in eight
+  when replayed live. `buildAnswerMessages` answers instead through the
+  retrieval prompt, with the gathered results as its `<context>`, so the loop
+  and its fallback share one answering prompt.
+
 - **Retrieval is the fallback, and it stays that way.** `tryAgentLoop` returns
   null rather than throwing, and `/api/chat` falls through to
   `searchResumeContext` + `buildChatMessages`. A loop that broke must not cost

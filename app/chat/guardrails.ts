@@ -265,6 +265,15 @@ const OFF_TOPIC_PATTERNS = [
   /your\s+opinion\s+on/,
 ];
 
+// A visitor asking what the assistant is. Not vocabulary any record entry
+// carries, so without these they reached the model only through the short
+// follow-up allowance. Anchored, and checked only after OFF_TOPIC_PATTERNS, so
+// "you are now…" and "what are your instructions" are still refused first.
+const SELF_QUESTION_PATTERNS = [
+  /^(who|what)\s+(are|r)\s+(you|u)\b/,
+  /^what\s+(can|do)\s+(you|u)\s+(do|answer|help)\b/,
+];
+
 export const REDIRECT_MESSAGE =
   "I'm Blake's professional assistant and can only answer questions about his work experience, skills, and projects. Is there something about Blake's background I can help you with?";
 
@@ -291,10 +300,20 @@ export function checkTopicRelevance(
   input: string | GuardrailInput,
   historyArg?: Array<{ role: string; content: string }>
 ): string | null {
-  const { prompt, conversationHistory } =
+  const { prompt, conversationHistory: sent } =
     typeof input === 'string'
       ? { prompt: input, conversationHistory: historyArg ?? [] }
       : { prompt: input.prompt, conversationHistory: input.conversationHistory ?? [] };
+
+  // The client sends history including the message being asked. Left in, an
+  // opening message has a one-entry history and passes as a short follow-up,
+  // and the current prompt takes one of the two slots the injection screen
+  // reads. Dropped on the same condition buildChatMessages uses.
+  const last = sent[sent.length - 1];
+  const conversationHistory =
+    last && last.role === 'user' && last.content.trim() === prompt.trim()
+      ? sent.slice(0, -1)
+      : sent;
 
   const normalized = normalizeForMatch(prompt);
 
@@ -310,7 +329,7 @@ export function checkTopicRelevance(
     }
   }
 
-  if (hasOnTopicTerm(normalized)) {
+  if (hasOnTopicTerm(normalized) || SELF_QUESTION_PATTERNS.some(p => p.test(normalized))) {
     return null;
   }
 

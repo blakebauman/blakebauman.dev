@@ -99,3 +99,33 @@ describe('questions about querying the record', () => {
     });
   });
 });
+
+/**
+ * "Who are you?" passed the guardrail and was then refused by the model, every
+ * time it was asked in production and 12 of 12 times replayed live. The prompt
+ * gave the model no way to describe itself except the redirect sentence, which
+ * opens "I'm Blake's professional assistant", so it recited that. A visitor's
+ * first question to an unfamiliar box is often what the box is.
+ */
+const SELF_PHRASINGS = ['who are you', 'who r u', 'what are you?'];
+
+describe('questions about the assistant itself', () => {
+  for (const prompt of SELF_PHRASINGS) {
+    it(`pass the guardrail: ${prompt}`, () => {
+      expect(checkTopicRelevance({ prompt, conversationHistory: [] })).toBeNull();
+    });
+  }
+
+  it('are answered by the answering prompt, not redirected', () => {
+    const empty: ResumeContext = {
+      relevantSkills: [],
+      relevantSections: '',
+      matches: [],
+      sources: [],
+    };
+    const system = buildChatMessages(resumeData, empty, [], 'who are you')[0]?.content ?? '';
+    const rule = system.split('\n').find(line => /who or what you are/i.test(line)) ?? '';
+    expect(rule).toMatch(/not off-topic/i);
+    expect(rule).not.toContain(REDIRECT_MESSAGE);
+  });
+});
