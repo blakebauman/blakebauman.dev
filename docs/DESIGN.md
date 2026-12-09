@@ -1,15 +1,15 @@
 ---
 name: blakebauman.com
-description: A near-white sheet and a navy artifact, set in Inter Tight with a mono metadata voice, where three state colours fill and never set type.
+description: A grey-white sheet and a near-black artifact, monotone, set in Inter Tight with a mono metadata voice, where three state colours fill and never set type.
 colors:
-  sheet: "#fdfffc"
-  artifact: "#011627"
-  live: "#2ec4b6"
-  preview: "#ff9f1c"
-  rollback: "#e71d36"
-  well: "#f3f6f3"
-  well-on-artifact: "#000c17"
-  well-on-live: "color-mix(in srgb, #011627 8%, #2ec4b6)"
+  sheet: "#f8f9fa"
+  artifact: "#212529"
+  live: "#ced4da"
+  preview: "#adb5bd"
+  rollback: "#6c757d"
+  well: "#edeef0"
+  well-on-artifact: "#181b1e"
+  well-on-live: "color-mix(in srgb, #212529 8%, #ced4da)"
   ink-2: "color-mix(in srgb, var(--ink) 72%, transparent)"
   ink-3: "color-mix(in srgb, var(--ink) 55%, transparent)"
   hair: "color-mix(in srgb, var(--ink) 18%, transparent)"
@@ -228,9 +228,9 @@ components:
 
 **Creative North Star: "The Sheet and the Artifact"**
 
-The page is a near-white sheet with deep navy type on it, and it shares its look with the owner's other site, Fold. There are five colours. Two of them, sheet and artifact, are the only colours type is ever set in. The other three are state colours (live, preview, rollback) that fill a chip, a band or a block and say what state the thing is in. One sans, Inter Tight, carries display, UI and body; JetBrains Mono carries code and every piece of metadata. There is no shadow, no gradient surface and no rounded corner.
+The page is a grey-white sheet with near-black type on it, and it is monotone: every colour is a step on one grey ramp. Fold's palette (navy, teal, orange, red) was tried and set aside; its values are kept in a comment in app.css. There are five colours. Two of them, sheet and artifact, are the only colours type is ever set in. The other three are state greys (live, preview, rollback) that fill a chip, a band or a block and say what state the thing is in. One sans, Inter Tight, carries display, UI and body; JetBrains Mono carries code and every piece of metadata. There is no shadow, no gradient surface and no rounded corner.
 
-A section can sit on a flat colour of its own. The Ask section and the footer sit on the artifact colour with sheet type; the Colophon sits on the live colour with artifact type. A band is made by re-declaring two tokens, `--ground` and `--ink`, on a scope class. Every other colour token is derived from those two, so a band needs no component rules of its own.
+A section can sit on a flat colour of its own. The Ask section and the footer sit on the artifact colour with sheet type; the Contact section sits on the live colour with artifact type. A band is made by re-declaring two tokens, `--ground` and `--ink`, on a scope class. Every other colour token is derived from those two, so a band needs no component rules of its own.
 
 The page is fluid. `--shell` is `100%` and the gutter (`clamp(20px, 4vw, 96px)`) is the margin, so the edge of the viewport is the edge of the sheet. Fluid has one cost: a row composed on twelve columns across a very wide screen puts its name at one edge and its action at the other with nothing trackable between. `--row-max` (1240px, the content width at 1440) pays it. The page is fluid and the rows on it are capped.
 
@@ -241,7 +241,7 @@ The grid overlay (`app/components/grid.tsx`) draws that box on demand and its st
 Two layout rules follow. A full-width hairline (section rules, the top bar, the footer) is a page rule and stays full-bleed; anything set in type sits in the columns. And a block that is a `.bb-wrap` as well as a grid (the masthead, the top bar) carries the gutter inside its own box, so its cap is `--row-max` plus two gutters and its start margin is released.
 
 **Key Characteristics:**
-- Near-white ground (`--sheet`), deep navy ink (`--artifact`), light scheme only.
+- Grey-white ground (`--sheet`), near-black ink (`--artifact`), light scheme only. No hue anywhere.
 - Three state colours that fill and mean their state; type is never set in them.
 - Flat colour bands made by re-declaring `--ground` and `--ink` on a scope.
 - One sans in three weights (400 reads, 500 heads and acts, 600 for `<strong>`) and a mono metadata voice at 13px, never uppercase.
@@ -255,13 +255,13 @@ Five colours: a ground, an ink, and three states. Everything else in the stylesh
 
 ### Primary
 - **Sheet** (`--sheet`): The page ground, and the ink on an artifact band.
-- **Artifact** (`--artifact`): The ink on the sheet and on the live band, and the ground of the Ask section, the footer, code blocks and the expanded chat. It is also the signal: `--signal` is `var(--ink)`, so links, focus rings, the current nav item, the masthead rule, the primary button, the pressed grid toggle and `::selection` are all the ink itself.
+- **Artifact** (`--artifact`): The ink on the sheet and on the live band, and the ground of the Ask section, the footer, code blocks and the expanded chat. It is also the signal: `--signal` is `var(--ink)`, so links, focus rings, the masthead rule, the primary button and `::selection` are all the ink itself.
 
 ### Secondary
 The state colours. Each fills; none sets type.
-- **Live** (`--live`): Production maturity chips, the "Current" role chip, the Colophon band, the square marker beside the index's name in the chat and in the expanded chat title, and emphasised nodes in case-study diagrams.
+- **Live** (`--live`): Production maturity chips (on the home page and in each case-study hero), the "Current" role chip, the Contact band, the square marker beside the index's name in the chat and in the expanded chat title, and emphasised nodes in case-study diagrams.
 - **Preview** (`--preview`): Prototype maturity chips.
-- **Rollback** (`--rollback`): The chat error block (a 1px border, and a 16% tint over the ground behind ink text) and the grid overlay's columns (12% fill, 80% edges).
+- **Rollback** (`--rollback`): The chat error block (a 1px border, and a 16% tint over the ground behind ink text). Nothing else: the grid overlay is structure, not a failure, so it is drawn in the artifact ink.
 
 ### Neutral
 All of these are derived from `--ground` and `--ink` and are re-declared on every scope.
@@ -272,7 +272,7 @@ All of these are derived from `--ground` and `--ink` and are re-declared on ever
 - **Dot** (`--dot`, ink at 12%; `--dot-gap` 22px): The dot grid. It runs under the whole page (`body`), and each band (`.bb-on-artifact`, `.bb-on-live`) repaints it in its own ink, as do the chat frame and the expanded chat. Figures and code blocks sit on their own ground and carry no dots. On the live band `--ink-2` steps up from 72% to 84% so muted text clears a dot as well as the band colour (computed, not measured).
 
 ### Scopes
-`.bb-on-artifact` (the Ask section, the footer) and `.bb-on-live` (the Colophon) are bands: they set `--ground`, `--ink` and `--well`, then paint `background: var(--ground)` and `color: var(--ink)`. `.bb-code` and `.bb-chat-modal` take the artifact values the same way without being sections. A band drops its own top hairline and the next section's.
+`.bb-on-artifact` (the Ask section, the footer) and `.bb-on-live` (the Contact section) are bands: they set `--ground`, `--ink` and `--well`, then paint `background: var(--ground)` and `color: var(--ink)`. `.bb-code` and `.bb-chat-modal` take the artifact values the same way without being sections. A band drops its own top hairline and the next section's.
 
 ### Contrast
 Measured against the rendered DOM by automated audit, resting state only: 115 text elements on `/` with a minimum of 4.78:1, and 83 on `/work/felix` with a minimum of 7.40:1. None is below WCAG AA.
@@ -291,7 +291,7 @@ Artifact type on a preview fill computes to 8.9:1. A live code keyword on the ar
 ### Named Rules
 **The Sheet or Artifact Rule.** Type is set in the sheet colour or the artifact colour, at full strength or at the two muted opacities, and in nothing else. State colours fill. The one deliberate exception is a code keyword (`.c-key`), which sets in `--live` on the artifact-scope code block.
 
-**The State Means State Rule.** Live, preview and rollback say what state a thing is in: production work and the current role are live, a prototype is preview, a failure is rollback. A maturity value that is not a state of release (a reference, an archive) stays outlined. Do not reach for a state colour as decoration, and do not ask one to carry the signal; the signal is the ink.
+**The State Means State Rule.** Live, preview and rollback say what state a thing is in: production work and the current role are live, a prototype is preview, a failure is rollback. Live also marks the Contact band, which is the way to reach him now. A maturity value that is not a state of release (a reference, an archive) stays outlined. Do not reach for a state colour as decoration, and do not ask one to carry the signal; the signal is the ink.
 
 **The Declared Per Scope Rule.** A custom property that references another is resolved where it is declared and inherits as a finished value. So every derived token (`--ink-2`, `--ink-3`, `--hair`, `--hair-strong`, `--dot`, `--signal`, `--fill`, `--fill-lift`, `--chip`) is declared in one rule whose selector lists `:root` and every scope root. A new scope that re-declares `--ground` or `--ink` must be added to that selector, or it keeps the page's muted ink on its own ground and the build stays green.
 
@@ -320,7 +320,7 @@ Every size is a rem token, so a reader's browser font size reaches the whole ram
 - **Headline** (500, `--fs-head`, up to 64px, 0.94, `-0.03em`): Section heads and the masthead statement.
 - **Sub** (500, `--fs-sub`, up to 40px, 1.05, `-0.02em`): Case-study section heads. The pull line takes the same size in italic at 1.2.
 - **Title** (500, 26px, 1.1, `-0.015em`): Role names in the record.
-- **Lede** (400, 20 to 24px, 1.35): The masthead subhead, the case-study one-liner, the Position opener and the Colophon.
+- **Lede** (400, 20 to 24px, 1.35): The masthead subhead, the case-study one-liner, the Position opener and the Contact copy.
 - **Body** (400, 18 to 20px, 1.5, `--measure` 58ch): Running prose. **Body small** (16px) carries descriptors, role descriptions, list rows and chat answers.
 - **UI** (14px, `0.01em` at 400 for values, captions and back links; `0.02em` at 500 for nav items, contact links and row actions).
 - **Button** (500, 17px, `0.02em`, sentence case).
@@ -349,7 +349,7 @@ The one blur in the build is functional: the sticky top bar is a 92% ground wash
 
 **The Contained Content Rule.** A container that holds its own content (the conversation, a diagram, a code block) sits on `--well` inside a 1px `--ink-3` stroke. The well is whatever one step off the current ground is, so the same rule works on the sheet and on a band.
 
-**The Motion Budget Rule.** Motion is state transition only: `--t-fast` 120ms and `--t-mid` 220ms on `cubic-bezier(0.22, 1, 0.36, 1)`. No scroll choreography, no entrance animation, and nothing that gates content on an animation finishing. One exception is tied to scroll: over the sky the top bar goes from clear to its wash across the first 160px (see Dither). `prefers-reduced-motion` reduces every duration to 0.01ms and removes every delay, including the overlay's 12ms per-column stagger.
+**The Motion Budget Rule.** Motion is state transition only: `--t-fast` 120ms and `--t-mid` 220ms on `cubic-bezier(0.16, 1, 0.3, 1)`. No scroll choreography, no entrance animation, and nothing that gates content on an animation finishing. One exception is tied to scroll: over the sky the top bar goes from clear to its wash across the first 160px (see Dither). `prefers-reduced-motion` reduces every duration to 0.01ms and removes every delay, including the overlay's 12ms per-column stagger.
 
 ## Components
 
@@ -368,7 +368,7 @@ Ink, with a 1px `--hair-strong` underline offset `0.18em`. Hover thickens the un
 ### Chips
 - **Status (`.status`):** Mono 13px, `--ink-2` on an `--ink-3` stroke, `5px 9px`. `.status.active` (the "Current" role) is a live fill with artifact text.
 - **Maturity (`.bb-lead .mat`):** Mono 13px, `--ink-2` on an `--ink-3` stroke, `4px 8px`. `data-state="production"` is a live fill and `data-state="prototype"` a preview fill, both with artifact text. Other values stay outlined.
-- **Source chip (`.bb-chat-source`):** Mono 13px, `--ink-2`, `--ink-3` stroke, `3px 7px`.
+- **Source chip (`.bb-chat-source`):** Mono 13px, `--ink-2`, `--ink-3` stroke, `3px 7px`. A source with a page of its own is a link (`app/components/source-href.ts`): a case-study project to its case study, any other project to its repository or site, a role or the award to the roles section. Hover lifts text and stroke to ink. A source with no page stays a span.
 - **Suggested prompt (`.bb-chat-prompt`):** Sans 14px, `--ink-2` on an `--ink-3` stroke, `8px 11px`; hover takes text and border to ink.
 
 ### Cards / Containers
@@ -389,7 +389,7 @@ Ink, with a 1px `--hair-strong` underline offset `0.18em`. Hover thickens the un
 - **Mobile:** Below 720px the nav takes a row of its own under the name and the toggle, spaced edge to edge. `--top-h` carries the bar's height (54px, 86px on a phone) to every scroll margin. Nav links carry a 24px minimum pointer target (WCAG 2.2 2.5.8).
 
 ### Grid Overlay and Toggle (signature)
-Twelve full-height columns in the rollback colour, 12% fill with 80% edges, fixed over the page and staggered in at 12ms per column. The toggle is a mono 13px chip on an `--ink-3` stroke carrying a four-bar mark of the thing it turns on. It sets `aria-pressed`, inverts to an ink fill when on, persists in `localStorage`, and is restored before first paint. The overlay is hidden in print.
+Twelve full-height columns in the artifact ink, 6% fill with 40% edges, fixed over the page and staggered in at 12ms per column. The toggle is an icon-only control in the top bar (labelled "Column grid" for assistive tech) on a box of the ground, carrying a four-bar mark of the thing it turns on. It sets `aria-pressed`, inverts to an ink fill when on, persists in `localStorage`, and is restored before first paint. The overlay is hidden in print.
 
 ### Masthead
 The name at the display stop spans all twelve columns. Directly beneath it sits a 3px ink rule spanning the same twelve; it is a child of the masthead grid, never nested in a column, and the name's bottom margin holds it 0.16em under the baseline with a 10px floor. Then the statement at the headline stop, capped at 17em, with the page's one italic phrase held on one line.
@@ -407,7 +407,7 @@ Every composed region sits on the twelve columns, capped at `--row-max`.
 - **Section head:** Flex at every width: heading, a `flex: 1` hairline that runs from the last letter to the stamp, then the mono stamp. It is capped at `--row-max` so both ends land on the grid.
 - **Position:** Prose in columns 1 to 6, the layer stack in 9 to 12, bottom-aligned. The first paragraph sets at lede scale. The layer stack borrows the masthead meta's shape, with each project's maturity as plain mono text beside it.
 - **Ask:** The aside in 1 to 4, the chat frame in 5 to 12.
-- **Colophon:** Copy in 1 to 5, actions in 9 to 12.
+- **Contact:** Copy in 1 to 5, actions in 9 to 12.
 - **Work index:** The remaining projects as one wrapping line of 16px links in `--ink-2`, capped at `--row-max`.
 - **Footer:** Three mono stamps in a row capped at `--row-max`, the last pushed to the right edge from 640px.
 
@@ -416,7 +416,7 @@ Back link, display-long title, a one-line summary at lede scale capped at 48ch, 
 
 From 900px prose takes `--measure-cols` (six columns, about 68 characters at 20px) and lists take `--measure-cols-s` (five columns, for the 16px band), so both end on a line the overlay draws. Below 900px both fall back to `--measure`. Lists are hairline-separated rows, not bullets, and their `<strong>` terms set at `--wt-strong`.
 
-Figures are hand-authored inline SVG inside a well-ground scroller with a `min-width: 660px` floor, so on a phone a diagram scrolls instead of scaling into illegibility. The diagram primitive `Box` defaults its fill to `var(--well)` and its stroke to `var(--ink-3)`, so an ordinary node sits flush with the figure ground and reads by its stroke; an emphasised node takes `--fill`, which the figure scope points at the live colour, with an ink label. Captions set at 14px in `--ink-2`, capped at 62ch.
+Figures are hand-authored inline SVG inside a well-ground scroller with a `min-width: 880px` floor, the width every diagram is drawn at, so a diagram never scales down: on a phone it scrolls at 1:1. At the old 660px floor its 12-unit labels set at about 9px. The diagram primitive `Box` defaults its fill to `var(--well)` and its stroke to `var(--ink-3)`, so an ordinary node sits flush with the figure ground and reads by its stroke; an emphasised node takes `--fill`, which the figure scope points at the live colour, with an ink label. Captions set at 14px in `--ink-2`, capped at 62ch.
 
 A code block is a scope of its own: artifact values, the artifact well as ground, sheet type, an `--ink-3` stroke. Its header is a `--fill` strip carrying the path in 13px mono on the left and a mono tag on the right. Keywords set in `--live`, comments in `--ink-2`, strings in ink.
 
@@ -425,14 +425,14 @@ The Ask section is an artifact band. The frame (`.bb-chat-frame`) sits on the ar
 
 Expanding opens a native modal `<dialog>` (`.bb-chat-modal`), so the browser owns focus containment, Escape and the inert page behind it. The dialog is its own scope with the artifact values. The sheet inside it keeps the same well and the same dot grid and changes only the size of the surface: `100%` by `100dvh`, not a centred card. Its head and body share one inline inset, `max(var(--gutter), (100% - var(--row-max)) / 2)`, so the conversation column is capped at the same 1240px as the page's rows. The body does not scroll; the transcript inside it does, so the input row stays on screen.
 
-Turns are separated by `--hair` and led by a 13px mono speaker line with a 7px square marker (`--ink-2` for the visitor, `--live` for the index) and a mono timestamp pushed to the right. Tool steps, the sources label and source chips share that mono register. The error block is the rollback treatment described under Colors, with a smaller ghost pair inside it (`min-height: 40px`). The streaming cursor is an 8px ink block.
+Turns are separated by `--hair` and led by a 13px mono speaker line with a 7px square marker (`--ink-2` for the visitor, `--live` for the index, whose speaker line reads "The index") and a mono timestamp pushed to the right. The seeded greeting carries no timestamp: it was never sent. Tool steps, the sources label and source chips share that mono register. The error block is the rollback treatment described under Colors, with a smaller ghost pair inside it (`min-height: 40px`), Retry and Edit question, and a text link beside them, "Email it instead", whose mailto carries the failed question. While an answer streams, the Ask button becomes Stop. Once there is a conversation, a Clear control sits beside Expand. A `?ask=` parameter (a case study's "Ask about felix") fills the input without sending it. The streaming cursor is an 8px ink block.
 
 Markdown inside an answer is styled in the stylesheet, never inline in the component, so a renamed token breaks visibly in one place.
 
 ### Dither
 One ink printed as 3px square dots on a 12px tile, in the element's text colour (`--dither-cell`, `--dither-tile`, `--dither-dot`). `.dither-2`, `.dither-4`, `.dither-8` and `.dither-12` name how many of a tile's sixteen cells are inked. It is illustration and never sits behind running text. Two uses ship:
 
-- **Sky (`.bb-sky`, `app/components/sky.tsx`):** a dithered desert scene behind the top of the home page and of each case study, one of fourteen in `public/scenes/` (1200×600, greyscale). Each load of the site starts one scene on from the last, so refreshing walks through all fourteen in order (the place is kept in localStorage, so the server renders the band empty and the scene rises in once loaded). Nothing changes while the page is open: there is no timed rotation. The scene is drawn at 55% with `mix-blend-mode: multiply` and `image-rendering: pixelated`, and a mask runs it out into the sheet from 35% of its height. It is 340px tall, 480px from 900px up, and 300px on a case study (`.bb-sky.short`). The name and the first lines of the masthead sit over its faded lower half; the header labels sit over its full strength, which is why each has a box of the ground. On the artifact the scene is drawn once more, behind the footer (`.bb-sky.foot`): seven scenes further along, at 28% with `mix-blend-mode: screen`, rising in from the top, with the footer padded to give it room and its stamps in full ink. It is drawn at exactly two device pixels per source pixel, 2400px wide and growing only past that, because stretched to cover the one-pixel dither blurs into a grey photograph. It loads lazily. Each scene also exists at two finer grids for wide screens, 2400×1200 in `public/scenes/wide/` and 3840×1920 in `public/scenes/ultra/`. From 1600px both placements stop stretching and draw the finer file at one CSS pixel per cell, cropped to the band: the 2400 grid up to a 2400px screen, the 3840 grid past it, and that one at two pixels a cell beyond 3840px. A `<picture>` in `sky.tsx` switches the file at the same widths as the media queries. A scene in the Ask band was tried and removed as too much alongside the footer's. Over the sky the top bar is clear and takes its wash over the first 160px of scroll, through a scroll timeline; where that is unsupported the bar keeps its wash.
+- **Sky (`.bb-sky`, `app/components/sky.tsx`):** a dithered desert scene behind the top of the home page and of each case study, one of fourteen in `public/scenes/` (1200×600, greyscale). Each load of the site starts one scene on from the last, so refreshing walks through all fourteen in order (the place is kept in localStorage, so the server renders the band empty and the scene rises in once loaded). Nothing changes while the page is open: there is no timed rotation. At the top of a page (home and case studies) the scene is drawn live by Magic UI's Dither (`app/components/ui/dither.tsx`, WebGL): it samples the 2400px scene and sets 2px Bayer dots in two stops, ink where the scene is dark and clear where it is light, at 55%, with `speed={0}` so nothing moves. Without WebGL it falls back to the component's static dots. The footer keeps the file. The file is drawn at 55% with `mix-blend-mode: multiply` and `image-rendering: pixelated`, and a mask runs it out into the sheet from 35% of its height. It is 340px tall, 480px from 900px up, and 300px on a case study (`.bb-sky.short`). The name and the first lines of the masthead sit over its faded lower half; the header labels sit over its full strength, which is why each is a box of the ground. On the artifact the scene is drawn once more, behind the footer (`.bb-sky.foot`): seven scenes further along, at 28% with `mix-blend-mode: screen`, rising in from the top, with the footer padded to give it room and its stamps in full ink. It is drawn at exactly two device pixels per source pixel, 2400px wide and growing only past that, because stretched to cover the one-pixel dither blurs into a grey photograph. It loads lazily. Each scene also exists at two finer grids for wide screens, 2400×1200 in `public/scenes/wide/` and 3840×1920 in `public/scenes/ultra/`. From 1600px both placements stop stretching and draw the finer file at one CSS pixel per cell, cropped to the band: the 2400 grid up to a 2400px screen, the 3840 grid past it, and that one at two pixels a cell beyond 3840px. A `<picture>` in `sky.tsx` switches the file at the same widths as the media queries. A scene in the Ask band was tried and removed as too much alongside the footer's. Dither in the chat frame was tried too (a still `horizon` glow behind the input) and removed as too much. Over the sky the top bar is clear and takes its wash over the first 160px of scroll, through a scroll timeline; where that is unsupported the bar keeps its wash.
 - **Band edge (`::before` on each band and on the footer):** four rows of the band's own colour in dither (2, 4, 8, 12) above it, edge to edge, in the padding of whatever comes before. That padding grows by the rows' height, so the last line of text above keeps its distance from them.
 
 Neither prints, and the padding made for the sky is released in print.

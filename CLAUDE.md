@@ -144,8 +144,9 @@ index permanently — retrievable, stale, and invisible to every later populate.
 before changing anything visual, and treat its Named Rules as binding rather than
 advisory. The three that are load-bearing and easy to break by accident:
 
-- **Text is the sheet or the artifact, nothing else.** `--sheet` #FDFFFC is the
-  ground and `--artifact` #011627 the ink. The three state colours, `--live`,
+- **Text is the sheet or the artifact, nothing else.** `--sheet` #F8F9FA is the
+  ground and `--artifact` #212529 the ink; the palette is monotone, one grey
+  ramp. The three state greys, `--live`,
   `--preview` and `--rollback`, fill and mean their state: production work and
   the current role are live, prototypes are preview, a failure is rollback.
   They do not set type, with one exception (code keywords on a code block).
@@ -188,8 +189,9 @@ automatically.
 
 The diagrams are hand-authored inline SVG rather than a charting dependency, so
 they inherit the page's own CSS custom properties. Each carries `<title>` and
-`<desc>`, and each has `min-width: 660px` inside a scrolling container so it
-scrolls on a phone rather than scaling into illegibility. **A diagram is a claim:
+`<desc>`, and each has `min-width: 880px` (its viewBox width, so it never
+scales down) inside a scrolling container, so it scrolls on a phone rather than
+scaling into illegibility. **A diagram is a claim:
 verify arrow direction and component names against the source before shipping
 one.**
 
@@ -306,11 +308,12 @@ for MCP servers** — the `.well-known/oauth-protected-resource` endpoints in th
 spec are auth metadata for authenticated servers, and this one is deliberately
 unauthenticated. So discovery is three deliberate pointers:
 
-- **The colophon** (`copy.mcp` in resume.json) — the human path, and the only
-  one that actually gets a URL in front of the person who configures a client.
-  The endpoint renders there as the full URL in mono beside the MCP mark, a
-  value to paste into a client config, and links the endpoint. The footer
-  carries the same stamp (`app/components/mcp-stamp.tsx`) without the scheme.
+- **The page** — the human path, and the only one that actually gets a URL in
+  front of the person who configures a client. The masthead's "Agents" row
+  links it above the fold. The Contact section (`copy.mcp` in resume.json)
+  renders it as the full URL in mono beside the MCP mark, a value to paste into
+  a client config. The footer carries the same stamp
+  (`app/components/mcp-stamp.tsx`) without the scheme.
   `/mcp` answers JSON-RPC over POST, so a browser GET (one whose `Accept` names
   `text/html`) gets the page in `app/agent/mcp-page.ts` instead: what the
   address is, how to connect, and the tool list from the registry. Any other

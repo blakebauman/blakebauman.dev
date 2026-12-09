@@ -2,9 +2,11 @@ import type { ChangeEvent, KeyboardEvent, RefObject } from 'react';
 import { useEffect, useRef } from 'react';
 // Single source of truth. This list previously existed identically here and in
 // persona.ts, which is exactly the shape of duplication that drifts.
+import { resumeData } from '@/chat/data';
 import { DEFAULT_SUGGESTED_PROMPTS } from '@/lib/persona';
 import { CHAT_LIMITS } from '@/schemas';
 import { AssistantMessage } from './assistant-message';
+import { isExternal, sourceHref } from './source-href';
 import { TypingIndicator } from './typing-indicator';
 
 interface ContextSource {
@@ -56,8 +58,12 @@ export function describeSteps(steps: AgentStep[]): string {
       case 'list_projects':
         return 'listed the projects';
       case 'get_project':
+        if (!step.ok) return name ? `looked for a project called ${name}` : 'looked for a project';
         return name ? `looked up ${name}` : 'looked up a project';
       case 'list_experience':
+        // A filter that matched no employer read nothing, so it must not say it
+        // did: "read the Cloudflare role" named a role that does not exist.
+        if (!step.ok) return company ? `looked for a role at ${company}` : 'looked for a role';
         return company ? `read the ${company} role` : 'read the role history';
       case 'read_case_study':
         return slug ? `read the ${slug} case study` : 'read a case study';
@@ -74,6 +80,19 @@ export function describeSteps(steps: AgentStep[]): string {
   return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}`;
 }
 
+/** The speaker label for the assistant. It answers from the record and says
+ *  so; "Blake (the index)" sat over a message reading "I read Blake's record",
+ *  which left it unclear who was talking. */
+const ASSISTANT_NAME = 'The index';
+
+/** A failed question, handed to email instead: the index not answering should
+ *  not be where the conversation ends. */
+function mailtoFor(prompt: string | null | undefined): string {
+  const subject = encodeURIComponent('A question from your site');
+  const body = prompt ? `&body=${encodeURIComponent(prompt)}` : '';
+  return `mailto:${resumeData.email}?subject=${subject}${body}`;
+}
+
 function formatTimestamp(timestamp: number): string {
   const date = new Date(timestamp);
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -86,6 +105,7 @@ interface ChatbotUIProps {
   isLoading: boolean;
   error: string | null;
   canRetry?: boolean;
+  failedPrompt?: string | null;
   isExpanded: boolean;
   messagesEndRef: RefObject<HTMLDivElement | null>;
   messagesContainerRef: RefObject<HTMLDivElement | null>;
@@ -98,6 +118,8 @@ interface ChatbotUIProps {
   onSuggestedPrompt: (prompt: string) => void;
   onRetry?: () => void;
   onEditFailed?: () => void;
+  onStop?: () => void;
+  onClearConversation?: () => void;
   onToggleExpand: () => void;
 }
 
@@ -108,6 +130,7 @@ export default function ChatbotUI({
   isLoading,
   error,
   canRetry = false,
+  failedPrompt,
   isExpanded,
   messagesContainerRef,
   messagesContentRef,
@@ -119,6 +142,8 @@ export default function ChatbotUI({
   onSuggestedPrompt,
   onRetry,
   onEditFailed,
+  onStop,
+  onClearConversation,
   onToggleExpand,
 }: ChatbotUIProps) {
   const regionRef = useRef<HTMLDivElement>(null);
@@ -194,10 +219,9 @@ export default function ChatbotUI({
             <div
               key={msg.id}
               className={`bb-chat-msg ${isYou ? 'you' : 'blake'}${msg.failed ? ' failed' : ''}`}
-              style={{ marginBottom: 22 }}
             >
               <div className="who">
-                <span className="mark" aria-hidden="true" /> {isYou ? 'You' : 'Blake (the index)'}
+                <span className="mark" aria-hidden="true" /> {isYou ? 'You' : ASSISTANT_NAME}
                 {msg.failed && <span className="bb-chat-unanswered">Not answered</span>}
               </div>
               {/* What the assistant did to answer. Sits above the answer
@@ -219,15 +243,33 @@ export default function ChatbotUI({
               {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
                 <div className="bb-chat-sources">
                   <span className="bb-chat-sources-label">Read from</span>
-                  {msg.sources.map(source => (
-                    <span
-                      key={`${source.label}:${source.title}`}
-                      className="bb-chat-source"
-                      title={`${source.label} — ${source.title}`}
-                    >
-                      {source.title}
-                    </span>
-                  ))}
+                  {msg.sources.map(source => {
+                    // A source with a page of its own opens it: the proof is
+                    // one click from the answer, not a name to go and find.
+                    const href = sourceHref(source);
+                    const key = `${source.label}:${source.title}`;
+                    const label = `${source.label} — ${source.title}`;
+                    if (!href) {
+                      return (
+                        <span key={key} className="bb-chat-source" title={label}>
+                          {source.title}
+                        </span>
+                      );
+                    }
+                    return (
+                      <a
+                        key={key}
+                        className="bb-chat-source"
+                        href={href}
+                        title={label}
+                        {...(isExternal(href)
+                          ? { target: '_blank', rel: 'noopener noreferrer' }
+                          : {})}
+                      >
+                        {source.title}
+                      </a>
+                    );
+                  })}
                 </div>
               )}
               {msg.timestamp > 0 && (
@@ -239,7 +281,7 @@ export default function ChatbotUI({
         {isLoading && messages[messages.length - 1]?.role !== 'assistant' && (
           <div className="bb-chat-msg blake" role="status" aria-label="Assistant is thinking">
             <div className="who">
-              <span className="mark" aria-hidden="true" /> Blake (the index)
+              <span className="mark" aria-hidden="true" /> {ASSISTANT_NAME}
             </div>
             <TypingIndicator />
           </div>
@@ -261,6 +303,9 @@ export default function ChatbotUI({
                   Edit question
                 </button>
               )}
+              <a className="bb-chat-error-mail" href={mailtoFor(failedPrompt)}>
+                Email it instead
+              </a>
             </span>
           </div>
         )}
@@ -303,7 +348,7 @@ export default function ChatbotUI({
         onChange={onInputChange}
         onKeyPress={onKeyPress}
         onKeyDown={handleKeyDown}
-        placeholder="What did Blake do at <company>?"
+        placeholder="What has he built with MCP?"
         disabled={isLoading}
         aria-label="Ask a question about Blake's experience"
         aria-describedby="chat-hint"
@@ -321,21 +366,36 @@ export default function ChatbotUI({
       <span id="chat-hint" className="sr-only">
         Press Enter to send your message, Escape to {isExpanded ? 'close' : 'clear'}
       </span>
-      <button type="submit" disabled={isLoading || !input.trim()}>
-        {isLoading ? (
-          <>
-            <span className="bb-chat-spinner" aria-hidden="true" />
-            <span>Sending</span>
-          </>
-        ) : (
-          'Ask'
-        )}
-      </button>
+      {isLoading && onStop ? (
+        // While an answer is coming the send button becomes the way to stop
+        // it: a long answer to the wrong question should not have to be sat
+        // through.
+        <button type="button" onClick={onStop} className="bb-chat-stop">
+          <span className="bb-chat-spinner" aria-hidden="true" />
+          <span>Stop</span>
+        </button>
+      ) : (
+        <button type="submit" disabled={isLoading || !input.trim()}>
+          Ask
+        </button>
+      )}
     </form>
   );
 
   const actions = (
     <div className="bb-chat-actions">
+      {/* Only once there is something to clear: the opening greeting is not a
+          conversation. */}
+      {messages.length > 1 && onClearConversation && (
+        <button
+          type="button"
+          className="bb-chat-action"
+          onClick={onClearConversation}
+          disabled={isLoading}
+        >
+          Clear
+        </button>
+      )}
       <button
         type="button"
         className="bb-chat-action"

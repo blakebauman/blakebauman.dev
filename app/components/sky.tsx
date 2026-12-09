@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Dither } from '@/components/ui/dither';
 
 /**
  * The band of dither behind the top of a page: one of fourteen dithered desert
@@ -68,6 +69,26 @@ export function Sky({ variant }: { variant?: keyof typeof OFFSETS }) {
     const offset = variant ? OFFSETS[variant] : 0;
     setScene(SCENES[(startScene() + offset) % SCENES.length] ?? SCENES[0]);
   }, [variant]);
+
+  // The top of a page draws its scene live: Magic UI's Dither samples the
+  // scene's luminance and sets a Bayer dot wherever it is dark. Two stops,
+  // ink then clear, so dark ground takes ink and the sky stays the sheet; the
+  // image is still, so nothing moves. The footer keeps its pre-dithered file.
+  if (variant !== 'foot') {
+    return (
+      <div className={variant ? `bb-sky live ${variant}` : 'bb-sky live'} aria-hidden="true">
+        {scene && (
+          <Dither
+            src={`/scenes/wide/${scene}.png`}
+            colors={['var(--ink)', 'transparent']}
+            dotSize={2}
+            intensity={1}
+            speed={0}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={variant ? `bb-sky ${variant}` : 'bb-sky'} aria-hidden="true">

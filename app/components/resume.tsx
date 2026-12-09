@@ -115,7 +115,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
       { id: 'position', label: 'Position' },
       { id: 'record', label: 'Record' },
       ...(chatEnabled ? [{ id: 'ask', label: 'Ask' }] : []),
-      { id: 'colophon', label: 'Colophon' },
+      { id: 'contact', label: 'Contact' },
     ],
     [chatEnabled]
   );
@@ -187,6 +187,13 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
                 </>
               )}
             </dd>
+            {/* For the engineer who would rather point an agent at the record
+                than read it: the endpoint, above the fold, not only in the
+                footer. */}
+            <dt>Agents</dt>
+            <dd>
+              <a href="/mcp">blakebauman.com/mcp</a>
+            </dd>
           </dl>
 
           <p className="subhead">{linkifyProjectMentions(resumeData.copy.subhead)}</p>
@@ -228,7 +235,12 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
                     ·
                   </span>
                 )}
-                <a href={project.github ?? project.website ?? '#'}>{project.name}</a>
+                {project.github || project.website ? (
+                  <a href={project.github ?? project.website}>{project.name}</a>
+                ) : (
+                  // No repository and no site: a name, not a link to the top.
+                  <span className="plain">{project.name}</span>
+                )}
               </span>
             ))}
           </div>
@@ -245,7 +257,10 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
           </div>
           <div className="body-grid">
             <div className="lede-set">
-              {resumeData.summary.map((paragraph, i) => (
+              {/* From the second paragraph: the first restates the statement
+                  and subhead a screen above it. It stays in the record and the
+                  index; the page just does not say it twice. */}
+              {resumeData.summary.slice(1).map((paragraph, i) => (
                 <p
                   key={paragraph.slice(0, 40)}
                   /* The first paragraph sets at lede scale, so the passage has a
@@ -309,7 +324,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
                 </div>
                 <div className="status-cell">
                   <span className={`status${idx === 0 ? ' active' : ''}`}>
-                    {idx === 0 ? 'Current' : 'Filed'}
+                    {idx === 0 ? 'Current' : 'Past'}
                   </span>
                 </div>
               </article>
@@ -322,7 +337,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
                 <div key={item.title} className="bb-rec-block">
                   <div className="term">{item.year}</div>
                   <div className="rec-body">
-                    <p className="title">{item.title}</p>
+                    <h3 className="title">{item.title}</h3>
                     <p className="desc">{item.description}</p>
                   </div>
                 </div>
@@ -336,7 +351,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
             <div className="bb-sec-head">
               <h2 id="ask-label">{resumeData.copy.artifactHeading}</h2>
               <span className="rule" aria-hidden="true" />
-              <span className="stamp">Live</span>
+              <span className="stamp">Workers AI</span>
             </div>
 
             <div className="bb-ask-grid">
@@ -376,13 +391,9 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
           </section>
         )}
 
-        <section
-          className="bb-wrap bb-sec bb-on-live"
-          id="colophon"
-          aria-labelledby="colophon-label"
-        >
+        <section className="bb-wrap bb-sec bb-on-live" id="contact" aria-labelledby="contact-label">
           <div className="bb-sec-head">
-            <h2 id="colophon-label">Colophon</h2>
+            <h2 id="contact-label">Contact</h2>
             <span className="rule" aria-hidden="true" />
           </div>
           <div className="bb-colophon-grid">

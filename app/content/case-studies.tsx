@@ -452,7 +452,6 @@ export const CASE_STUDIES: CaseStudy[] = [
       { k: 'Licence', v: 'Apache-2.0' },
       { k: 'Release', v: 'v0.11.1' },
       { k: 'Clients', v: 'Web · TUI' },
-      { k: 'Status', v: 'Early' },
     ],
     links: [
       { label: 'github.com/felix-run/felix', href: 'https://github.com/felix-run/felix' },
@@ -595,7 +594,6 @@ export const CASE_STUDIES: CaseStudy[] = [
       { k: 'Language', v: 'TypeScript' },
       { k: 'Licence', v: 'Apache-2.0' },
       { k: 'Release', v: 'v0.5.0' },
-      { k: 'Status', v: 'Live' },
     ],
     links: [
       { label: 'github.com/memoturn/memoturn', href: 'https://github.com/memoturn/memoturn' },

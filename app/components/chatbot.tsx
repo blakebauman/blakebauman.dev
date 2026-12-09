@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { v7 as uuidv7 } from 'uuid';
+import { CHAT_LIMITS } from '@/schemas';
 
 export interface ContextSource {
   label: string;
@@ -103,10 +104,13 @@ function loadMessages(greeting: string = DEFAULT_GREETING): Message[] {
     if (stored) {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        // Migrate old messages without timestamps
+        // Migrate old messages without timestamps. The seeded greeting keeps
+        // its 0: it was never sent, so it has no time, and giving it one made
+        // a static greeting look freshly sent on every reload.
         return parsed.map((msg: Message, index: number) => ({
           ...msg,
-          timestamp: msg.timestamp || Date.now() - (parsed.length - index) * 1000,
+          timestamp:
+            msg.id === '1' ? 0 : msg.timestamp || Date.now() - (parsed.length - index) * 1000,
         }));
       }
     }
@@ -148,6 +152,8 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const messagesContentRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // The request in flight, so Stop can end it.
+  const abortRef = useRef<AbortController | null>(null);
 
   const scrollToBottom = useCallback(() => {
     if (messagesContainerRef.current) {
@@ -162,6 +168,24 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
     if (stored.length > 1 || stored[0]?.timestamp !== 0) {
       setMessages(stored);
     }
+  }, []);
+
+  // A question handed over in the URL (a case study's "Ask about felix"),
+  // placed in the input rather than sent: arriving should not spend an
+  // inference on the visitor's behalf. The parameter is then dropped so a
+  // reload or a shared link does not keep refilling it.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const asked = params.get('ask');
+    if (!asked) return;
+    setInput(asked.slice(0, CHAT_LIMITS.maxPromptLength));
+    params.delete('ask');
+    const query = params.toString();
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
+    );
   }, []);
 
   // Re-attached on expand: the transcript moves between the page and the dialog,
@@ -245,6 +269,11 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
       timestamp: assistantTimestamp,
     };
 
+    const controller = new AbortController();
+    abortRef.current = controller;
+    // What had streamed when the visitor stopped it, if anything.
+    let partialContent = '';
+
     try {
       // Build conversation context from recent messages (last 6 exchanges max)
       const recentMessages = [...messages.filter(msg => !msg.failed), newMessage]
@@ -261,6 +290,7 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
           conversationHistory: recentMessages,
           sessionId: getOrCreateSessionId() || undefined,
         }),
+        signal: controller.signal,
       });
 
       if (!res.ok) {
@@ -323,6 +353,7 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
             // a truthy check deletes it.
             if (typeof parsed.content === 'string' && parsed.content !== '') {
               accumulatedContent += parsed.content;
+              partialContent = accumulatedContent;
               // Update the message with accumulated content
               setMessages(prev =>
                 prev.map(msg =>
@@ -385,6 +416,19 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
         }
       }
     } catch (err) {
+      // Stopped by the visitor. What had arrived stays as the answer; a stop
+      // before the first token takes the question back into the input, as
+      // Edit question does, rather than leaving it marked as a failure.
+      if (controller.signal.aborted) {
+        if (partialContent) {
+          return;
+        }
+        setMessages(prev =>
+          prev.filter(msg => msg.id !== assistantMessageId && msg.id !== newMessage.id)
+        );
+        setInput(messageText);
+        return;
+      }
       // One sentence, written for the visitor. It used to prefix "The index
       // couldn't answer." onto a message that said the same thing again.
       let errorMessage: string;
@@ -407,10 +451,25 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
       );
       console.error('Chat error:', err);
     } finally {
+      if (abortRef.current === controller) abortRef.current = null;
       setIsLoading(false);
       inputRef.current?.focus();
     }
   };
+
+  const handleStop = useCallback(() => {
+    abortRef.current?.abort();
+  }, []);
+
+  // Back to the greeting, and out of session storage with it.
+  const handleClearConversation = useCallback(() => {
+    abortRef.current?.abort();
+    setMessages([createInitialMessage(greeting)]);
+    setError(null);
+    setFailedPrompt(null);
+    setInput('');
+    inputRef.current?.focus();
+  }, [greeting]);
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -463,6 +522,7 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
         isLoading={isLoading}
         error={error}
         canRetry={Boolean(failedPrompt)}
+        failedPrompt={failedPrompt}
         isExpanded={isExpanded}
         messagesEndRef={messagesEndRef}
         messagesContainerRef={messagesContainerRef}
@@ -475,6 +535,8 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
         onSuggestedPrompt={handleSuggestedPrompt}
         onRetry={handleRetry}
         onEditFailed={handleEditFailed}
+        onStop={handleStop}
+        onClearConversation={handleClearConversation}
         onToggleExpand={handleToggleExpand}
       />
     </Suspense>

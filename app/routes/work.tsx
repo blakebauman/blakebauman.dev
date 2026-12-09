@@ -3,7 +3,7 @@ import { McpStamp } from '@/components/mcp-stamp';
 import { Sky } from '@/components/sky';
 import resumeData from '../chat/resume.json';
 import { GridOverlay, GridToggle } from '../components/grid';
-import { type CaseStudySection, caseStudyFor } from '../content/case-studies';
+import { CASE_STUDIES, type CaseStudySection, caseStudyFor } from '../content/case-studies';
 import { caseStudyGraph, pageMeta } from '../lib/seo';
 import type { Route } from './+types/work';
 
@@ -86,9 +86,25 @@ function Section({ section }: { section: CaseStudySection }) {
   );
 }
 
+/** The maturity the home page shows for a project, read from the same entry. */
+function maturityFor(slug: string): string | undefined {
+  const project = (resumeData.projects as Array<{ name: string; maturity?: string }>).find(
+    p => p.name === slug
+  );
+  return project?.maturity;
+}
+
 export default function Work({ loaderData }: Route.ComponentProps) {
   const study = caseStudyFor(loaderData.slug);
   if (!study) return null;
+
+  const maturity = maturityFor(study.slug);
+  const at = CASE_STUDIES.findIndex(c => c.slug === study.slug);
+  const previous = CASE_STUDIES[(at - 1 + CASE_STUDIES.length) % CASE_STUDIES.length];
+  const next = CASE_STUDIES[(at + 1) % CASE_STUDIES.length];
+  // A question to start from, so "Ask the record" lands on this project
+  // rather than on an empty input with the context left behind.
+  const askHref = `/?ask=${encodeURIComponent(`What is the state of ${study.name}?`)}#ask`;
 
   return (
     <div className="bb-shell">
@@ -115,12 +131,20 @@ export default function Work({ loaderData }: Route.ComponentProps) {
         <Sky variant="short" />
         <div className="bb-wrap bb-cs-hero">
           <Link className="bb-back" to="/#work">
-            ← The record
+            ← All work
           </Link>
           <h1>{study.name}</h1>
           <p className="one-line">{study.oneLine}</p>
 
           <dl className="bb-cs-meta">
+            {maturity && (
+              <div>
+                <dt>Maturity</dt>
+                <dd className="bb-cs-mat" data-state={maturity}>
+                  {maturity}
+                </dd>
+              </div>
+            )}
             {study.meta.map(m => (
               <div key={m.k}>
                 <dt>{m.k}</dt>
@@ -150,14 +174,27 @@ export default function Work({ loaderData }: Route.ComponentProps) {
               is not on it.
             </p>
             <div className="bb-cs-actions">
-              <Link className="btn" to="/#ask">
-                Ask the record
+              <Link className="btn" to={askHref}>
+                Ask about {study.name}
               </Link>
               <a className="btn-ghost" href={`mailto:${resumeData.email}`}>
                 Email me
               </a>
             </div>
           </section>
+
+          {previous && next && previous.slug !== study.slug && (
+            <nav className="bb-cs-next" aria-label="Other case studies">
+              <Link to={`/work/${previous.slug}`}>
+                <span className="k">← Previous</span>
+                <span className="nm">{previous.name}</span>
+              </Link>
+              <Link to={`/work/${next.slug}`}>
+                <span className="k">Next →</span>
+                <span className="nm">{next.name}</span>
+              </Link>
+            </nav>
+          )}
         </div>
       </main>
 
