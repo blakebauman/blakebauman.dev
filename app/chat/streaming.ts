@@ -107,7 +107,15 @@ export function sseTransformResponse(
         }
         if (typeof parsed !== 'object' || parsed === null) return;
 
-        const token = (parsed as { response?: unknown }).response;
+        // Each frame carries the token twice, and only one copy is faithful.
+        // `response` is what coerces digits to a number, and it does so after
+        // trimming: " 2022" arrives as 2022, so answers read "since2022".
+        // `choices[0].delta.content` keeps the token as the model wrote it.
+        // `response` stays as the fallback for frames that carry nothing else.
+        const delta = (parsed as { choices?: Array<{ delta?: { content?: unknown } }> })
+          .choices?.[0]?.delta?.content;
+        const token =
+          typeof delta === 'string' ? delta : (parsed as { response?: unknown }).response;
         if (token === undefined || token === null) return;
 
         let text: string;
