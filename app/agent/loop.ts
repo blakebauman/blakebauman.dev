@@ -1,5 +1,6 @@
 import type { ContextSource, RetrievedMatch } from '../chat/context';
 import { attributeSources } from '../chat/context';
+import { buildChatMessages, type ChatMessage } from '../chat/prompt';
 /**
  * The loop's transcript admits a `tool` role that the retrieval path's
  * ChatMessage does not. Kept as its own type rather than widening that one:
@@ -61,11 +62,16 @@ export interface AgentStep {
 }
 
 export interface AgentRun {
-  /** The transcript to generate the final answer from, tools excluded. */
+  /**
+   * The loop's working transcript, tool protocol included. Never answer from
+   * it: see buildAnswerMessages.
+   */
   messages: AgentMessage[];
   steps: AgentStep[];
   /** Chunks retrieved by search_record, for term-overlap attribution. */
   matches: RetrievedMatch[];
+  /** What each successful tool call returned, in call order. */
+  results: Array<{ tool: string; text: string }>;
 }
 
 /**
@@ -159,6 +165,7 @@ export async function runAgentLoop(
   const tools = toolDefinitions();
   const steps: AgentStep[] = [];
   const matches: RetrievedMatch[] = [];
+  const results: AgentRun['results'] = [];
   const seen = new Set<string>();
   let toolChars = 0;
 
@@ -199,6 +206,7 @@ export async function runAgentLoop(
       });
 
       steps.push({ tool: name, args: (args ?? {}) as Record<string, unknown>, ok: !isError });
+      if (!isError) results.push({ tool: name, text });
       toolChars += text.length;
 
       // The native Workers AI convention: the call is replayed as an assistant
@@ -209,7 +217,40 @@ export async function runAgentLoop(
     }
   }
 
-  return { messages, steps, matches };
+  return { messages, steps, matches, results };
+}
+
+/**
+ * The transcript the answer is generated from — not the loop's own.
+ *
+ * The working transcript replays every call as an assistant turn whose content
+ * is JSON, and every result as a fenced `tool` turn, and it usually ends on
+ * one. Withholding `tools` from the answering call stops the model making a
+ * real call; it does not stop the model imitating the shape it is continuing.
+ * In production it did both: it answered a visitor with
+ * `{"name":"list_projects",…}`, and once with get_profile's output copied out
+ * verbatim, fence and all, until max_tokens cut it off. Replayed against the
+ * live model, about one run in eight.
+ *
+ * So the answer comes from the retrieval path's prompt, with what the tools
+ * gathered as its retrieved material: one fence, labelled as data, no tool
+ * protocol anywhere, ending on the visitor's question. That prompt has never
+ * produced either failure, and it is already the fallback — so the loop and its
+ * fallback now answer through one prompt rather than two.
+ */
+export function buildAnswerMessages(
+  resumeData: ResumeData,
+  conversationHistory: Array<{ role: string; content: string }>,
+  prompt: string,
+  run: AgentRun
+): ChatMessage[] {
+  const gathered = run.results.map(({ tool, text }) => `\n\n[${tool}]\n${text}`).join('');
+  return buildChatMessages(
+    resumeData,
+    { relevantSkills: [], relevantSections: gathered, matches: run.matches, sources: [] },
+    conversationHistory,
+    prompt
+  );
 }
 
 /* -------------------------------------------------------------------------
