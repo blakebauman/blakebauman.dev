@@ -246,7 +246,7 @@
         "Governance is first-class: auth, approvals, an append-only audit trail, usage meters, and opt-in SOC 2 and EU AI Act mappings.",
         "Vendor independence by construction: object store, secrets backend, and warehouse are Protocols, so the same code runs on a filesystem-only VM or on AWS and GCP."
       ],
-      "lastActivity": "2026-10-07"
+      "lastActivity": "2026-11-15"
     },
     {
       "name": "felix-workers",
@@ -313,7 +313,7 @@
         "Passes the official MCP conformance suite 40/40; shipped at v1.15.0 with the API contract frozen at v1.0.0, hardened with fuzzers and chaos tests.",
         "OpenTelemetry tracing and Prometheus metrics throughout."
       ],
-      "lastActivity": "2026-09-07"
+      "lastActivity": "2026-10-26"
     },
     {
       "name": "memoturn",
@@ -352,7 +352,7 @@
         "Multi-provider playground with streaming, plus SSO, RBAC, and audit logs for team use.",
         "An MCP server exposes prompts and datasets directly to agent IDEs, so the eval loop reaches the place the prompts are actually written."
       ],
-      "lastActivity": "2026-09-18"
+      "lastActivity": "2026-12-04"
     },
     {
       "name": "skillist",
@@ -386,7 +386,7 @@
         "Two npm packages published under MIT, including @skillist/cli for local skill development.",
         "Neon Postgres via Hyperdrive with R2 and KV storage, a Vite and TanStack Router console, and Better Auth covering OAuth, magic links, and passkeys."
       ],
-      "lastActivity": "2026-09-07"
+      "lastActivity": "2026-12-07"
     },
     {
       "name": "edgevault",
@@ -422,7 +422,7 @@
         "Vectorize-backed semantic search over configuration, plus a Streamable-HTTP MCP server so agents can read and change config under the same policy as humans.",
         "Open-core: the MIT core is public, the Stripe billing layer is kept proprietary."
       ],
-      "lastActivity": "2026-09-13"
+      "lastActivity": "2026-12-01"
     },
     {
       "name": "memoturn-db",
@@ -535,7 +535,7 @@
         "Pushes time entries to Adobe Workfront and Microsoft Dynamics.",
         "MV3 Chrome extension, and Playwright end-to-end coverage."
       ],
-      "lastActivity": "2026-09-19"
+      "lastActivity": "2026-12-07"
     },
     {
       "name": "offpavement-shop",
@@ -587,7 +587,7 @@
         "Answers surface which sections grounded them, so a claim can be traced back to the record.",
         "Rate limited per IP at the edge with the native Workers rate-limiting binding."
       ],
-      "lastActivity": "2026-09-20"
+      "lastActivity": "2026-12-09"
     },
     {
       "name": "nomoji.dev",
@@ -654,7 +654,7 @@
         "Twenty-two skills written as portable SKILL.md files, usable outside the plugin.",
         "Installed via /plugin marketplace add blakebauman/vital."
       ],
-      "lastActivity": "2026-08-08"
+      "lastActivity": "2026-12-09"
     },
     {
       "name": "CaveAcoustics",
