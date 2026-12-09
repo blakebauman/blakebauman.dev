@@ -311,6 +311,29 @@ the chat rate limiter, because `search_record` spends an embedding per call.
 It is also the one endpoint here deliberately not origin-locked: MCP clients
 arrive from every origin, so `/mcp` answers `Access-Control-Allow-Origin: *`.
 
+Two MCP extensions ride on the tools, both invisible to a client that does not
+negotiate them:
+
+- **Skills** (`io.modelcontextprotocol/skills`, `app/agent/skills.ts`). Plain
+  Markdown under `app/agent/skills/<name>/`, served by the SDK's own
+  `SkillsExtension` from `@modelcontextprotocol/server/ext/skills` at
+  `skill://<name>/…`. The catalog is built once per isolate with `strict: true`;
+  a failed build drops the skills, never the endpoint. Tests fail if a skill
+  names a tool the server does not have or links a file it does not ship.
+  llms.txt, the /mcp page and `get_profile` advertise them through
+  `skillSummaries()`, a synchronous frontmatter read that a test holds equal to
+  what `skills/list` serves.
+- **Apps** (`io.modelcontextprotocol/ui`, `app/agent/apps/`). `list_projects`
+  links `ui://record/projects.html`, an interactive view the host renders in a
+  sandboxed iframe. The text result is unchanged and is still the answer; the
+  view renders `structuredContent`, built by `filterProjects` — the same filter
+  the text uses, so the two cannot list different projects. The view's
+  `view.ts` and the `@modelcontextprotocol/ext-apps` bridge are bundled into one
+  HTML string at build time by `vite-plugins/mcp-apps.ts` (virtual module
+  `virtual:mcp-app/<name>`; nothing generated is committed). Its CSP is empty,
+  meaning deny-all: links leave through the host's `openLink`, never a fetch.
+  The bridge is ~570 KB raw (~120 KB gzipped) of the Worker.
+
 ### Discovery
 
 Nothing finds `/mcp` on its own. There is **no `.well-known` discovery standard

@@ -3,6 +3,7 @@ import { cloudflareDevProxy } from '@react-router/dev/vite/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 import type { AppLoadContext } from 'react-router';
 import { defineConfig } from 'vite';
+import { mcpApps } from './vite-plugins/mcp-apps';
 
 // The Cloudflare dev proxy is only needed for `react-router dev` (it provides live
 // bindings via wrangler's getPlatformProxy). During `react-router build` it would try
@@ -43,6 +44,7 @@ export default defineConfig(({ isSsrBuild }) => ({
           }),
         ]
       : []),
+    mcpApps(),
     tailwindcss(),
     reactRouter(),
   ],

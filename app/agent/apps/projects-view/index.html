@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Blake Bauman: projects</title>
+    <style>
+      /*
+       * The host's theme wins: every colour and face below reads a host style
+       * variable (MCP Apps hands them over in the host context) and falls back
+       * to the site's own tokens from app.css when a host sends none.
+       */
+      :root {
+        --ground: var(--color-background-primary, #f8f9fa);
+        --ink: var(--color-text-primary, #212529);
+        /* Derived the way app.css derives them, so a dark ground needs only
+           the two tokens above re-declared. */
+        --ink-2: var(--color-text-secondary, color-mix(in srgb, var(--ink) 72%, transparent));
+        --hair: var(--color-border-tertiary, color-mix(in srgb, var(--ink) 18%, transparent));
+        --fill: var(--color-background-secondary, color-mix(in srgb, var(--ink) 8%, var(--ground)));
+        /* The site's stacks from app.css. The sandbox loads no web fonts, so
+           off-site these resolve to the fallbacks unless the host sends its own. */
+        --sans: var(--font-sans, 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif);
+        --mono: var(--font-mono, 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace);
+      }
+      :root[data-theme='dark'] {
+        --ground: var(--color-background-primary, #212529);
+        --ink: var(--color-text-primary, #f8f9fa);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --ground: var(--color-background-primary, #212529);
+          --ink: var(--color-text-primary, #f8f9fa);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--ground);
+        color: var(--ink);
+        font: 400 15px/1.5 var(--sans);
+      }
+      .meta { font: 400 13px/1.4 var(--mono); color: var(--ink-2); }
+      header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 12px; }
+      h1 { font-size: 17px; font-weight: 500; margin: 0; }
+      .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+      button {
+        font: 500 13px/1 var(--sans);
+        color: var(--ink);
+        background: transparent;
+        border: 1px solid var(--hair);
+        border-radius: var(--border-radius-full, 999px);
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      button:hover, button[aria-pressed='true'] { background: var(--fill); color: var(--ink); }
+      button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+      ul.projects { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+      li.project { border-bottom: 1px solid var(--hair); }
+      .row {
+        all: unset;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2px 12px;
+        width: 100%;
+        padding: 10px 2px;
+        cursor: pointer;
+      }
+      .row:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+      .name { font-weight: 500; }
+      .desc { grid-column: 1 / -1; color: var(--ink-2); }
+      .badge { font: 400 13px/1.4 var(--mono); color: var(--ink-2); }
+      .badge[data-maturity='production']::before { content: '● '; }
+      .badge[data-maturity='prototype']::before { content: '◐ '; }
+      .badge[data-maturity='reference']::before,
+      .badge[data-maturity='archived']::before { content: '○ '; }
+      .detail { padding: 0 2px 14px; }
+      .detail ul { margin: 6px 0 10px; padding-left: 18px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .empty { color: var(--ink-2); padding: 12px 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Projects</h1>
+      <span class="meta" id="summary">Waiting for the tool result…</span>
+    </header>
+    <div class="filters" id="filters" role="group" aria-label="Filter by maturity"></div>
+    <ul class="projects" id="projects"></ul>
+  </body>
+</html>
