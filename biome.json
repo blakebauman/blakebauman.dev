@@ -66,7 +66,8 @@
       "**/*.js",
       "**/*.jsx",
       "**/*.json",
-      "!**/worker-configuration.d.ts"
+      "!**/worker-configuration.d.ts",
+      "!app/components/ui"
     ]
   },
   "overrides": [

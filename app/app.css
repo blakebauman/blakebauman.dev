@@ -85,16 +85,16 @@
 
 :root {
   /* The five colours. Everything below is one of these or a mix of two. */
-  /* The Fold palette, as in fold-next-template. An earlier trial set, to restore:
-     grey   sheet #f8f9fa, artifact #212529, live #ced4da, preview #adb5bd,
-            rollback #6c757d
+  /* Monotone: the grey ramp f8f9fa ... 212529. Earlier sets, to restore:
+     Fold   sheet #fdfffc, artifact #011627, live #2ec4b6, preview #ff9f1c,
+            rollback #e71d36
      warm   sheet #e2e8c0, artifact #443742, live #edd9a3, preview #cea07e,
             rollback #846c5b (needs --ink-2 at 88%, 92% on the live band) */
-  --sheet: #fdfffc;
-  --artifact: #011627;
-  --live: #2ec4b6;
-  --preview: #ff9f1c;
-  --rollback: #e71d36;
+  --sheet: #f8f9fa;
+  --artifact: #212529;
+  --live: #ced4da;
+  --preview: #adb5bd;
+  --rollback: #6c757d;
 
   --ground: var(--sheet);
   --ink: var(--artifact);
@@ -514,8 +514,9 @@ svg {
      the plain page could only resolve half the columns, which is a fair proxy
      for a reader failing to. A structure you have to squint at does not
      discharge the claim the control makes. */
-  background: color-mix(in srgb, var(--rollback) 12%, transparent);
-  border-inline: 1px solid color-mix(in srgb, var(--rollback) 80%, transparent);
+  /* In ink, not a state colour: the overlay is structure, not a failure. */
+  background: color-mix(in srgb, var(--artifact) 6%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--artifact) 40%, transparent);
   transform: scaleY(0);
   transform-origin: top;
 }
@@ -865,6 +866,19 @@ main:focus {
   background: var(--hair);
 }
 
+/* On a phone a long heading leaves the rule a 30px stub between it and the
+   stamp, which reads as a stray dash. Where a stamp follows, the rule goes and
+   the stamp holds the right edge on its own. */
+@media (max-width: 479px) {
+  .bb-sec-head .rule:has(+ .stamp) {
+    display: none;
+  }
+
+  .bb-sec-head .rule + .stamp {
+    margin-left: auto;
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Masthead
 --------------------------------------------------------------------------- */
@@ -939,7 +953,7 @@ main:focus {
      so the inline exception does not apply. */
   display: inline-block;
   color: var(--ink);
-  text-decoration: none;
+  text-decoration-line: underline;
 }
 
 .bb-masthead-meta dd a:hover {
@@ -1284,14 +1298,20 @@ main:focus {
   max-width: var(--row-max);
 }
 
-.bb-index a {
+.bb-index a,
+.bb-index .plain {
   font-family: var(--font-display);
   font-size: var(--fs-sm);
   font-weight: var(--wt);
   color: var(--ink-2);
-  text-decoration: none;
+  text-decoration-line: underline;
   padding: 4px 0;
-  transition: color var(--t-fast) var(--ease);
+  transition: color var(--t-fast) var(--ease), text-decoration-color var(--t-fast) var(--ease);
+}
+
+/* A project with no repository or site is a name, not a link: no line. */
+.bb-index .plain {
+  text-decoration-line: none;
 }
 
 .bb-index a:hover {
@@ -1502,14 +1522,19 @@ main:focus {
 }
 
 .bb-rec-block .title {
+  margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-title-s);
   font-weight: var(--wt-head);
+  letter-spacing: var(--tr-title);
+  line-height: var(--lh-title);
 }
 
+/* Full ink, as a role's description is: the one external credential on the
+   record should not read as a footnote to the roles above it. */
 .bb-rec-block .desc {
   font-size: var(--fs-body-s);
-  color: var(--ink-2);
+  color: var(--ink);
   max-width: var(--measure);
   margin-top: 4px;
 }
@@ -1537,13 +1562,15 @@ main:focus {
 
 /* Maturity takes its state colour. The other two values stay outlined: a
    reference and an archive are not states of release. */
-.bb-lead .mat[data-state="production"] {
+.bb-lead .mat[data-state="production"],
+.bb-cs-mat[data-state="production"] {
   background: var(--live);
   border-color: var(--live);
   color: var(--artifact);
 }
 
-.bb-lead .mat[data-state="prototype"] {
+.bb-lead .mat[data-state="prototype"],
+.bb-cs-mat[data-state="prototype"] {
   background: var(--preview);
   border-color: var(--preview);
   color: var(--artifact);
@@ -1670,6 +1697,12 @@ main:focus {
   font-size: var(--fs-sm);
   color: var(--ink-2);
   max-width: 40ch;
+}
+
+/* Links carry the hairline underline everywhere they sit as plain text; a
+   link that looks like the words beside it is a link nobody presses. */
+.bb-colophon-grid .secondary a {
+  text-decoration-line: underline;
 }
 
 .bb-stamps {
@@ -1822,6 +1855,65 @@ main:focus {
   color: var(--ink-2);
 }
 
+/* The case study's maturity, in the same chip and the same word the home
+   page uses for it, so the one fact the record insists on cannot drift
+   between the list and the page it links to. */
+.bb-cs-mat {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label-s);
+  letter-spacing: var(--tr-label);
+  color: var(--ink-2);
+  border: 1px solid var(--ink-3);
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+/* The way on from a case study: the other two, either side. */
+.bb-cs-next {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: clamp(44px, 6.5vh, 76px);
+  padding-top: 20px;
+  border-top: 1px solid var(--hair);
+}
+
+.bb-cs-next a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.bb-cs-next .k {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label-s);
+  letter-spacing: var(--tr-label);
+  color: var(--ink-2);
+}
+
+.bb-cs-next .nm {
+  font-family: var(--font-display);
+  font-size: var(--fs-sub);
+  font-weight: var(--wt-head);
+  letter-spacing: var(--tr-sub);
+  line-height: var(--lh-title);
+  text-decoration: underline 1px var(--hair-strong);
+  text-underline-offset: 0.14em;
+}
+
+.bb-cs-next a:hover .nm {
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 3px;
+}
+
+.bb-cs-next a:last-child {
+  text-align: end;
+  align-items: flex-end;
+}
+
 .bb-cs-meta dd,
 .bb-cs-meta .v {
   margin: 0;
@@ -1913,6 +2005,7 @@ main:focus {
 }
 
 .bb-cs-list li {
+  text-wrap: pretty;
   padding: 14px 0;
   border-top: 1px solid var(--hair);
   font-size: var(--fs-body-s);
@@ -1953,9 +2046,11 @@ main:focus {
   display: block;
   width: 100%;
   height: auto;
-  /* Below this the labels stop being readable, so the figure scrolls inside its
-     own container rather than scaling itself into illegibility. */
-  min-width: 660px;
+  /* The diagrams are drawn 880 units wide, and below that width they scale
+     their 12-unit labels under the 13px floor (at the old 660px floor they set
+     at about 9px). So they never shrink: on a phone the figure scrolls at 1:1
+     inside its own container. */
+  min-width: 880px;
 }
 
 /* The figure ground is the well: a surface that holds its own content instead
@@ -1987,6 +2082,7 @@ main:focus {
   letter-spacing: var(--tr-ui);
   color: var(--ink-2);
   max-width: 62ch;
+  text-wrap: pretty;
 }
 
 /* A code block is a band of its own: artifact ground, sheet type. The scope
@@ -2055,6 +2151,7 @@ main:focus {
 /* ---------------------------------------------------------------------------
    Chat — "Ask the record"
 --------------------------------------------------------------------------- */
+
 .bb-ask-grid {
   row-gap: clamp(24px, 4vw, 48px);
   align-items: start;
@@ -2078,6 +2175,8 @@ main:focus {
   font-size: var(--fs-body);
   line-height: var(--lh-lede);
   max-width: 34ch;
+  /* Two even lines rather than a long one and "I haven't." */
+  text-wrap: balance;
 }
 
 .bb-ask-aside .notes {
@@ -2110,7 +2209,14 @@ main:focus {
 }
 
 .bb-chat-msg {
-  padding-block: 12px;
+  /* One even gap either side of the rule between turns. The spacing used to
+     be a 22px inline margin under a 12px padding, so the rule sat 34px below
+     a turn and 12px above the next one. */
+  padding-block: 20px;
+}
+
+.bb-chat-msg:first-child {
+  padding-top: 0;
 }
 
 .bb-chat-msg + .bb-chat-msg {
@@ -2201,6 +2307,17 @@ main:focus {
   color: var(--ink-2);
   border: 1px solid var(--ink-3);
   padding: 3px 7px;
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+/* A source with a page of its own is a link; it reads as the chip it was and
+   lifts to full ink on hover. Colour and decoration are re-declared here
+   because the global a:hover outranks the resting rule. */
+a.bb-chat-source:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+  text-decoration: none;
 }
 
 .bb-chat-prompts {
@@ -2218,6 +2335,9 @@ main:focus {
   color: var(--ink-2);
   background: transparent;
   border: 1px solid var(--ink-3);
+  /* 44px: the chips are the opening action on a phone, so they take a full
+     touch target rather than the 38px their padding alone gave them. */
+  min-height: 44px;
   padding: 8px 11px;
   cursor: pointer;
   text-align: left;
@@ -2317,6 +2437,9 @@ main:focus {
 }
 
 .bb-chat-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-mono);
   font-size: var(--fs-label-s);
   font-weight: var(--wt);
@@ -2326,12 +2449,7 @@ main:focus {
   color: var(--ink-2);
   padding: 7px 10px;
   cursor: pointer;
-}
-
-.bb-chat-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 
 .bb-chat-action svg {
@@ -2340,9 +2458,17 @@ main:focus {
   flex: none;
 }
 
-.bb-chat-action:hover {
+/* Hover lifts the edge to full ink. It used to drop it to --hair-strong,
+   which is lighter than the resting --ink-3: the control faded on hover. */
+.bb-chat-action:hover:not(:disabled) {
   color: var(--ink);
-  border-color: var(--hair-strong);
+  border-color: var(--ink);
+}
+
+.bb-chat-action:disabled {
+  color: var(--ink-3);
+  border-color: var(--hair);
+  cursor: not-allowed;
 }
 
 /* The stream scrolls inside the frame rather than growing the page. */
@@ -2356,6 +2482,12 @@ main:focus {
      than the browser's light default on a dark well. */
   scrollbar-width: thin;
   scrollbar-color: var(--ink-3) transparent;
+  /* A scrolled transcript fades out under the actions rather than slicing a
+     line through its middle. The padding keeps the first turn clear of the
+     fade when the stream is at its top. */
+  padding-top: 14px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px);
+  mask-image: linear-gradient(to bottom, transparent, #000 14px);
 }
 
 .bb-chat-stream.expanded {
@@ -2379,10 +2511,20 @@ main:focus {
   margin-top: 12px;
 }
 
-/* A smaller pair inside the error block. */
+/* The way out when the index does not answer: the question, by email. A text
+   link beside the two buttons, so the page keeps one primary action. */
+.bb-chat-error-mail {
+  align-self: center;
+  margin-left: 4px;
+  font-size: var(--fs-ui);
+}
+
+/* A smaller pair inside the error block, at the chat's 14px control size:
+   at the page's 17px button size they outweighed the message they answer. */
 .bb-chat-error .btn-ghost {
   min-height: 40px;
-  padding: 9px 18px;
+  padding: 9px 16px;
+  font-size: var(--fs-ui);
   border-color: var(--ink-2);
 }
 
@@ -2836,6 +2978,11 @@ main:has(> .bb-sky) {
   opacity: 0.55;
 }
 
+/* The live scene (Dither, a WebGL canvas) at the same strength as the file. */
+.bb-sky.live [data-slot="dither"] {
+  opacity: 0.55;
+}
+
 @media (min-width: 900px) {
   .bb-sky {
     height: 480px;
@@ -3144,7 +3291,8 @@ main:has(+ .bb-stamps.bb-on-artifact) > .bb-sec:last-child {
   }
 
   .status.active,
-  .bb-lead .mat[data-state] {
+  .bb-lead .mat[data-state],
+  .bb-cs-mat[data-state] {
     background: transparent;
     color: #111;
     border-color: #111;

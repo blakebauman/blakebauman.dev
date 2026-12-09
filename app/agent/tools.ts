@@ -352,13 +352,13 @@ const getProject = defineTool({
 const listExperience = defineTool({
   name: 'list_experience',
   description:
-    "Blake's employment history: every company, role, dates, what he did there and the technologies involved. Use this for any question about where he has worked, for how long, or in what capacity — it answers directly rather than relying on retrieval, which ranks poorly on questions with no proper noun in them.",
+    "Blake's employment history: every company, role, dates, what he did there and the technologies involved. Use this for any question about where he has worked, for how long, or in what capacity — it answers directly rather than relying on retrieval, which ranks poorly on questions with no proper noun in them. It covers employers only: a question about a platform, vendor or technology he has worked with (Cloudflare, AWS, Adobe Commerce) is not a question about an employer, so answer it with search_record or list_projects, and never conclude from this tool that he has not used something.",
   schema: z.object({
     company: z
       .string()
       .max(60)
       .optional()
-      .describe('Restrict to one company, matched loosely by name.'),
+      .describe('Restrict to one employer, matched loosely by name. Not a technology or platform.'),
   }),
   run({ company }) {
     const needle = company ? normalizeForMatch(company) : null;
@@ -369,7 +369,7 @@ const listExperience = defineTool({
     if (!roles.length) {
       const known = resumeData.experience.map(e => e.company).join(', ');
       throw new ToolLookupError(
-        `No role at "${company}" is in the record. Companies on the record: ${known}`
+        `No role at "${company}" is in the record; it is not one of his employers. This says nothing about whether he has used it. Employers on the record: ${known}`
       );
     }
 

@@ -31,7 +31,7 @@ export const RETURNING_CHAT_GREETING =
 
 export const DEFAULT_SUGGESTED_PROMPTS = [
   'What is he building with agentic AI at Adobe?',
-  'Has he worked with Cloudflare?',
+  'What has he built on Cloudflare?',
   'What is the most recent project on the record?',
   'What did he ship at Lyons?',
 ];
