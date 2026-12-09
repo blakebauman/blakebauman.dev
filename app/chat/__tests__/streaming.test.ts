@@ -75,6 +75,30 @@ describe('sseTransformResponse', () => {
     expect(onComplete).toHaveBeenCalledWith('fold passes 40/40');
   });
 
+  it('keeps the space in front of a numeric token', async () => {
+    // Captured from the live model: each frame carries the token twice, and
+    // only `choices[0].delta.content` is faithful. `response` coerces " 2022"
+    // to the number 2022, losing the space, so production answers read
+    // "since2022" and "from2019". Digits mid-word ("2, and") were never hit,
+    // which is why only some years ran together.
+    const frame = (content: string, response: unknown) =>
+      `data: ${JSON.stringify({ choices: [{ index: 0, delta: { content } }], response })}\n\n`;
+    const stream = upstream([
+      frame(' this role since', ' this role since'),
+      frame(' 2022', 2022),
+      frame(' to 202', ' to 202'),
+      frame('2.', '2.'),
+      'data: [DONE]\n\n',
+    ]);
+
+    const onComplete = vi.fn();
+    const frames = await readFrames(sseTransformResponse(stream, onComplete));
+    const contents = frames.filter(f => f !== '[DONE]').map(f => JSON.parse(f).content);
+
+    expect(contents).toEqual([' this role since', ' 2022', ' to 202', '2.']);
+    expect(onComplete).toHaveBeenCalledWith(' this role since 2022 to 2022.');
+  });
+
   it('drops a structured token rather than streaming JSON at the reader', async () => {
     // A tool call or other structured delta reaching this point would
     // concatenate as "[object Object]" and go out as a frame whose `content`
