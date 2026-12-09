@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { McpStamp } from '@/components/mcp-stamp';
 import { Sky } from '@/components/sky';
 import resumeData from '../chat/resume.json';
@@ -8,6 +8,57 @@ import { GridOverlay, GridToggle } from './grid';
 import { useCurrentSection } from './section-index';
 
 const Chatbot = lazy(() => import('./chatbot'));
+
+const chatPlaceholder = (
+  <div
+    style={{
+      minHeight: 240,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: 'var(--font-mono)',
+      fontSize: 'var(--fs-label-s)',
+      lineHeight: 1,
+      letterSpacing: 'var(--tr-label-s)',
+      color: 'var(--ink-2)',
+    }}
+  >
+    Loading the index
+  </div>
+);
+
+/**
+ * True once the element is within a screen or so of the viewport.
+ *
+ * The chatbot sits far below the fold. Rendered during SSR, it made hydration
+ * fetch its chunk on every page load, before anyone had scrolled to it.
+ * Server and first client render both return false, so the placeholder
+ * hydrates without a mismatch.
+ */
+function useNearViewport<T extends Element>(rootMargin = '800px 0px') {
+  const ref = useRef<T>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(e => e.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [near, rootMargin]);
+  return [ref, near] as const;
+}
 
 interface ResumeProps {
   chatEnabled: boolean;
@@ -87,6 +138,7 @@ function linkifyProjectMentions(text: string) {
 }
 
 export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }: ResumeProps) {
+  const [chatFrameRef, chatNear] = useNearViewport<HTMLDivElement>();
   // Two independent reasons a project is not rendered: the repository is private,
   // or the entry is deliberately unlisted. Both stay in the JSON and stay indexed,
   // so the chatbot can still answer about them.
@@ -364,28 +416,19 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
                 </ul>
               </div>
 
-              <div className="bb-chat-frame" role="region" aria-label="Resume chatbot">
-                <Suspense
-                  fallback={
-                    <div
-                      style={{
-                        minHeight: 240,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: 'var(--fs-label-s)',
-                        lineHeight: 1,
-                        letterSpacing: 'var(--tr-label-s)',
-                        color: 'var(--ink-2)',
-                      }}
-                    >
-                      Loading the index
-                    </div>
-                  }
-                >
-                  <Chatbot greeting={chatGreeting} suggestedPrompts={suggestedPrompts} />
-                </Suspense>
+              <div
+                ref={chatFrameRef}
+                className="bb-chat-frame"
+                role="region"
+                aria-label="Resume chatbot"
+              >
+                {chatNear ? (
+                  <Suspense fallback={chatPlaceholder}>
+                    <Chatbot greeting={chatGreeting} suggestedPrompts={suggestedPrompts} />
+                  </Suspense>
+                ) : (
+                  chatPlaceholder
+                )}
               </div>
             </div>
           </section>

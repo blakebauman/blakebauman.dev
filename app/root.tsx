@@ -1,4 +1,5 @@
 import interTightWoff2 from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
+import jetbrainsMonoWoff2 from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import {
   isRouteErrorResponse,
   Links,
@@ -14,9 +15,10 @@ import './app.css';
 
 // Inter Tight is self-hosted and carries the whole type system, so its latin roman
 // is preloaded on every page. The italic is preloaded by the home route alone,
-// the one page that sets it above the fold. JetBrains Mono sits below the fold,
-// inside code blocks, and is left to load on demand. Vite bundles every woff2
-// into the build output, served same-origin.
+// the one page that sets it above the fold. JetBrains Mono's latin is preloaded
+// too: it is the metadata voice, in the masthead and the grid toggle on every
+// page, and left to the CSS it was the one request chained HTML → CSS → font.
+// Vite bundles every woff2 into the build output, served same-origin.
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
   // Starts downloading with the HTML rather than after the CSS is parsed. Font preloads require
@@ -24,6 +26,13 @@ export const links: Route.LinksFunction = () => [
   {
     rel: 'preload',
     href: interTightWoff2,
+    as: 'font',
+    type: 'font/woff2',
+    crossOrigin: 'anonymous',
+  },
+  {
+    rel: 'preload',
+    href: jetbrainsMonoWoff2,
     as: 'font',
     type: 'font/woff2',
     crossOrigin: 'anonymous',

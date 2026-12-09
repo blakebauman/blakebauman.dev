@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 // persona.ts, which is exactly the shape of duplication that drifts.
 import { resumeData } from '@/chat/data';
 import { DEFAULT_SUGGESTED_PROMPTS } from '@/lib/persona';
-import { CHAT_LIMITS } from '@/schemas';
+import { CHAT_LIMITS } from '@/schemas/limits';
 import { AssistantMessage } from './assistant-message';
 import { isExternal, sourceHref } from './source-href';
 import { TypingIndicator } from './typing-indicator';

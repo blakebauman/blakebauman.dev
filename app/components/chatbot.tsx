@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { v7 as uuidv7 } from 'uuid';
-import { CHAT_LIMITS } from '@/schemas';
+import { CHAT_LIMITS } from '@/schemas/limits';
 
 export interface ContextSource {
   label: string;
