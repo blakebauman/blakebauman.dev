@@ -244,7 +244,12 @@ describe('the loop', () => {
 });
 
 describe('attribution', () => {
-  const runWith = (steps: AgentRun['steps']): AgentRun => ({ messages: [], steps, matches: [] });
+  const runWith = (steps: AgentRun['steps']): AgentRun => ({
+    messages: [],
+    steps,
+    matches: [],
+    results: [],
+  });
 
   it('cites a targeted lookup, because the model named the entity itself', () => {
     const sources = attributeAgentSources(

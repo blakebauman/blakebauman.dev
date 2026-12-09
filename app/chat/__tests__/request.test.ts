@@ -130,3 +130,59 @@ describe('requestAI', () => {
     expect(data).toHaveProperty('requestId');
   });
 });
+
+/**
+ * The answering call must not be handed the loop's working transcript.
+ *
+ * That transcript replays each tool call as an assistant turn whose content is
+ * JSON and each result as a fenced `tool` turn, and usually ends on one. The
+ * answering call carries no `tools`, so the model cannot make a real call — but
+ * it can still imitate the shape it is continuing. In production it did both:
+ * once it answered a visitor with `{"name":"list_projects",…}`, and once with
+ * the get_profile result copied out verbatim, fence and all, until max_tokens
+ * cut it off. Reproduced against the live model at roughly one run in eight.
+ */
+describe('requestAI agent path', () => {
+  it('answers from a transcript that contains no tool protocol', async () => {
+    const answering: Array<Array<{ role: string; content: string }>> = [];
+    let hop = 0;
+    const run = vi.fn(async (_model: string, input: Record<string, unknown>) => {
+      if (input.text) return { data: [[0.1, 0.2, 0.3]] };
+      if (input.tools) {
+        hop += 1;
+        return hop === 1 ? { tool_calls: [{ name: 'get_profile', arguments: {} }] } : {};
+      }
+      answering.push(input.messages as Array<{ role: string; content: string }>);
+      return { response: 'An answer.' };
+    });
+    const env = {
+      AI: { run },
+      VECTORIZE: { query: vi.fn().mockResolvedValue({ matches: [] }) },
+      CHAT_LOGS_DB: null,
+      CHAT_AGENT_ENABLED: 'true',
+    } as unknown as Env;
+
+    const prompt = 'tell me about his work in detail';
+    const response = await requestAI({
+      request: new Request('http://test.com', { method: 'POST', body: JSON.stringify({ prompt }) }),
+      context: { cloudflare: { env, ctx: mockCtx } },
+    });
+
+    expect(response.status).toBe(200);
+    expect(hop).toBeGreaterThan(0);
+    expect(answering).toHaveLength(1);
+
+    const messages = answering[0] ?? [];
+    for (const message of messages) {
+      expect(['system', 'user', 'assistant']).toContain(message.role);
+      expect(message.content).not.toContain('<tool_result');
+      if (message.role === 'assistant') expect(message.content.trimStart()).not.toMatch(/^\{/);
+    }
+    expect(messages.at(-1)).toEqual({ role: 'user', content: prompt });
+
+    // What the tool returned still reaches the model, as fenced reference material.
+    const system = messages[0]?.content ?? '';
+    expect(system).toContain('<context>');
+    expect(system).toContain('/mcp');
+  });
+});

@@ -1,4 +1,10 @@
-import { type AgentRun, type AgentStep, attributeAgentSources, runAgentLoop } from '../agent/loop';
+import {
+  type AgentRun,
+  type AgentStep,
+  attributeAgentSources,
+  buildAnswerMessages,
+  runAgentLoop,
+} from '../agent/loop';
 import { serverErrorResponse } from '../lib/http';
 import {
   ChatQueryParamsSchema,
@@ -181,8 +187,10 @@ export async function requestAI({
         ? await searchResumeContext(env, prompt, resumeData, AI_CONTEXT_TEXT)
         : buildFullResumeContext(resumeData, AI_CONTEXT_TEXT);
 
+    // Never run.messages: that is the loop's working transcript, and a model
+    // continuing it imitates the tool protocol. See buildAnswerMessages.
     const messages = run
-      ? run.messages
+      ? buildAnswerMessages(resumeData, conversationHistory, prompt, run)
       : buildChatMessages(resumeData, resumeContext as ResumeContext, conversationHistory, prompt);
 
     const vectorMatchesCount = run ? run.matches.length : (resumeContext?.matches.length ?? 0);
