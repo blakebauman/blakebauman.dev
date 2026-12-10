@@ -18,8 +18,8 @@ export function loader({ params }: Route.LoaderArgs) {
   return { slug };
 }
 
-export function meta({ data }: Route.MetaArgs) {
-  const study = data?.slug ? caseStudyFor(data.slug) : undefined;
+export function meta({ loaderData }: Route.MetaArgs) {
+  const study = loaderData?.slug ? caseStudyFor(loaderData.slug) : undefined;
   if (!study) {
     return [{ title: 'Not found | Blake Bauman' }, { name: 'robots', content: 'noindex' }];
   }

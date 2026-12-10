@@ -1,5 +1,6 @@
 import interTightItalicWoff2 from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-italic.woff2?url';
 import { Resume } from '../components/resume';
+import { cloudflareContext } from '../context';
 import { chatGreetingFor, derivePersona, suggestedPromptsFor } from '../lib/persona';
 import { homeGraph, pageMeta } from '../lib/seo';
 import type { Route } from './+types/home';
@@ -7,7 +8,7 @@ import type { Route } from './+types/home';
 export function loader({ context, request }: Route.LoaderArgs) {
   const persona = derivePersona(request);
   return {
-    chatEnabled: context.cloudflare.env.CHAT_ENABLED === 'true',
+    chatEnabled: context.get(cloudflareContext).env.CHAT_ENABLED === 'true',
     persona,
     chatGreeting: chatGreetingFor(persona),
     suggestedPrompts: suggestedPromptsFor(persona),
