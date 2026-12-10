@@ -1,8 +1,9 @@
-import { createRequestHandler } from 'react-router';
+import { createRequestHandler, RouterContextProvider } from 'react-router';
 import { handleMcpRequest, MCP_CORS_HEADERS } from '../app/agent/mcp';
 import aiContextData from '../app/chat/ai-context.json';
 import { RETRIEVAL_CONFIG } from '../app/chat/context';
 import resumeData from '../app/chat/resume.json';
+import { cloudflareContext } from '../app/context';
 import { canonicalHostRedirect } from '../app/lib/canonical-host';
 import { isAuthorized, jsonResponse, serverErrorResponse } from '../app/lib/http';
 import { markdownFor } from '../app/lib/markdown';
@@ -97,15 +98,6 @@ async function checkRateLimit(
       ...corsHeaders,
     }
   );
-}
-
-declare module 'react-router' {
-  export interface AppLoadContext {
-    cloudflare: {
-      env: CloudflareEnvironment;
-      ctx: ExecutionContext;
-    };
-  }
 }
 
 const requestHandler = createRequestHandler(
@@ -382,9 +374,9 @@ export default {
     }
 
     // Handle all other routes with React Router
-    const response = await requestHandler(request, {
-      cloudflare: { env, ctx },
-    });
+    const context = new RouterContextProvider();
+    context.set(cloudflareContext, { env, ctx });
+    const response = await requestHandler(request, context);
 
     if (!(response.headers.get('Content-Type') ?? '').startsWith('text/html')) {
       return response;

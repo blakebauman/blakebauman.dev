@@ -1,6 +1,6 @@
 # blakebauman.com
 
-Personal portfolio and resume site built with React Router v7, deployed to Cloudflare Workers. Features an AI-powered chatbot that answers questions about the resume using Cloudflare Workers AI and Vectorize for semantic search.
+Personal portfolio and resume site built with React Router v8, deployed to Cloudflare Workers. Features an AI-powered chatbot that answers questions about the resume using Cloudflare Workers AI and Vectorize for semantic search.
 
 ## Commands
 
@@ -28,7 +28,7 @@ pnpm run vectorize:populate  # Populate vector index (requires VECTORIZE_ADMIN_K
 
 ## Architecture
 
-- **Framework**: React Router v7 with SSR
+- **Framework**: React Router v8 with SSR
 - **Styling**: Tailwind CSS v4
 - **Deployment**: Cloudflare Workers (static assets + server)
 - **AI**: Workers AI (embeddings + LLM), Vectorize (semantic search), KV (resume data)

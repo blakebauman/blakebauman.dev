@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Personal portfolio website (blakebauman.com) built with React Router v7 and deployed to Cloudflare Workers. Features an AI-powered chatbot that answers questions about the resume using Cloudflare AI and Vectorize for semantic search.
+Personal portfolio website (blakebauman.com) built with React Router v8 and deployed to Cloudflare Workers. Features an AI-powered chatbot that answers questions about the resume using Cloudflare AI and Vectorize for semantic search.
 
 ## Commands
 
@@ -20,26 +20,25 @@ pnpm run typecheck    # Generate types and run TypeScript checks
 `pnpm run dev` defaults to local bindings. AI and Vectorize have no local
 implementation, so `/api/chat` returns "Binding AI needs to be run remotely" and
 the rest of the site works normally. `REMOTE_BINDINGS=true` restores live
-bindings, but currently fails: Cloudflare rejects the preview session with error
-1031 ("Invalid Workers Preview configuration") on the account's workers.dev
-preview subdomain. Until that is fixed, the chatbot can only be exercised end to
-end against a deployment.
+bindings. Under the old dev proxy Cloudflare rejected the preview session with
+error 1031 ("Invalid Workers Preview configuration") on the account's workers.dev
+preview subdomain; that has not been retested since the move to the Vite plugin.
 
-**`pnpm run dev` does not run `workers/app.ts` at all.** The dev server uses
-`cloudflareDevProxy`, which supplies bindings to the React Router dev server;
-the worker entry is only the SSR build input. So everything that lives in its
-`fetch` — CORS, rate limiting, `/mcp`, `/api/populate-vectorize`,
-`/api/debug/retrieval`, `/api/admin/chat-logs`, the 405 gate on `/api/chat`,
-markdown for agents (`*.md` and `Accept: text/markdown`), and the `Link` /
-`Content-Signal` headers on HTML —
-is bypassed in dev, and those paths fall through to a React Router 404. To
-exercise any of it locally, `pnpm run build && pnpm exec wrangler dev --local`.
-Pass `--port` explicitly: other Workers projects on this machine hold 8787.
+`pnpm run dev` runs `workers/app.ts` inside the Workers runtime, through
+`@cloudflare/vite-plugin`, so `/mcp`, the admin routes, rate limiting, markdown
+for agents and the HTML headers all work in dev. To exercise the production
+bundle instead, `pnpm run build && pnpm exec wrangler dev --local`. Pass
+`--port` explicitly: other Workers projects on this machine hold 8787.
+
+The plugin is pinned to 1.x on purpose. 2.x does not read `wrangler.jsonc`; it
+needs `cloudflare.config.ts` and the `cf` CLI. The build writes its own deploy
+config under `build/server/`, which `wrangler dev` and `wrangler deploy` pick
+up, so **build before either command**: without one they use the source config.
 
 To exercise anything that needs AI or Vectorize locally, add `"remote": true` to
 those two bindings and run `wrangler dev` **without** `--local` (`--local`
 refuses remote bindings outright). That works — the 1031 preview-session failure
-above is specific to the Vite dev proxy's `getPlatformProxy` session, not to
+was seen with the old Vite dev proxy's `getPlatformProxy` session, not with
 per-binding remote mode. Two caveats: every request then bills real Workers AI
 usage and queries the live index, and `/api/chat` still takes the dev path
 regardless, because wrangler sets `NODE_ENV=development` and `request.ts` gates
@@ -112,7 +111,7 @@ index permanently — retrievable, stale, and invisible to every later populate.
 ## Architecture
 
 ### Stack
-- **Framework**: React Router v7 with SSR
+- **Framework**: React Router v8 with SSR
 - **Styling**: Tailwind CSS v4, plus a hand-written design system in `app/app.css`
 - **Type**: Inter Tight Variable for display, UI *and* body (`--font-body`
   aliases `--font-display`), JetBrains Mono Variable for code and for the

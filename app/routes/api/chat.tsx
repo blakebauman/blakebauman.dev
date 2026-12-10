@@ -1,5 +1,6 @@
 import type { ActionFunctionArgs } from 'react-router';
 import { requestAI } from '@/chat/request';
+import { cloudflareContext } from '@/context';
 
 // No loader is exported on purpose. This route used to export one, which meant
 // GET /api/chat ran the whole chat path — model call included — while the rate
@@ -8,5 +9,5 @@ import { requestAI } from '@/chat/request';
 // offer a second way in.
 
 export async function action({ request, context }: ActionFunctionArgs) {
-  return await requestAI({ request, context });
+  return await requestAI({ request, context: { cloudflare: context.get(cloudflareContext) } });
 }
