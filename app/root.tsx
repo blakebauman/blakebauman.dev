@@ -11,6 +11,8 @@ import {
 import type { Route } from './+types/root';
 import resumeData from './chat/resume.json';
 import { GRID_INIT_SCRIPT } from './components/grid';
+import { LiftField } from './components/lift-field';
+import { TYPED_INIT_SCRIPT } from './components/typed-heading';
 import './app.css';
 
 // Inter Tight is self-hosted and carries the whole type system, so its latin roman
@@ -42,13 +44,15 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The scripts below set data attributes here before React arrives.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* One committed look regardless of scheme, so one theme-color. */}
         <meta name="theme-color" content="#f8f9fa" />
         <script dangerouslySetInnerHTML={{ __html: GRID_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: TYPED_INIT_SCRIPT }} />
         {/*
           Title, description, canonical, Open Graph and JSON-LD are per route
           (app/lib/seo.ts). Declaring them here as well emitted every one of
@@ -76,7 +80,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <>
+      <LiftField />
+      <Outlet />
+    </>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

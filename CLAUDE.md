@@ -243,6 +243,18 @@ left to run it.
   retrieval prompt, with the gathered results as its `<context>`, so the loop
   and its fallback share one answering prompt.
 
+- **The loop is the wait, so it streams and hangs up early.** A hop with no
+  tool calls means "ready to answer", and the model says so by writing the whole
+  answer, which is discarded. `readHop` streams each hop and cancels it once it
+  turns to prose. A repeat of a `COMPLETE_TOOLS` call ends the loop; a repeat of
+  `get_project` or `search_record` gets the "you already called" nudge instead,
+  because that nudge is what leads the model on to `read_case_study`. Measured
+  over 25 live questions each way, the median first token went from 4.3s to 2.9s.
+- **The response starts before the answer exists.** `sseAnswerResponse` returns
+  at once and runs the loop inside the stream, sending a `steps` frame after
+  each tool call. A failure there is therefore an error frame, not a 500.
+  Stop aborts the work, but the runtime only notices a disconnect when a write
+  fails, so one made during the tool calls may not land until the answer starts.
 - **Retrieval is the fallback, and it stays that way.** `tryAgentLoop` returns
   null rather than throwing, and `/api/chat` falls through to
   `searchResumeContext` + `buildChatMessages`. A loop that broke must not cost
@@ -571,8 +583,11 @@ falls back to this one on any failure.
 5. `app/chat/prompt.ts` fences the retrieved text in `<context>` and labels it as
    data. Replayed conversation history is untrusted — a caller can forge an
    assistant turn — so it is sanitized, capped, and never treated as instructions.
-6. Workers AI streams the response; a leading SSE frame carries the sources that
-   grounded it, which the UI renders as chips
+6. Workers AI streams the response; a trailing SSE frame carries the sources that
+   grounded it, which the UI renders as chips. The UI paints once per animation
+   frame, and `markdown-lite.tsx` memoizes by block and closes half-arrived
+   marks. Those techniques are Streamdown's; the package is not used because it
+   adds 188 KB gzipped (139 KB for `streamdown/core`) to a 2 KB renderer
 7. Falls back to the full record (including recognition and the ai-context layer)
    if vector search is unavailable
 

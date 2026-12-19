@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { markdownComponents } from './markdown-components';
 
 /**
@@ -7,8 +7,11 @@ import { markdownComponents } from './markdown-components';
  * code blocks, links, headings, lists, blockquotes, tables, and rules — in a
  * few KB, replacing the react-markdown/micromark stack (~50 KB gzipped).
  *
- * Tolerant of mid-stream partial markdown: unclosed fences render as code,
- * unmatched emphasis markers render as literal text.
+ * Built to be re-rendered as an answer streams. The text is cut into blocks and
+ * each is memoized, so a token re-parses the block it lands in and not the ones
+ * above it. While streaming, marks left open at the end are closed, so bold text
+ * is bold from its first letter instead of flashing asterisks. An unclosed fence
+ * renders as code.
  */
 
 // Only allow link protocols that can't execute script.
@@ -261,6 +264,78 @@ function renderBlocks(content: string): ReactNode[] {
   return out;
 }
 
-export function MarkdownLite({ content }: { content: string }) {
-  return <>{renderBlocks(content)}</>;
+/**
+ * Cuts markdown into independently renderable blocks, at blank lines outside
+ * code fences. Every construct `renderBlocks` knows ends at a blank line except
+ * a fence, so rendering the pieces matches rendering the whole.
+ */
+export function splitBlocks(content: string): { blocks: string[]; openFence: boolean } {
+  const blocks: string[] = [];
+  let current: string[] = [];
+  let openFence = false;
+
+  for (const line of content.replaceAll('\r\n', '\n').split('\n')) {
+    if (!openFence && !line.trim()) {
+      if (current.length) blocks.push(current.join('\n'));
+      current = [];
+      continue;
+    }
+    if (openFence ? line.startsWith('```') : FENCE.test(line)) openFence = !openFence;
+    current.push(line);
+  }
+  if (current.length) blocks.push(current.join('\n'));
+
+  return { blocks, openFence };
+}
+
+const BARE_LIST_MARKER = /^\s*([-*+]|\d{1,2}[.)])\s*$/;
+const OPEN_LINK = /\[([^\]]*)(?:\]|\]\([^)\s]*)?$/;
+
+/**
+ * Completes the marks a half-arrived line has opened, so it renders as it will
+ * once the rest lands. Only the last line of a streaming answer needs it.
+ */
+export function closeOpenMarks(line: string): string {
+  if (BARE_LIST_MARKER.test(line)) return '';
+
+  // Inside an open code span every other mark is literal.
+  if ((line.split('`').length - 1) % 2) {
+    return line.endsWith('`') ? line.slice(0, -1) : `${line}\``;
+  }
+
+  const text = line.replace(OPEN_LINK, '$1');
+  const unmatched = text.replace(/`[^`]*`/g, '').replace(/\*\*.+?\*\*/g, '');
+  if (unmatched.includes('**')) {
+    if (text.endsWith('**')) return text.slice(0, -2);
+    return text.endsWith('*') ? `${text}*` : `${text}**`;
+  }
+  return text.replace(/(^|\s)\*$/, '$1');
+}
+
+const Block = memo(function Block({ source }: { source: string }) {
+  return <>{renderBlocks(source)}</>;
+});
+
+interface MarkdownLiteProps {
+  content: string;
+  isStreaming?: boolean;
+}
+
+export function MarkdownLite({ content, isStreaming = false }: MarkdownLiteProps) {
+  const { blocks, openFence } = splitBlocks(content);
+
+  const last = blocks.at(-1);
+  if (isStreaming && !openFence && last !== undefined) {
+    const lineStart = last.lastIndexOf('\n') + 1;
+    blocks[blocks.length - 1] = last.slice(0, lineStart) + closeOpenMarks(last.slice(lineStart));
+  }
+
+  return (
+    <>
+      {blocks.map((source, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: blocks are only ever appended
+        <Block key={index} source={source} />
+      ))}
+    </>
+  );
 }

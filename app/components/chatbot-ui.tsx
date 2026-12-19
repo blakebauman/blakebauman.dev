@@ -1,5 +1,5 @@
 import type { ChangeEvent, KeyboardEvent, RefObject } from 'react';
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 // Single source of truth. This list previously existed identically here and in
 // persona.ts, which is exactly the shape of duplication that drifts.
 import { resumeData } from '@/chat/data';
@@ -123,6 +123,85 @@ interface ChatbotUIProps {
   onToggleExpand: () => void;
 }
 
+/**
+ * One turn of the conversation.
+ *
+ * Memoized because an answer streams: every paint replaces the message being
+ * written and no other, and without this each one re-rendered, and re-parsed
+ * the markdown of, the entire transcript above it.
+ */
+const ChatTurn = memo(function ChatTurn({
+  msg,
+  isStreaming,
+}: {
+  msg: Message;
+  isStreaming: boolean;
+}) {
+  const isYou = msg.role === 'user';
+  // Still finding the answer. The steps accumulate above while it does.
+  const isPending = isStreaming && !msg.content;
+
+  return (
+    <div className={`bb-chat-msg ${isYou ? 'you' : 'blake'}${msg.failed ? ' failed' : ''}`}>
+      <div className="who">
+        <span className="mark" aria-hidden="true" /> {isYou ? 'You' : ASSISTANT_NAME}
+        {msg.failed && <span className="bb-chat-unanswered">Not answered</span>}
+      </div>
+      {/* What the assistant did to answer. Sits above the answer
+          because it happened before it, and because it is the one thing
+          on screen while the first tokens are still arriving. */}
+      {msg.role === 'assistant' && msg.steps && msg.steps.length > 0 && (
+        <div className="bb-chat-steps">{describeSteps(msg.steps)}</div>
+      )}
+      <div className="text">
+        {isPending ? (
+          <TypingIndicator />
+        ) : msg.role === 'assistant' ? (
+          <AssistantMessage content={msg.content} isStreaming={isStreaming} />
+        ) : (
+          msg.content
+        )}
+      </div>
+      {/* What the answer was grounded in. The page claims retrieval
+          over the same record it renders; this is that claim made
+          checkable rather than asserted. */}
+      {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
+        <div className="bb-chat-sources">
+          <span className="bb-chat-sources-label">Read from</span>
+          {msg.sources.map(source => {
+            // A source with a page of its own opens it: the proof is
+            // one click from the answer, not a name to go and find.
+            const href = sourceHref(source);
+            const key = `${source.label}:${source.title}`;
+            const label = `${source.label} — ${source.title}`;
+            if (!href) {
+              return (
+                <span key={key} className="bb-chat-source" title={label}>
+                  {source.title}
+                </span>
+              );
+            }
+            return (
+              <a
+                key={key}
+                className="bb-chat-source"
+                href={href}
+                title={label}
+                {...(isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {source.title}
+              </a>
+            );
+          })}
+        </div>
+      )}
+      {msg.timestamp > 0 && !isPending && (
+        <div className="timestamp">{formatTimestamp(msg.timestamp)}</div>
+      )}
+    </div>
+  );
+});
+
 export default function ChatbotUI({
   messages,
   suggestedPrompts = DEFAULT_SUGGESTED_PROMPTS,
@@ -213,70 +292,8 @@ export default function ChatbotUI({
         {messages.map((msg, index) => {
           const isLastMessage = index === messages.length - 1;
           const isStreaming = isLastMessage && isLoading && msg.role === 'assistant';
-          const isYou = msg.role === 'user';
 
-          return (
-            <div
-              key={msg.id}
-              className={`bb-chat-msg ${isYou ? 'you' : 'blake'}${msg.failed ? ' failed' : ''}`}
-            >
-              <div className="who">
-                <span className="mark" aria-hidden="true" /> {isYou ? 'You' : ASSISTANT_NAME}
-                {msg.failed && <span className="bb-chat-unanswered">Not answered</span>}
-              </div>
-              {/* What the assistant did to answer. Sits above the answer
-                  because it happened before it, and because it is the one thing
-                  on screen while the first tokens are still arriving. */}
-              {msg.role === 'assistant' && msg.steps && msg.steps.length > 0 && (
-                <div className="bb-chat-steps">{describeSteps(msg.steps)}</div>
-              )}
-              <div className="text">
-                {msg.role === 'assistant' ? (
-                  <AssistantMessage content={msg.content} isStreaming={isStreaming} />
-                ) : (
-                  msg.content
-                )}
-              </div>
-              {/* What the answer was grounded in. The page claims retrieval
-                  over the same record it renders; this is that claim made
-                  checkable rather than asserted. */}
-              {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
-                <div className="bb-chat-sources">
-                  <span className="bb-chat-sources-label">Read from</span>
-                  {msg.sources.map(source => {
-                    // A source with a page of its own opens it: the proof is
-                    // one click from the answer, not a name to go and find.
-                    const href = sourceHref(source);
-                    const key = `${source.label}:${source.title}`;
-                    const label = `${source.label} — ${source.title}`;
-                    if (!href) {
-                      return (
-                        <span key={key} className="bb-chat-source" title={label}>
-                          {source.title}
-                        </span>
-                      );
-                    }
-                    return (
-                      <a
-                        key={key}
-                        className="bb-chat-source"
-                        href={href}
-                        title={label}
-                        {...(isExternal(href)
-                          ? { target: '_blank', rel: 'noopener noreferrer' }
-                          : {})}
-                      >
-                        {source.title}
-                      </a>
-                    );
-                  })}
-                </div>
-              )}
-              {msg.timestamp > 0 && (
-                <div className="timestamp">{formatTimestamp(msg.timestamp)}</div>
-              )}
-            </div>
-          );
+          return <ChatTurn key={msg.id} msg={msg} isStreaming={isStreaming} />;
         })}
         {isLoading && messages[messages.length - 1]?.role !== 'assistant' && (
           <div className="bb-chat-msg blake" role="status" aria-label="Assistant is thinking">

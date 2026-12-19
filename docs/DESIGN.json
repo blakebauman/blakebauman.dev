@@ -353,6 +353,16 @@
         "name": "bb-top-wash",
         "value": "animation-timeline: scroll(); animation-range: 0 160px",
         "purpose": "Over the sky the top bar starts clear and takes its wash, hairline and blur across the first 160px of scroll. Behind @supports; without scroll timelines the bar keeps its wash."
+      },
+      {
+        "name": "typed heading",
+        "value": "46ms a character for a title, 30ms for a section (700ms at most)",
+        "purpose": "Each h1 and section h2 types once per page per browser. Any key or press finishes it. Off under prefers-reduced-motion."
+      },
+      {
+        "name": "lift field",
+        "value": "canvas; settles after 900ms of stillness",
+        "purpose": "Dots of the page grid rise into a ring of ink dashes around the pointer, clear of all text. Off under prefers-reduced-motion and on touch."
       }
     ],
     "breakpoints": [
@@ -580,7 +590,7 @@
       {
         "name": "The Motion Budget Rule",
         "section": "elevation",
-        "body": "Motion is state transition only: `--t-fast` 120ms and `--t-mid` 220ms on `cubic-bezier(0.22, 1, 0.36, 1)`. No scroll choreography, no entrance animation, and nothing that gates content on an animation finishing. `prefers-reduced-motion` reduces every duration to 0.01ms and removes every delay, including the overlay's 12ms per-column stagger."
+        "body": "Apart from two exceptions, motion is state transition only: `--t-fast` 120ms and `--t-mid` 220ms on `cubic-bezier(0.22, 1, 0.36, 1)`. No scroll choreography, no entrance animation, and nothing that gates content on an animation finishing. The exceptions: a heading types itself the first time it is reached, and the dot grid lifts around the pointer. `prefers-reduced-motion` reduces every duration to 0.01ms and removes every delay, including the overlay's 12ms per-column stagger."
       }
     ],
     "dos": [
@@ -608,7 +618,7 @@
       "Don't introduce a serif, a second sans, or any third family.",
       "Don't use a weight other than 400, 500 and 600, and don't use 600 for anything but `<strong>`.",
       "Don't add a radius, a shadow, a gradient surface or a decorative blur.",
-      "Don't add scroll-triggered animation, entrance reveals, or any motion outside the 120ms and 220ms state-transition budget.",
+      "Don't add scroll-triggered animation, entrance reveals, or any motion outside the 120ms and 220ms state-transition budget. Typed headings and the lift field are the two exceptions, not a precedent.",
       "Don't put the masthead rule inside a column. It is a child of the masthead grid spanning `1 / -1`, so it ends on the same line as the section stamps and the row actions.",
       "Don't put a new text colour on the dotted well without checking it against a dot by hand; the audit cannot see a `background-image`.",
       "Don't set body-size text in `--ink-3`. It is a stroke value, and on the live band it computes to 3.2:1.",

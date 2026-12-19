@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { v7 as uuidv7 } from 'uuid';
+import { readSseData } from '@/lib/sse';
 import { CHAT_LIMITS } from '@/schemas/limits';
 
 export interface ContextSource {
@@ -47,8 +48,8 @@ interface ChatResponse {
   error?: string;
 }
 
-// The stream carries four frame shapes: a leading steps frame when the agent
-// loop answered, the content frames, a trailing sources frame, and an error
+// The stream carries four frame shapes: a steps frame after each tool call the
+// agent loop makes, the content frames, a trailing sources frame, and an error
 // frame if generation breaks mid-response.
 interface StreamChunk {
   type?: 'steps' | 'sources' | 'error';
@@ -124,11 +125,17 @@ function loadMessages(greeting: string = DEFAULT_GREETING): Message[] {
 function saveMessages(messages: Message[]): void {
   if (typeof window === 'undefined') return;
   try {
-    sessionStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(messages.filter(msg => !msg.failed)));
+    sessionStorage.setItem(
+      CHAT_HISTORY_KEY,
+      JSON.stringify(messages.filter(msg => msg.content && !msg.failed))
+    );
   } catch {
     // Ignore storage errors (e.g., quota exceeded)
   }
 }
+
+// How near the bottom still counts as reading the latest, in pixels.
+const FOLLOW_THRESHOLD = 48;
 
 // Lazy load the chatbot UI
 const ChatbotUI = lazy(() => import('@/components/chatbot-ui'));
@@ -155,10 +162,13 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
   // The request in flight, so Stop can end it.
   const abortRef = useRef<AbortController | null>(null);
 
+  // Whether the transcript follows the answer. Scrolling up to reread lets go
+  // of it; returning to the bottom, or asking again, takes hold.
+  const followRef = useRef(true);
+
   const scrollToBottom = useCallback(() => {
-    if (messagesContainerRef.current) {
-      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
-    }
+    const container = messagesContainerRef.current;
+    if (container && followRef.current) container.scrollTop = container.scrollHeight;
   }, []);
 
   // Hydrate from sessionStorage after mount (avoids SSR mismatch)
@@ -192,17 +202,27 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
   // so the node observed on one side is gone on the other.
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentional trigger on isExpanded change
   useEffect(() => {
-    const container = messagesContentRef.current;
-    if (!container) return;
+    const content = messagesContentRef.current;
+    const container = messagesContainerRef.current;
+    if (!content || !container) return;
 
     const observer = new MutationObserver(scrollToBottom);
-    observer.observe(container, {
+    observer.observe(content, {
       childList: true,
       subtree: true,
       characterData: true,
     });
 
-    return () => observer.disconnect();
+    const trackFollow = () => {
+      const below = container.scrollHeight - container.scrollTop - container.clientHeight;
+      followRef.current = below <= FOLLOW_THRESHOLD;
+    };
+    container.addEventListener('scroll', trackFollow, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      container.removeEventListener('scroll', trackFollow);
+    };
   }, [scrollToBottom, isExpanded]);
 
   // Scroll to bottom when expanded state changes (after transition)
@@ -211,12 +231,6 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
     const timeout = setTimeout(scrollToBottom, 250);
     return () => clearTimeout(timeout);
   }, [isExpanded, scrollToBottom]);
-
-  // Scroll to bottom when messages change
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional trigger on messages change
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, scrollToBottom]);
 
   // Scroll the messages container to its bottom on mount. Intentionally no input
   // focus here: focusing on load makes the browser scroll the page to the chat.
@@ -236,10 +250,12 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
     wasLoadingRef.current = isLoading;
   }, [isLoading]);
 
-  // Persist messages to sessionStorage
+  // Persist when a turn starts or ends, not on every token of one: this
+  // serializes the whole transcript, synchronously, on the main thread.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: messages is read when a turn starts or ends, not tracked
   useEffect(() => {
     saveMessages(messages);
-  }, [messages]);
+  }, [messages.length, isLoading]);
 
   const sendMessage = async (promptOverride?: string) => {
     const messageText = promptOverride ?? input;
@@ -255,6 +271,7 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
     // A retry replaces the failed turn rather than stacking a second copy of it.
     setMessages(prev => [...prev.filter(msg => !msg.failed), newMessage]);
     setInput('');
+    followRef.current = true;
     setIsLoading(true);
     setError(null);
     setFailedPrompt(null);
@@ -271,7 +288,7 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
 
     const controller = new AbortController();
     abortRef.current = controller;
-    // What had streamed when the visitor stopped it, if anything.
+    // The answer as received so far; kept if the visitor stops it.
     let partialContent = '';
 
     try {
@@ -306,91 +323,67 @@ export default function Chatbot({ greeting, suggestedPrompts }: ChatbotProps = {
         // Add placeholder message for streaming
         setMessages(prev => [...prev, placeholderMessage]);
 
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let accumulatedContent = '';
+        const patchAnswer = (fields: Partial<Message>) =>
+          setMessages(prev =>
+            prev.map(msg => (msg.id === assistantMessageId ? { ...msg, ...fields } : msg))
+          );
+
+        // Tokens arrive faster than the screen refreshes and in bursts, so they
+        // are painted once per frame rather than once each.
+        let frame = 0;
+        const paint = () => {
+          frame = 0;
+          patchAnswer({ content: partialContent });
+        };
 
         let streamError: string | null = null;
 
-        const processLine = (line: string) => {
-          if (!line.startsWith('data: ')) return;
-          const data = line.slice(6).trim();
-          if (data === '[DONE]') return;
-          try {
-            const parsed = JSON.parse(data) as StreamChunk;
+        try {
+          for await (const data of readSseData(res.body)) {
+            let parsed: StreamChunk;
+            try {
+              parsed = JSON.parse(data) as StreamChunk;
+            } catch {
+              // Ignore malformed events
+              continue;
+            }
 
-            // Steps lead: the loop has already finished by the time the answer
-            // starts, so what the assistant did is on screen while it writes.
             if (parsed.type === 'steps' && parsed.steps) {
-              const steps = parsed.steps;
-              setMessages(prev =>
-                prev.map(msg => (msg.id === assistantMessageId ? { ...msg, steps } : msg))
-              );
-              return;
-            }
-
-            // Sources trail: attribution is computed from the finished answer,
-            // so the citation cannot exist until the last token has arrived.
-            if (parsed.type === 'sources' && parsed.sources) {
-              const sources = parsed.sources;
-              setMessages(prev =>
-                prev.map(msg => (msg.id === assistantMessageId ? { ...msg, sources } : msg))
-              );
-              return;
-            }
-
-            if (parsed.type === 'error') {
+              // Sent after each tool call, so what the assistant is doing is on
+              // screen while it does it. Each frame carries every step so far.
+              patchAnswer({ steps: parsed.steps });
+            } else if (parsed.type === 'sources' && parsed.sources) {
+              // Sources trail: attribution is computed from the finished
+              // answer, so the citation cannot exist until the last token has.
+              patchAnswer({ sources: parsed.sources });
+            } else if (parsed.type === 'error') {
               streamError = parsed.error ?? 'The response was interrupted.';
-              return;
+            } else if (typeof parsed.content === 'string' && parsed.content !== '') {
+              // The server guarantees a string, and this checks anyway: an open
+              // page outlives the worker version that served it, so the frames
+              // arriving here are not necessarily the ones the current code
+              // sends. `+=` on an object renders "[object Object]" into the
+              // answer, and the comparison is against '' rather than truthiness
+              // so that a "0" token is kept.
+              partialContent += parsed.content;
+              frame ||= requestAnimationFrame(paint);
             }
-
-            // The transform guarantees a string, and this checks anyway: an
-            // open page outlives the worker version that served it, so the
-            // frames arriving here are not necessarily the ones the current
-            // code sends. `+=` on an object renders "[object Object]" into the
-            // answer, and the comparison is against '' rather than truthiness
-            // because a "0" token arrives from Workers AI as the number 0 and
-            // a truthy check deletes it.
-            if (typeof parsed.content === 'string' && parsed.content !== '') {
-              accumulatedContent += parsed.content;
-              partialContent = accumulatedContent;
-              // Update the message with accumulated content
-              setMessages(prev =>
-                prev.map(msg =>
-                  msg.id === assistantMessageId ? { ...msg, content: accumulatedContent } : msg
-                )
-              );
-            }
-          } catch {
-            // Ignore malformed events
           }
-        };
-
-        // SSE events can be split across network chunks; buffer the trailing partial
-        // line and prepend it to the next chunk so no tokens are dropped.
-        let buffer = '';
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) {
-            buffer += decoder.decode();
-            if (buffer) processLine(buffer);
-            break;
-          }
-
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() ?? '';
-          for (const line of lines) {
-            processLine(line);
+        } finally {
+          // Frames do not fire in a background tab, and a stopped answer keeps
+          // what it had, so the last of the text is painted here either way.
+          if (frame) {
+            cancelAnimationFrame(frame);
+            paint();
           }
         }
 
         // A stream that broke after emitting text keeps what it produced; the
         // error only replaces the answer when there is no answer to keep.
-        if (streamError && !accumulatedContent) {
+        if (streamError && !partialContent) {
           throw new Error(streamError);
         }
-        if (!accumulatedContent) {
+        if (!partialContent) {
           throw new Error('No content received from stream');
         }
       } else {

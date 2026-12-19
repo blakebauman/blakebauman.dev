@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { McpStamp } from '@/components/mcp-stamp';
 import { Sky } from '@/components/sky';
+import { TypedHeading } from '@/components/typed-heading';
 import resumeData from '../chat/resume.json';
 import { GridOverlay, GridToggle } from '../components/grid';
 import { CASE_STUDIES, type CaseStudySection, caseStudyFor } from '../content/case-studies';
@@ -35,7 +36,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 function Section({ section }: { section: CaseStudySection }) {
   return (
     <section className="bb-cs-sec">
-      <h2>{section.heading}</h2>
+      <TypedHeading as="h2">{section.heading}</TypedHeading>
 
       {section.paragraphs?.map(p => (
         <p key={p.slice(0, 48)}>{p}</p>
@@ -133,7 +134,7 @@ export default function Work({ loaderData }: Route.ComponentProps) {
           <Link className="bb-back" to="/#work">
             ← All work
           </Link>
-          <h1>{study.name}</h1>
+          <TypedHeading as="h1">{study.name}</TypedHeading>
           <p className="one-line">{study.oneLine}</p>
 
           <dl className="bb-cs-meta">
@@ -168,7 +169,7 @@ export default function Work({ loaderData }: Route.ComponentProps) {
           ))}
 
           <section className="bb-cs-sec">
-            <h2>Ask about it</h2>
+            <TypedHeading as="h2">Ask about it</TypedHeading>
             <p>
               The assistant on the home page answers from this same record, and will tell you what
               is not on it.
