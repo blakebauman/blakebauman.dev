@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { McpStamp } from '@/components/mcp-stamp';
 import { Sky } from '@/components/sky';
+import { TypedHeading } from '@/components/typed-heading';
 import resumeData from '../chat/resume.json';
 import { LEAD_SLUGS, leadCopyFor } from '../content/case-studies';
 import { orderProjects, type Persona } from '../lib/persona';
@@ -214,9 +215,9 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
         <section className="bb-wrap bb-masthead" id="top">
           {/* No eyebrow here: the subhead opens with the job title verbatim,
               so a label above the name was pure repetition. */}
-          <h1>
-            Hello, I’m <span className="name">{resumeData.name}</span>
-          </h1>
+          <TypedHeading as="h1" name={resumeData.name}>
+            Hello, I’m
+          </TypedHeading>
 
           <div className="bb-rule" aria-hidden="true" />
 
@@ -255,7 +256,9 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
 
         <section className="bb-wrap bb-sec" id="work" aria-labelledby="work-label">
           <div className="bb-sec-head">
-            <h2 id="work-label">The work</h2>
+            <TypedHeading as="h2" id="work-label">
+              The work
+            </TypedHeading>
             <span className="rule" aria-hidden="true" />
             <span className="stamp">{lead.length} in depth</span>
           </div>
@@ -306,7 +309,9 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
           aria-labelledby="position-label"
         >
           <div className="bb-sec-head">
-            <h2 id="position-label">Position</h2>
+            <TypedHeading as="h2" id="position-label">
+              Position
+            </TypedHeading>
             <span className="rule" aria-hidden="true" />
           </div>
           <div className="body-grid">
@@ -362,7 +367,9 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
 
         <section className="bb-wrap bb-sec bb-record" id="record" aria-labelledby="record-label">
           <div className="bb-sec-head">
-            <h2 id="record-label">Record</h2>
+            <TypedHeading as="h2" id="record-label">
+              Record
+            </TypedHeading>
             <span className="rule" aria-hidden="true" />
             <span className="stamp">{resumeData.experience.length} roles</span>
           </div>
@@ -403,7 +410,9 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
         {chatEnabled && (
           <section className="bb-wrap bb-sec" id="ask" aria-labelledby="ask-label">
             <div className="bb-sec-head">
-              <h2 id="ask-label">{resumeData.copy.artifactHeading}</h2>
+              <TypedHeading as="h2" id="ask-label">
+                {resumeData.copy.artifactHeading}
+              </TypedHeading>
               <span className="rule" aria-hidden="true" />
               <span className="stamp">Workers AI</span>
             </div>
@@ -438,7 +447,9 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
 
         <section className="bb-wrap bb-sec" id="contact" aria-labelledby="contact-label">
           <div className="bb-sec-head">
-            <h2 id="contact-label">Contact</h2>
+            <TypedHeading as="h2" id="contact-label">
+              Contact
+            </TypedHeading>
             <span className="rule" aria-hidden="true" />
           </div>
           <div className="bb-colophon-grid">

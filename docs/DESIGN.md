@@ -349,7 +349,7 @@ The one blur in the build is functional: the sticky top bar is a 92% ground wash
 
 **The Contained Content Rule.** A container that holds its own content (the conversation, a diagram, a code block) sits on `--well` inside a 1px `--ink-3` stroke. The well is whatever one step off the current ground is, so the same rule works on the sheet and on a band.
 
-**The Motion Budget Rule.** Motion is state transition only: `--t-fast` 120ms and `--t-mid` 220ms on `cubic-bezier(0.16, 1, 0.3, 1)`. No scroll choreography, no entrance animation, and nothing that gates content on an animation finishing. One exception is tied to scroll: over the sky the top bar goes from clear to its wash across the first 160px (see Dither). `prefers-reduced-motion` reduces every duration to 0.01ms and removes every delay, including the overlay's 12ms per-column stagger.
+**The Motion Budget Rule.** Apart from the exceptions below, motion is state transition only: `--t-fast` 120ms and `--t-mid` 220ms on `cubic-bezier(0.16, 1, 0.3, 1)`. No scroll choreography, no entrance animation, and nothing that gates content on an animation finishing. One exception is tied to scroll: over the sky the top bar goes from clear to its wash across the first 160px (see Dither). Two exceptions answer the reader and are described under Arrival and Cursor: a heading types itself the first time it is reached, and the dot grid lifts around the pointer. `prefers-reduced-motion` reduces every duration to 0.01ms and removes every delay, including the overlay's 12ms per-column stagger.
 
 ## Components
 
@@ -438,6 +438,12 @@ The sky does not print, and the padding made for the sky is released in print.
 
 Audited after the dot grid went page-wide, with each text colour also checked against a dot of the grid it sits on: 123 text elements on `/` (lowest 6.32:1 on its ground, 5.28:1 on a dot) and 83 on `/work/felix` (7.40:1 and 6.50:1), none below AA. The check composites the dot over the resolved ground; it still covers resting states only.
 
+### Arrival and Cursor
+- **Typed headings (`app/components/typed-heading.tsx`):** every `h1` and section `h2` types itself the first time a browser visits that page, once. The title types on arrival with a caret in ink, in under two seconds; a section's heading types as it is scrolled to, in 700ms or less, and the rule beside or under it draws along. The letters hold their space from the start, so nothing moves. Only the heading is hidden, never the content under it, and a section heading already on screen at load is left alone. Any key or press finishes it, and on a title so does scrolling. A link to a section, or with a `?ask=`, does not type. Without JavaScript the headings are simply there.
+- **Lift field (`app/components/lift-field.tsx`):** one fixed canvas behind every page. Near the pointer the points of the dot grid rise into a ring of short ink dashes, 11% of the viewport in radius between 130 and 330px, turning around it. It follows the caret while a heading types, and a finished title sends one ring outward. It is ink only. Dashes fade out within 30px of any line of text, measured where each dash lands, and the chat, figures and code blocks are kept clear whole. When the pointer rests for 900ms it settles and the loop stops: at rest nothing is drawn. Touch does not raise it.
+
+Neither runs under `prefers-reduced-motion`.
+
 ### Print
 Everything resets to ink on white. `--ground`, `--well` and `--chip` become `#fff`, `--ink` and `--signal` become `#111`, and `--dot` goes transparent. Every band, code block and figure scope is reset the same way, with `--live` flattened to `#111` inside them. `--fill` flattens to `#f0f0f0` and `--fill-lift` to `#999`, not to white, because they carry the diagram nodes and the code header. Body drops to 11pt. The overlay, the top bar, the Ask section and the index note are removed. The figure's 660px floor is released so a diagram scales to the page.
 
@@ -471,7 +477,7 @@ A 1200 by 630 card in the same system: sheet ground, artifact name at 500, 0.88 
 - **Don't** introduce a serif, a second sans, or any third family.
 - **Don't** use a weight other than 400, 500 and 600, and don't use 600 for anything but `<strong>`.
 - **Don't** add a radius, a shadow, a gradient surface or a decorative blur.
-- **Don't** add scroll-triggered animation, entrance reveals, or any motion outside the 120ms and 220ms state-transition budget.
+- **Don't** add scroll-triggered animation, entrance reveals, or any motion outside the 120ms and 220ms state-transition budget. Typed headings and the lift field are the two exceptions, not a precedent.
 - **Don't** put the masthead rule inside a column. It is a child of the masthead grid spanning `1 / -1`, so it ends on the same line as the section stamps and the row actions.
 - **Don't** put a new text colour on the dotted well without checking it against a dot by hand; the audit cannot see a `background-image`.
 - **Don't** set body-size text in `--ink-3`. It is a stroke value, and on the live band it computes to 3.2:1.

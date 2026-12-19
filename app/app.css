@@ -2883,6 +2883,90 @@ html:has(.bb-chat-modal[open]) {
 }
 
 /* ---------------------------------------------------------------------------
+   Arrival and cursor
+
+   Headings type themselves the first time a visitor reaches them, and the dot
+   grid lifts around the cursor. See app/components/typed-heading.tsx and
+   app/components/lift-field.tsx.
+--------------------------------------------------------------------------- */
+/* Visibility rather than display, so a line holds its full size from the start
+   and nothing below it moves. Hidden for the whole run of the animation, so a
+   letter lands on the frame its caret does. */
+:is([data-hello] h1, [data-typing]) .key {
+  position: relative;
+  animation: bb-key var(--at) step-end;
+}
+
+:is([data-hello] h1, [data-typing]) .key::after {
+  content: "";
+  position: absolute;
+  top: 0.22em;
+  left: calc(100% + 0.04em);
+  width: max(2px, 0.055em);
+  height: 0.76em;
+  background: var(--signal);
+  visibility: hidden;
+  animation: bb-caret var(--hold) step-end var(--at);
+}
+
+/* The caret waits a moment after the last letter, blinking, then goes. */
+:is([data-hello] h1, [data-typing]) > span > .key:last-child::after,
+:is([data-hello] h1, [data-typing]) .name .key:last-child::after {
+  animation: bb-caret-rest 1300ms step-end var(--at);
+}
+
+/* The rule that belongs to a heading is drawn as it is typed. */
+:is([data-hello] h1, [data-typing]) + :is(.bb-rule, .rule) {
+  transform-origin: left;
+  animation: bb-rule-draw 900ms var(--ease);
+}
+
+@keyframes bb-key {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes bb-caret {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes bb-caret-rest {
+  0%,
+  50% {
+    visibility: visible;
+  }
+  25%,
+  75% {
+    visibility: hidden;
+  }
+}
+
+@keyframes bb-rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Under everything on every page, above only the dots the body paints. */
+.bb-lift {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bb-lift canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------
    Sky
 
    The site's one use of dither. It is illustration: no running text sits on
