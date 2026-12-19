@@ -134,7 +134,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         </div>
       </main>
 
-      <footer className="bb-wrap bb-stamps bb-on-artifact" style={{ marginTop: 'auto' }}>
+      <footer className="bb-wrap bb-stamps" style={{ marginTop: 'auto' }}>
         <div className="bb-stamps-row">
           <span>Set in Inter Tight</span>
           <span>

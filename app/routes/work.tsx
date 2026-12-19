@@ -198,7 +198,7 @@ export default function Work({ loaderData }: Route.ComponentProps) {
         </div>
       </main>
 
-      <footer className="bb-wrap bb-stamps bb-on-artifact">
+      <footer className="bb-wrap bb-stamps">
         <Sky variant="foot" />
         <div className="bb-stamps-row">
           <span>Set in Inter Tight</span>
