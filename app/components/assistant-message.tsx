@@ -8,7 +8,7 @@ interface AssistantMessageProps {
 export function AssistantMessage({ content, isStreaming = false }: AssistantMessageProps) {
   return (
     <>
-      <MarkdownLite content={content} />
+      <MarkdownLite content={content} isStreaming={isStreaming} />
       {isStreaming && <span className="bb-chat-cursor" aria-hidden="true" />}
     </>
   );

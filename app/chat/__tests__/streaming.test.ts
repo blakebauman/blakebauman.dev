@@ -1,10 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
-import { sseMessageResponse, sseTransformResponse } from '../streaming';
+import type { ContextSource } from '../context';
+import { sseAnswerResponse, sseMessageResponse } from '../streaming';
+
+/** An answer that needed no preparation, which is all these cases are about. */
+const streamAnswer = (
+  stream: ReadableStream,
+  onComplete: (answer: string) => void,
+  resolveSources: (answer: string) => ContextSource[] = () => []
+) => sseAnswerResponse(async () => ({ stream, onComplete, resolveSources }));
 
 async function readFrames(response: Response): Promise<string[]> {
   const text = await response.text();
   return text
     .split('\n\n')
+    .filter(frame => frame.startsWith('data: '))
     .map(frame => frame.replace(/^data: /, '').trim())
     .filter(Boolean);
 }
@@ -32,7 +41,7 @@ describe('sseMessageResponse', () => {
   });
 });
 
-describe('sseTransformResponse', () => {
+describe('a prepared answer', () => {
   it('translates upstream response frames into content frames', async () => {
     const stream = upstream([
       'data: {"response":"Hello"}\n\n',
@@ -41,7 +50,7 @@ describe('sseTransformResponse', () => {
     ]);
 
     const onComplete = vi.fn();
-    const frames = await readFrames(sseTransformResponse(stream, onComplete));
+    const frames = await readFrames(streamAnswer(stream, onComplete));
 
     expect(frames.filter(f => f !== '[DONE]').map(f => JSON.parse(f).content)).toEqual([
       'Hello',
@@ -65,7 +74,7 @@ describe('sseTransformResponse', () => {
     ]);
 
     const onComplete = vi.fn();
-    const frames = await readFrames(sseTransformResponse(stream, onComplete));
+    const frames = await readFrames(streamAnswer(stream, onComplete));
     const contents = frames.filter(f => f !== '[DONE]').map(f => JSON.parse(f).content);
 
     expect(contents).toEqual(['fold passes ', '4', '0', '/40']);
@@ -92,7 +101,7 @@ describe('sseTransformResponse', () => {
     ]);
 
     const onComplete = vi.fn();
-    const frames = await readFrames(sseTransformResponse(stream, onComplete));
+    const frames = await readFrames(streamAnswer(stream, onComplete));
     const contents = frames.filter(f => f !== '[DONE]').map(f => JSON.parse(f).content);
 
     expect(contents).toEqual([' this role since', ' 2022', ' to 202', '2.']);
@@ -112,7 +121,7 @@ describe('sseTransformResponse', () => {
     ]);
 
     const onComplete = vi.fn();
-    const frames = await readFrames(sseTransformResponse(stream, onComplete));
+    const frames = await readFrames(streamAnswer(stream, onComplete));
     const contents = frames.filter(f => f !== '[DONE]').map(f => JSON.parse(f).content);
 
     expect(contents).toEqual(['Blake built ', 'fold.']);
@@ -128,7 +137,7 @@ describe('sseTransformResponse', () => {
     const stream = upstream(['data: {"resp', 'onse":"split"}\n\n', 'data: [DONE]\n\n']);
 
     const onComplete = vi.fn();
-    await readFrames(sseTransformResponse(stream, onComplete));
+    await readFrames(streamAnswer(stream, onComplete));
 
     expect(onComplete).toHaveBeenCalledWith('split');
   });
@@ -140,7 +149,7 @@ describe('sseTransformResponse', () => {
     const sources = [{ label: 'Projects', title: 'felix' }];
     const resolve = vi.fn().mockReturnValue(sources);
 
-    const frames = await readFrames(sseTransformResponse(stream, vi.fn(), resolve));
+    const frames = await readFrames(streamAnswer(stream, vi.fn(), resolve));
 
     expect(resolve).toHaveBeenCalledWith('Felix is a harness.');
     expect(JSON.parse(frames[0] as string)).toEqual({ content: 'Felix is a harness.' });
@@ -150,7 +159,7 @@ describe('sseTransformResponse', () => {
 
   it('omits the sources frame when attribution finds nothing', async () => {
     const frames = await readFrames(
-      sseTransformResponse(upstream(['data: {"response":"a"}\n\n']), vi.fn(), () => [])
+      streamAnswer(upstream(['data: {"response":"a"}\n\n']), vi.fn(), () => [])
     );
 
     expect(frames.some(f => f.includes('"sources"'))).toBe(false);
@@ -161,7 +170,7 @@ describe('sseTransformResponse', () => {
     // in attribution must not cost the reader their response.
     const onComplete = vi.fn();
     const frames = await readFrames(
-      sseTransformResponse(upstream(['data: {"response":"kept"}\n\n']), onComplete, () => {
+      streamAnswer(upstream(['data: {"response":"kept"}\n\n']), onComplete, () => {
         throw new Error('attribution blew up');
       })
     );
@@ -181,7 +190,7 @@ describe('sseTransformResponse', () => {
 
     // controller.error() left the client with a truncated stream and nothing to
     // explain it. The client needs a frame it can render.
-    const frames = await readFrames(sseTransformResponse(failing, vi.fn()));
+    const frames = await readFrames(streamAnswer(failing, vi.fn()));
     const errorFrame = frames
       .map(f => JSON.parse(f === '[DONE]' ? '{}' : f))
       .find(f => f.type === 'error');
@@ -198,15 +207,72 @@ describe('sseTransformResponse', () => {
     ]);
 
     const onComplete = vi.fn();
-    await readFrames(sseTransformResponse(stream, onComplete));
+    await readFrames(streamAnswer(stream, onComplete));
 
     expect(onComplete).toHaveBeenCalledWith('ok');
   });
 
   it('does not call onComplete when nothing was generated', async () => {
     const onComplete = vi.fn();
-    await readFrames(sseTransformResponse(upstream(['data: [DONE]\n\n']), onComplete));
+    await readFrames(streamAnswer(upstream(['data: [DONE]\n\n']), onComplete));
 
     expect(onComplete).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * The response used to be returned only once the tool loop had finished, so a
+ * visitor waited 4 to 18 seconds without so much as a status line.
+ */
+describe('sseAnswerResponse', () => {
+  it('sends steps while the answer is still being prepared', async () => {
+    let finish = () => {};
+    const gate = new Promise<void>(resolve => {
+      finish = resolve;
+    });
+    const response = sseAnswerResponse(async ({ emitSteps }) => {
+      emitSteps([{ tool: 'get_project', args: { name: 'felix' }, ok: true }]);
+      await gate;
+      return {
+        stream: upstream(['data: {"response":"finished"}\n\n']),
+        onComplete: vi.fn(),
+        resolveSources: () => [],
+      };
+    });
+
+    const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+    const decoder = new TextDecoder();
+    let seen = '';
+    while (!seen.includes('"steps"')) seen += decoder.decode((await reader.read()).value);
+    expect(seen).toContain('felix');
+
+    finish();
+    for (let next = await reader.read(); !next.done; next = await reader.read()) {
+      seen += decoder.decode(next.value);
+    }
+    expect(seen).toContain('finished');
+  });
+
+  it('reports a failed preparation as an error frame that leaks nothing', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const frames = await readFrames(
+      sseAnswerResponse(async () => {
+        throw new Error('binding AI is misconfigured');
+      })
+    );
+    expect(JSON.parse(frames[0] as string).type).toBe('error');
+    expect(frames.join()).not.toContain('misconfigured');
+    expect(frames.at(-1)).toBe('[DONE]');
+    error.mockRestore();
+  });
+
+  it('signals the work to stop when the visitor does', async () => {
+    let signal: AbortSignal | undefined;
+    const response = sseAnswerResponse(progress => {
+      signal = progress.signal;
+      return new Promise(() => {});
+    });
+    await response.body?.cancel();
+    expect(signal?.aborted).toBe(true);
   });
 });

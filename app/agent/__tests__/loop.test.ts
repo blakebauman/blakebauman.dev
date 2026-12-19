@@ -243,6 +243,124 @@ describe('the loop', () => {
   });
 });
 
+/**
+ * The loop is dead air: nothing can be answered until it ends. Timed against
+ * the live model, most of it was the closing hop writing a whole answer that
+ * the loop discards, and hops spent re-asking for a result already in hand.
+ */
+describe('time to the answer', () => {
+  function streamOf(frames: unknown[]) {
+    const encoder = new TextEncoder();
+    const state = { read: 0, cancelled: false };
+    const stream = new ReadableStream(
+      {
+        pull(controller) {
+          const next = frames[state.read];
+          if (next === undefined) return controller.close();
+          state.read += 1;
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(next)}\n\n`));
+        },
+        cancel() {
+          state.cancelled = true;
+        },
+      },
+      { highWaterMark: 0 }
+    );
+    return { stream, state };
+  }
+
+  const toolDelta = (index: number, fn: Record<string, string>) => ({
+    choices: [{ delta: { tool_calls: [{ index, function: fn }] } }],
+    tool_calls: [fn],
+  });
+  const prose = (content: string) => ({ choices: [{ delta: { content } }], response: content });
+  const envStreaming = (...streams: ReadableStream[]) =>
+    ({ AI: { run: vi.fn(async () => streams.shift()) }, VECTORIZE: {} }) as unknown as Env;
+
+  it('assembles tool calls streamed in fragments', async () => {
+    const call = streamOf([
+      toolDelta(0, { name: 'get_project' }),
+      toolDelta(0, { arguments: '{"name": "' }),
+      toolDelta(0, { arguments: 'felix"}' }),
+      toolDelta(1, { name: 'list_experience' }),
+      toolDelta(1, { arguments: '{}' }),
+    ]);
+    const result = await run(envStreaming(call.stream, streamOf([]).stream));
+    expect(result.steps).toEqual([
+      { tool: 'get_project', args: { name: 'felix' }, ok: true },
+      { tool: 'list_experience', args: {}, ok: true },
+    ]);
+  });
+
+  it('reads whole calls in the native streamed shape', async () => {
+    const call = streamOf([{ tool_calls: [{ name: 'get_profile', arguments: {} }] }]);
+    const result = await run(envStreaming(call.stream, streamOf([]).stream));
+    expect(result.steps.map(s => s.tool)).toEqual(['get_profile']);
+  });
+
+  it('hangs up on a hop that has started writing the answer', async () => {
+    const answer = streamOf(Array.from({ length: 200 }, () => prose('some words ')));
+    await run(envStreaming(answer.stream));
+    expect(answer.state.cancelled).toBe(true);
+    expect(answer.state.read).toBeLessThan(20);
+  });
+
+  it('still hears a tool call that follows a short preamble', async () => {
+    const call = streamOf([
+      prose('Let me look.'),
+      toolDelta(0, { name: 'get_profile' }),
+      toolDelta(0, { arguments: '{}' }),
+    ]);
+    const result = await run(envStreaming(call.stream, streamOf([]).stream));
+    expect(result.steps.map(s => s.tool)).toEqual(['get_profile']);
+  });
+
+  it('ends when the model re-asks for a result that was already complete', async () => {
+    const repeat = { tool_calls: [{ name: 'list_experience', arguments: {} }] };
+    const model = scriptedModel([repeat, repeat, repeat]);
+    const result = await run(envWith(model));
+    expect(model.turns()).toBe(2);
+    expect(result.steps).toHaveLength(1);
+  });
+
+  it('nudges a repeated lookup that leads somewhere, so it can move on', async () => {
+    const model = scriptedModel([
+      { tool_calls: [{ name: 'get_project', arguments: { name: 'felix' } }] },
+      { tool_calls: [{ name: 'get_project', arguments: { name: 'felix' } }] },
+      { tool_calls: [{ name: 'read_case_study', arguments: { slug: 'felix' } }] },
+    ]);
+    const result = await run(envWith(model));
+    expect(result.steps.map(s => s.tool)).toEqual(['get_project', 'read_case_study']);
+  });
+
+  it('reports each step as it happens', async () => {
+    const model = scriptedModel([
+      { tool_calls: [{ name: 'get_project', arguments: { name: 'felix' } }] },
+      { tool_calls: [{ name: 'get_profile', arguments: {} }] },
+    ]);
+    const turnsAtStep: number[] = [];
+    await runAgentLoop(envWith(model), resumeData, [], 'q', {
+      onStep: () => turnsAtStep.push(model.turns()),
+    });
+    expect(turnsAtStep).toEqual([1, 2]);
+  });
+
+  it('makes no further model calls once the visitor has gone', async () => {
+    const abort = new AbortController();
+    const model = scriptedModel([
+      { tool_calls: [{ name: 'get_profile', arguments: {} }] },
+      { tool_calls: [{ name: 'list_experience', arguments: {} }] },
+    ]);
+    await expect(
+      runAgentLoop(envWith(model), resumeData, [], 'q', {
+        onStep: () => abort.abort(),
+        signal: abort.signal,
+      })
+    ).rejects.toThrow();
+    expect(model.turns()).toBe(1);
+  });
+});
+
 describe('attribution', () => {
   const runWith = (steps: AgentRun['steps']): AgentRun => ({
     messages: [],

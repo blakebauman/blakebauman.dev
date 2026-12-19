@@ -45,7 +45,7 @@ interface AIRunInput {
   tools?: AIToolDefinition[];
 }
 
-interface AIRunResult {
+export interface AIRunResult {
   data?: number[][];
   response?: string;
   tool_calls?: AIToolCall[];

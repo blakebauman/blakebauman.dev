@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { MarkdownLite } from '../markdown-lite';
+import { closeOpenMarks, MarkdownLite, splitBlocks } from '../markdown-lite';
 
 describe('MarkdownLite', () => {
   it('renders paragraphs with bold, italic, and inline code', () => {
@@ -83,5 +83,52 @@ describe('MarkdownLite', () => {
   it('renders strikethrough', () => {
     const { container } = render(<MarkdownLite content={'~~old~~ new'} />);
     expect(container.querySelector('del')?.textContent).toBe('old');
+  });
+});
+
+describe('splitBlocks', () => {
+  it('splits on blank lines but never inside a fence', () => {
+    const { blocks, openFence } = splitBlocks('one\n\n```ts\na\n\nb\n```\n\ntwo');
+    expect(blocks).toEqual(['one', '```ts\na\n\nb\n```', 'two']);
+    expect(openFence).toBe(false);
+  });
+
+  it('keeps finished blocks identical as text is appended', () => {
+    const before = splitBlocks('# A\n\n- x\n- y\n\npar').blocks;
+    const after = splitBlocks('# A\n\n- x\n- y\n\nparagraph grows\n\nmore').blocks;
+    expect(after.slice(0, 2)).toEqual(before.slice(0, 2));
+  });
+
+  it('reports a fence still open', () => {
+    expect(splitBlocks('```\na\n\nb').openFence).toBe(true);
+  });
+});
+
+describe('closeOpenMarks', () => {
+  it.each([
+    ['built **Fel', 'built **Fel**'],
+    ['built **Felix*', 'built **Felix**'],
+    ['built **', 'built '],
+    ['built *', 'built '],
+    ['**a** and **b', '**a** and **b**'],
+    ['run `pnpm', 'run `pnpm`'],
+    ['run `', 'run '],
+    ['see [the repo', 'see the repo'],
+    ['see [the repo](https://git', 'see the repo'],
+    ['1.', ''],
+    ['- ', ''],
+    ['**done** with `it` and [x](https://a.b)', '**done** with `it` and [x](https://a.b)'],
+    ['In 2022.', 'In 2022.'],
+  ])('%j becomes %j', (input, expected) => {
+    expect(closeOpenMarks(input)).toBe(expected);
+  });
+
+  it('applies only while streaming, and never inside an open fence', () => {
+    const live = render(<MarkdownLite content="a **bol" isStreaming />);
+    expect(live.container.querySelector('strong')?.textContent).toBe('bol');
+    const settled = render(<MarkdownLite content="a **bol" />);
+    expect(settled.container.textContent).toBe('a **bol');
+    const code = render(<MarkdownLite content={'```\na ** b'} isStreaming />);
+    expect(code.container.querySelector('code')?.textContent).toBe('a ** b');
   });
 });

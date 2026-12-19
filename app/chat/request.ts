@@ -23,7 +23,7 @@ import { aiContext, resumeData } from './data';
 import { checkTopicRelevance, detectResponseLeakage } from './guardrails';
 import { hashIP, type LogMessageMetadata, logConversation } from './logger';
 import { buildChatMessages } from './prompt';
-import { sseMessageResponse, sseTransformResponse } from './streaming';
+import { type AnswerProgress, sseAnswerResponse, sseMessageResponse } from './streaming';
 
 // Workers AI text-generation model for chat responses. The previous
 // @cf/meta/llama-3.1-8b-instruct was deprecated by Cloudflare on 2026-05-30.
@@ -100,11 +100,17 @@ function wantsStream(request: Request): boolean {
 async function tryAgentLoop(
   env: Env,
   conversationHistory: Array<{ role: string; content: string }>,
-  prompt: string
+  prompt: string,
+  progress?: AnswerProgress
 ): Promise<AgentRun | null> {
   try {
-    return await runAgentLoop(env, resumeData, conversationHistory, prompt);
+    return await runAgentLoop(env, resumeData, conversationHistory, prompt, {
+      onStep: progress?.emitSteps,
+      signal: progress?.signal,
+    });
   } catch (error) {
+    // The visitor stopped it. Falling back would answer nobody.
+    if (progress?.signal.aborted) throw error;
     console.error('[chat] agent loop failed, falling back to retrieval', error);
     return null;
   }
@@ -176,72 +182,92 @@ export async function requestAI({
     // reason retrieval does — without it search_record is dead and the loop is
     // a slower way to reach the same enumeration tools.
     const useAgent = env.CHAT_AGENT_ENABLED === 'true' && useVectorSearch;
-    const run = useAgent ? await tryAgentLoop(env, conversationHistory, prompt) : null;
 
-    // Retrieval still runs when the loop is off *or* when it failed. A loop
-    // that broke must not cost the visitor their answer — the proven path is
-    // still there and still answers, one model call later.
-    const resumeContext: ResumeContext | null = run
-      ? null
-      : useVectorSearch
-        ? await searchResumeContext(env, prompt, resumeData, AI_CONTEXT_TEXT)
-        : buildFullResumeContext(resumeData, AI_CONTEXT_TEXT);
+    // Everything up to the answering call: find the material, build the prompt.
+    // `progress` is present when the visitor is watching it happen.
+    const prepare = async (progress?: AnswerProgress) => {
+      const run = useAgent ? await tryAgentLoop(env, conversationHistory, prompt, progress) : null;
 
-    // Never run.messages: that is the loop's working transcript, and a model
-    // continuing it imitates the tool protocol. See buildAnswerMessages.
-    const messages = run
-      ? buildAnswerMessages(resumeData, conversationHistory, prompt, run)
-      : buildChatMessages(resumeData, resumeContext as ResumeContext, conversationHistory, prompt);
+      // Retrieval still runs when the loop is off *or* when it failed. A loop
+      // that broke must not cost the visitor their answer — the proven path is
+      // still there and still answers, one model call later.
+      const resumeContext: ResumeContext | null = run
+        ? null
+        : useVectorSearch
+          ? await searchResumeContext(env, prompt, resumeData, AI_CONTEXT_TEXT)
+          : buildFullResumeContext(resumeData, AI_CONTEXT_TEXT);
 
-    const vectorMatchesCount = run ? run.matches.length : (resumeContext?.matches.length ?? 0);
-    const steps = run?.steps ?? [];
+      // Never run.messages: that is the loop's working transcript, and a model
+      // continuing it imitates the tool protocol. See buildAnswerMessages.
+      const messages = run
+        ? buildAnswerMessages(resumeData, conversationHistory, prompt, run)
+        : buildChatMessages(
+            resumeData,
+            resumeContext as ResumeContext,
+            conversationHistory,
+            prompt
+          );
 
-    // Which tools ran is the single most useful thing to know when an agent
-    // answer is wrong, and it is invisible from the response. It goes to the
-    // Workers log rather than to D1: the chat_messages schema has no column for
-    // it, and adding one to record a diagnostic is more migration than the
-    // question is worth.
-    if (run) {
-      console.log('[chat] agent run', {
-        sessionId,
-        steps: steps.map(step => `${step.tool}${step.ok ? '' : '!'}`).join(' > ') || '(none)',
-        matches: run.matches.length,
-      });
-    }
+      const vectorMatchesCount = run ? run.matches.length : (resumeContext?.matches.length ?? 0);
+      const steps = run?.steps ?? [];
 
-    const resolveSources = (answer: string) =>
-      run
-        ? attributeAgentSources(run, answer)
-        : attributeSources(resumeContext?.matches ?? [], answer);
-
-    const logCompletion = (assistantResponse: string) => {
-      if (!canLog || !env || !ctx || !sessionId) return;
-      if (detectResponseLeakage(assistantResponse)) {
-        console.warn('[chat] response tripped the leakage check', { sessionId });
+      // Which tools ran is the single most useful thing to know when an agent
+      // answer is wrong, and how long they took when one is slow; neither is
+      // visible from the response. It goes to the Workers log rather than to
+      // D1: the chat_messages schema has no column for it, and adding one to
+      // record a diagnostic is more migration than the question is worth.
+      if (run) {
+        console.log('[chat] agent run', {
+          sessionId,
+          steps: steps.map(step => `${step.tool}${step.ok ? '' : '!'}`).join(' > ') || '(none)',
+          matches: run.matches.length,
+          prepareMs: Date.now() - startTime,
+        });
       }
-      logChatConversation(env, ctx, sessionId, request, prompt, assistantResponse, {
-        responseTimeMs: Date.now() - startTime,
-        wasRedirected: false,
-        vectorMatchesCount,
-      });
+
+      const resolveSources = (answer: string) =>
+        run
+          ? attributeAgentSources(run, answer)
+          : attributeSources(resumeContext?.matches ?? [], answer);
+
+      const logCompletion = (assistantResponse: string) => {
+        if (!canLog || !env || !ctx || !sessionId) return;
+        if (detectResponseLeakage(assistantResponse)) {
+          console.warn('[chat] response tripped the leakage check', { sessionId });
+        }
+        logChatConversation(env, ctx, sessionId, request, prompt, assistantResponse, {
+          responseTimeMs: Date.now() - startTime,
+          wasRedirected: false,
+          vectorMatchesCount,
+        });
+      };
+
+      return { messages, steps, resolveSources, logCompletion };
     };
 
     if (wantsStream(request)) {
-      // No `tools` on the answering call, deliberately. The loop is over; if the
-      // model could still emit a tool call here it would stream a JSON blob at
-      // the reader instead of prose, and there would be nothing left to run it.
-      const stream = (await env.AI.run(CHAT_MODEL, {
-        messages,
-        stream: true,
-        ...INFERENCE_OPTIONS,
-      })) as ReadableStream;
+      return sseAnswerResponse(async progress => {
+        const { messages, resolveSources, logCompletion } = await prepare(progress);
+        progress.signal.throwIfAborted();
 
-      // Sources are resolved from the finished answer rather than from
-      // retrieval scores, so the chips name what the response was actually
-      // built from. See attributeSources and attributeAgentSources.
-      return sseTransformResponse(stream, logCompletion, resolveSources, steps);
+        // No `tools` on the answering call, deliberately. The loop is over; if
+        // the model could still emit a tool call here it would stream a JSON
+        // blob at the reader instead of prose, and there would be nothing left
+        // to run it.
+        const stream = (await env.AI.run(CHAT_MODEL, {
+          messages,
+          stream: true,
+          ...INFERENCE_OPTIONS,
+        })) as ReadableStream;
+
+        // Sources are resolved from the finished answer rather than from
+        // retrieval scores, so the chips name what the response was actually
+        // built from. See attributeSources and attributeAgentSources.
+        return { stream, onComplete: logCompletion, resolveSources };
+      });
     }
 
+    const { messages, steps, resolveSources, logCompletion } = await prepare();
     const response = await env.AI.run(CHAT_MODEL, { messages, ...INFERENCE_OPTIONS });
     const assistantContent = response.response || "Sorry, I couldn't generate a response.";
     logCompletion(assistantContent);
