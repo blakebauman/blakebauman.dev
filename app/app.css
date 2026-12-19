@@ -986,13 +986,19 @@ main:focus {
      under the letters at this line-height (Inter Tight's descender, 0.241, less
      the half-leading 0.88 takes back). Stacked on that and the row gap the rule
      drifts off the name, and because the row gap does not scale with the name
-     it drifts furthest on a phone. This cancels both and leaves 0.16em of clear
-     space, floored so the rule does not touch a small name. It has to be this
+     it drifts furthest on a phone. This cancels both and leaves 0.24em of clear
+     space, enough for the greeting's comma to hang without touching the rule. It has to be this
      margin and not one on the rule: a grid track cannot go negative, so the
      rule's own margin just collapses its row and moves nothing. */
   margin-bottom: calc(
-    max(10px, var(--fs-display) * 0.16) - var(--fs-display) * 0.076 - var(--mast-gap)
+    max(10px, var(--fs-display) * 0.24) - var(--fs-display) * 0.076 - var(--mast-gap)
   );
+}
+
+/* On a phone the greeting takes two lines, and the break falls before the name
+   rather than inside it. */
+.bb-masthead h1 .name {
+  white-space: nowrap;
 }
 
 /* What the name is known for, at the headline stop. The <em> inside it is the
@@ -1711,11 +1717,6 @@ main:focus {
   margin-top: clamp(20px, 4vh, 40px);
 }
 
-.bb-stamps.bb-on-artifact {
-  border-top: 0;
-  margin-top: 0;
-}
-
 /* Capped and split, so the footer has two edges instead of one. Left to the
    fluid width its three stamps huddled at the far left of a 2560px page with
    nothing holding the other side; capped at --row-max the last one lands on the
@@ -1810,6 +1811,10 @@ main:focus {
   letter-spacing: var(--tr-ui);
   color: var(--ink-2);
   text-decoration: none;
+  /* A box of the ground, because it sits over the sky. The padding hangs. */
+  padding-inline: 8px;
+  margin-left: -8px;
+  background: var(--ground);
 }
 
 .bb-back:hover {
@@ -2878,64 +2883,11 @@ html:has(.bb-chat-modal[open]) {
 }
 
 /* ---------------------------------------------------------------------------
-   Dither
+   Sky
 
-   One ink printed as square dots on the ground behind it, in the element's
-   text colour. The number is how many of a tile's sixteen cells are inked. It
-   is illustration: it never sits behind running text.
+   The site's one use of dither. It is illustration: no running text sits on
+   it without a box of the ground.
 --------------------------------------------------------------------------- */
-:root {
-  --dither-cell: 3px;
-  --dither-tile: calc(var(--dither-cell) * 4);
-  --dither-dot: conic-gradient(
-    at var(--dither-cell) var(--dither-cell),
-    transparent 75%,
-    currentcolor 0
-  );
-}
-
-.dither-2 {
-  background:
-    var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile);
-}
-
-.dither-4 {
-  background:
-    var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 2) 0 / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) 0 calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile);
-}
-
-.dither-8 {
-  background:
-    var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 2) 0 / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) 0 calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile);
-}
-
-.dither-12 {
-  background:
-    var(--dither-dot) 0 0 / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 2) 0 / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) 0 calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 1) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 3) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 1) 0 / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 3) 0 / var(--dither-tile) var(--dither-tile),
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile);
-}
-
 /* Sky: a dithered desert scene behind the top of a page, whole behind the bar
    and running out before the name. See app/components/sky.tsx for which scene
    is shown. */
@@ -2975,12 +2927,12 @@ main:has(> .bb-sky) {
 }
 
 .bb-sky img.on {
-  opacity: 0.55;
+  opacity: 0.85;
 }
 
 /* The live scene (Dither, a WebGL canvas) at the same strength as the file. */
 .bb-sky.live [data-slot="dither"] {
-  opacity: 0.55;
+  opacity: 0.85;
 }
 
 @media (min-width: 900px) {
@@ -2989,16 +2941,19 @@ main:has(> .bb-sky) {
   }
 }
 
-/* The scene on the artifact, behind the footer.
-   Screen instead of multiply, so the scene's light lands on the dark ground.
-   `isolation` keeps the negative layer above the band's own ground.
+/* The scene behind the footer: the top of the page again, rising out of the
+   sheet instead of running out into it. `isolation` keeps the negative layer
+   inside the footer.
 
    Drawn at exactly two device pixels per source pixel rather than stretched to
    cover. Scaled by 1.2 to fit a 1440px page, the one-pixel dither blurred into
    a grey photograph; at 2x every cell is a crisp 2px square and it reads as
    dither. Past 2400px it grows with the page so it never tiles or runs out. */
-.bb-on-artifact:has(> .bb-sky) {
+.bb-stamps:has(> .bb-sky) {
+  position: relative;
   isolation: isolate;
+  border-top: 0;
+  margin-top: 0;
 }
 
 .bb-sky.foot {
@@ -3019,33 +2974,37 @@ main:has(> .bb-sky) {
   height: calc(var(--scene-w) / 2);
   translate: -50% 0;
   object-fit: fill;
-  mix-blend-mode: screen;
 }
 
 /* The footer: rises in from the top, and takes room to be seen. */
-.bb-stamps.bb-on-artifact:has(.bb-sky) {
+.bb-stamps:has(> .bb-sky) {
   padding-top: clamp(150px, 24vh, 240px);
 }
 
-.bb-stamps.bb-on-artifact:has(.bb-sky) .bb-stamps-row {
+/* Each stamp is a box of the ground, like the bar's labels over the top sky:
+   text set straight on the scene is lost in it. */
+.bb-stamps:has(> .bb-sky) .bb-stamps-row {
+  /* The boxes' padding hangs outside the row, so their text keeps the page's
+     edges, on every line when the row wraps. */
+  max-width: calc(var(--row-max) + 16px);
+  margin-inline: -8px;
   color: var(--ink);
 }
 
+.bb-stamps:has(> .bb-sky) .bb-stamps-row > * {
+  padding: 4px 8px;
+  background: var(--ground);
+}
+
+
+
 .bb-sky.foot {
-  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
-  mask-image: linear-gradient(to top, #000 35%, transparent);
+  -webkit-mask-image: linear-gradient(to top, #000 25%, rgb(0 0 0 / 0.55) 50%, rgb(0 0 0 / 0.15) 75%, transparent);
+  mask-image: linear-gradient(to top, #000 25%, rgb(0 0 0 / 0.55) 50%, rgb(0 0 0 / 0.15) 75%, transparent);
 }
 
 .bb-sky.foot img.on {
-  opacity: 0.28;
-}
-
-/* The four dithered rows sit in the bottom padding of whatever is above a
-   band, so that padding grows by their height and text keeps its distance. */
-.bb-sec:has(+ .bb-on-artifact),
-.bb-sec:has(+ .bb-on-live),
-main:has(+ .bb-stamps.bb-on-artifact) > .bb-sec:last-child {
-  padding-bottom: calc(clamp(56px, 9vh, 104px) + var(--dither-tile) * 4);
+  opacity: 0.7;
 }
 
 /* Wide screens. Stretched to cover, the 1200-cell scene's cells grew past two
@@ -3128,58 +3087,6 @@ main:has(+ .bb-stamps.bb-on-artifact) > .bb-sec:last-child {
   }
 }
 
-/* The edge of a band: four rows of the band's own colour, each denser than
-   the one above, so whatever is above breaks up into it. The rows sit in the
-   padding of the section above, where there is no text. */
-.bb-sec.bb-on-artifact,
-.bb-sec.bb-on-live,
-.bb-stamps.bb-on-artifact {
-  position: relative;
-}
-
-.bb-sec.bb-on-artifact::before,
-.bb-sec.bb-on-live::before,
-.bb-stamps.bb-on-artifact::before {
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  left: 0;
-  /* Edge to edge. Rounding the width down to whole tiles left a notch of the
-     band above at the right end on most viewports. */
-  height: calc(var(--dither-tile) * 4);
-  color: var(--ground);
-  background:
-    var(--dither-dot) 0 calc(var(--dither-cell) * 0) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 2) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) 0 calc(var(--dither-cell) * 4) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 6) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 4) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) 0 calc(var(--dither-cell) * 6) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) 0 calc(var(--dither-cell) * 8) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 10) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 8) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) 0 calc(var(--dither-cell) * 10) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 9) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 11) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 9) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 11) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) 0 calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 14) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 2) calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) 0 calc(var(--dither-cell) * 14) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 13) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 15) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 13) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 15) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 14) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 3) calc(var(--dither-cell) * 12) / var(--dither-tile) var(--dither-tile) repeat-x,
-    var(--dither-dot) calc(var(--dither-cell) * 1) calc(var(--dither-cell) * 14) / var(--dither-tile) var(--dither-tile) repeat-x;
-  background-repeat: repeat-x;
-  content: "";
-  pointer-events: none;
-}
-
 /* ---------------------------------------------------------------------------
    Motion budget
 
@@ -3252,11 +3159,9 @@ main:has(+ .bb-stamps.bb-on-artifact) > .bb-sec:last-child {
      columns ruled over every page of the record. */
   .bb-grid-overlay,
   .bb-sky,
-  .bb-on-artifact::before,
-  .bb-on-live::before,
   .bb-top,
-  .bb-ask-grid,
-  .bb-chat-frame,
+  #ask,
+  .bb-colophon-grid .btn-ghost,
   .bb-index-note {
     display: none !important;
   }
@@ -3267,14 +3172,8 @@ main:has(+ .bb-stamps.bb-on-artifact) > .bb-sec:last-child {
     padding-top: 0;
   }
 
-  .bb-stamps.bb-on-artifact:has(.bb-sky) {
+  .bb-stamps:has(> .bb-sky) {
     padding-top: 12pt;
-  }
-
-  .bb-sec:has(+ .bb-on-artifact),
-  .bb-sec:has(+ .bb-on-live),
-  main:has(+ .bb-stamps.bb-on-artifact) > .bb-sec:last-child {
-    padding-bottom: 18pt;
   }
 
   .bb-sec {

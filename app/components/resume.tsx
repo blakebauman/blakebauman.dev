@@ -214,7 +214,9 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
         <section className="bb-wrap bb-masthead" id="top">
           {/* No eyebrow here: the subhead opens with the job title verbatim,
               so a label above the name was pure repetition. */}
-          <h1>{resumeData.name}</h1>
+          <h1>
+            Hello, I’m <span className="name">{resumeData.name}</span>
+          </h1>
 
           <div className="bb-rule" aria-hidden="true" />
 
@@ -399,7 +401,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
         </section>
 
         {chatEnabled && (
-          <section className="bb-wrap bb-sec bb-on-artifact" id="ask" aria-labelledby="ask-label">
+          <section className="bb-wrap bb-sec" id="ask" aria-labelledby="ask-label">
             <div className="bb-sec-head">
               <h2 id="ask-label">{resumeData.copy.artifactHeading}</h2>
               <span className="rule" aria-hidden="true" />
@@ -418,7 +420,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
 
               <div
                 ref={chatFrameRef}
-                className="bb-chat-frame"
+                className="bb-chat-frame bb-on-artifact"
                 role="region"
                 aria-label="Resume chatbot"
               >
@@ -434,7 +436,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
           </section>
         )}
 
-        <section className="bb-wrap bb-sec bb-on-live" id="contact" aria-labelledby="contact-label">
+        <section className="bb-wrap bb-sec" id="contact" aria-labelledby="contact-label">
           <div className="bb-sec-head">
             <h2 id="contact-label">Contact</h2>
             <span className="rule" aria-hidden="true" />
@@ -477,7 +479,7 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
         </section>
       </main>
 
-      <footer className="bb-wrap bb-stamps bb-on-artifact">
+      <footer className="bb-wrap bb-stamps">
         <Sky variant="foot" />
         <div className="bb-stamps-row">
           <span>Set in Inter Tight</span>
