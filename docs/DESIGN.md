@@ -392,7 +392,7 @@ Ink, with a 1px `--hair-strong` underline offset `0.18em`. Hover thickens the un
 Twelve full-height columns in the artifact ink, 6% fill with 40% edges, fixed over the page and staggered in at 12ms per column. The toggle is an icon-only control in the top bar (labelled "Column grid" for assistive tech) on a box of the ground, carrying a four-bar mark of the thing it turns on. It sets `aria-pressed`, inverts to an ink fill when on, persists in `localStorage`, and is restored before first paint. The overlay is hidden in print.
 
 ### Masthead
-The name at the display stop spans all twelve columns. Directly beneath it sits a 3px ink rule spanning the same twelve; it is a child of the masthead grid, never nested in a column, and the name's bottom margin holds it 0.16em under the baseline with a 10px floor. Then the statement at the headline stop, capped at 17em, with the page's one italic phrase held on one line.
+The greeting ("Hello, I'm" and the name) at the display stop spans all twelve columns; on a phone it breaks before the name, never inside it. Directly beneath it sits a 3px ink rule spanning the same twelve; it is a child of the masthead grid, never nested in a column, and the name's bottom margin holds it 0.24em under the baseline with a 10px floor. Then the statement at the headline stop, capped at 17em, with the page's one italic phrase held on one line.
 
 From 1100px the statement takes columns 1 to 8 and the meta list sits beside it in 9 to 12, bottom-aligned; the subhead follows in 1 to 6. From 900px to 1099px the statement spans the full row and the subhead (1 to 6) and meta list (8 to 12) share the row below, with column 7 empty as the separation. Below 600px the subhead steps down from lede to body size.
 

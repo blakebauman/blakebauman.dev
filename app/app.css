@@ -986,13 +986,19 @@ main:focus {
      under the letters at this line-height (Inter Tight's descender, 0.241, less
      the half-leading 0.88 takes back). Stacked on that and the row gap the rule
      drifts off the name, and because the row gap does not scale with the name
-     it drifts furthest on a phone. This cancels both and leaves 0.16em of clear
-     space, floored so the rule does not touch a small name. It has to be this
+     it drifts furthest on a phone. This cancels both and leaves 0.24em of clear
+     space, enough for the greeting's comma to hang without touching the rule. It has to be this
      margin and not one on the rule: a grid track cannot go negative, so the
      rule's own margin just collapses its row and moves nothing. */
   margin-bottom: calc(
-    max(10px, var(--fs-display) * 0.16) - var(--fs-display) * 0.076 - var(--mast-gap)
+    max(10px, var(--fs-display) * 0.24) - var(--fs-display) * 0.076 - var(--mast-gap)
   );
+}
+
+/* On a phone the greeting takes two lines, and the break falls before the name
+   rather than inside it. */
+.bb-masthead h1 .name {
+  white-space: nowrap;
 }
 
 /* What the name is known for, at the headline stop. The <em> inside it is the

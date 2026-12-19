@@ -214,7 +214,9 @@ export function Resume({ chatEnabled, persona, chatGreeting, suggestedPrompts }:
         <section className="bb-wrap bb-masthead" id="top">
           {/* No eyebrow here: the subhead opens with the job title verbatim,
               so a label above the name was pure repetition. */}
-          <h1>{resumeData.name}</h1>
+          <h1>
+            Hello, I’m <span className="name">{resumeData.name}</span>
+          </h1>
 
           <div className="bb-rule" aria-hidden="true" />
 
